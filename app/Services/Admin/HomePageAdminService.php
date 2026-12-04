@@ -8,6 +8,9 @@ use Illuminate\Http\UploadedFile;
 
 class HomePageAdminService
 {
+    /** Settings key listing image settings an admin removed (see storeImage). */
+    public const REMOVED_IMAGES = 'removed_images';
+
     public function __construct(private readonly ImageUploadService $imageUploadService)
     {
     }
@@ -58,7 +61,7 @@ class HomePageAdminService
             );
         }
 
-        $settings = $this->storeLandingSectionImages($section, $settings, $images);
+        $settings = $this->storeLandingSectionImages($section, $settings, $images, (array) ($data['remove_images'] ?? []));
 
         $section->fill([
             'label' => $data['label'] ?? null,
@@ -127,20 +130,14 @@ class HomePageAdminService
             $data['text'] = $settings['summary'] ?? $settings['response'] ?? ($data['text'] ?? null);
         }
 
+        $removeImage = ! empty($data['remove_image']);
+
         if ($itemType !== 'work' && $this->isLandingItemType($itemType)) {
-            $settings['image_path'] = $this->imageUploadService->replace(
-                $image,
-                $settings['image_path'] ?? null,
-                'home/landing-items'
-            );
+            $settings = $this->storeImage($settings, 'image_path', $image, $removeImage, 'home/landing-items');
         }
 
         if ($itemType === 'work') {
-            $settings['image_path'] = $this->imageUploadService->replace(
-                $image,
-                $settings['image_path'] ?? null,
-                'home/work-cards'
-            );
+            $settings = $this->storeImage($settings, 'image_path', $image, $removeImage, 'home/work-cards');
         }
 
         return [
@@ -166,9 +163,10 @@ class HomePageAdminService
      *
      * @param array<string,mixed> $settings
      * @param array<string,UploadedFile|null> $images
+     * @param array<string,mixed> $remove  "Remove image" tick boxes, keyed like $images
      * @return array<string,mixed>
      */
-    private function storeLandingSectionImages(HomeSection $section, array $settings, array $images): array
+    private function storeLandingSectionImages(HomeSection $section, array $settings, array $images, array $remove = []): array
     {
         $fields = config('landing.sections.' . $section->section_key . '.fields', []);
 
@@ -179,11 +177,48 @@ class HomePageAdminService
 
             $name = substr($key, strlen('settings.'));
             $file = $images[$name] ?? null;
-            $settings[$name] = $this->imageUploadService->replace(
+            $settings = $this->storeImage(
+                $settings,
+                $name,
                 $file instanceof UploadedFile ? $file : null,
-                is_string($settings[$name] ?? null) && $settings[$name] !== '' ? $settings[$name] : null,
+                ! empty($remove[$name]),
                 'home/landing'
             );
+        }
+
+        return $settings;
+    }
+
+    /**
+     * Upload, keep or remove one image kept in a settings array.
+     *
+     * A removed image is stored as null and its name is added to
+     * settings["removed_images"], so LandingPageSeeder does not put the
+     * default image back the next time it runs. A new upload always wins
+     * over the remove tick box and takes the name off that list again.
+     *
+     * @param array<string,mixed> $settings
+     * @return array<string,mixed>
+     */
+    private function storeImage(array $settings, string $name, ?UploadedFile $file, bool $remove, string $directory): array
+    {
+        $current = is_string($settings[$name] ?? null) && $settings[$name] !== '' ? $settings[$name] : null;
+        $removed = array_values(array_filter((array) ($settings[self::REMOVED_IMAGES] ?? []), 'is_string'));
+
+        if ($file) {
+            $settings[$name] = $this->imageUploadService->replace($file, $current, $directory);
+            $removed = array_values(array_diff($removed, [$name]));
+        } elseif ($remove && $current !== null) {
+            $settings[$name] = $this->imageUploadService->remove($current);
+            $removed = array_values(array_unique([...$removed, $name]));
+        } else {
+            $settings[$name] = $current;
+        }
+
+        if ($removed) {
+            $settings[self::REMOVED_IMAGES] = $removed;
+        } else {
+            unset($settings[self::REMOVED_IMAGES]);
         }
 
         return $settings;

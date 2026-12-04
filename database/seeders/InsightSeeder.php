@@ -24,7 +24,8 @@ class InsightSeeder extends Seeder
             );
 
             // Stories created before default images existed get the image now.
-            if (! $insight->image_path) {
+            // An empty string means an admin removed the image on purpose, so it stays empty.
+            if ($insight->image_path === null) {
                 $insight->update(['image_path' => $story['image_path']]);
             }
         }

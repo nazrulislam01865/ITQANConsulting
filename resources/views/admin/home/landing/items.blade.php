@@ -82,6 +82,7 @@
             'field' => $field,
             'model' => $formItem,
             'imageInput' => 'image',
+            'removeInput' => 'remove_image',
           ])
         @endforeach
         <div class="field">

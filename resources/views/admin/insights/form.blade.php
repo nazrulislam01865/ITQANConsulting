@@ -41,9 +41,13 @@
     <div class="field full">
       <label>Image</label>
       @if($insight->image_path)
-        <div class="image-preview"><img src="{{ $insight->imageUrl() }}" alt="Current image"></div>
+        <div class="current-file">
+          <div class="image-preview"><img src="{{ $insight->imageUrl() }}" alt="Current image"></div>
+          @include('admin.partials.remove-file', ['name' => 'remove_image', 'label' => 'Remove image'])
+        </div>
       @endif
       <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
+      <small>JPG, PNG or WEBP, up to 5 MB. Without an image the card shows a plain blue panel.</small>
     </div>
     <label class="check-row"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $insight->is_featured))> Featured story (shown at the top)</label>
     <label class="check-row"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $insight->is_active))> Show on the website</label>

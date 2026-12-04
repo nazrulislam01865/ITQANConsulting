@@ -462,3 +462,37 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 /* Home page admin: grouping of new and old design sections */
 .admin-subhead { margin-top: 36px; }
 .section-card-status { margin-top: 12px; }
+
+/* Current upload with its "Remove" tick box (admin/partials/remove-file.blade.php) */
+.current-file { display: grid; gap: 10px; margin-bottom: 10px; }
+.current-file .image-preview { margin-bottom: 0; }
+.remove-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 92, 108, .35);
+  border-radius: 14px;
+  background: rgba(255, 92, 108, .08);
+  color: #ffd5da;
+  font-size: .85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.remove-file:hover { border-color: rgba(255, 92, 108, .6); }
+.field .remove-file input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+  box-shadow: none;
+  accent-color: var(--admin-danger);
+}
+.remove-file small { grid-column: 2; color: var(--admin-muted); font-size: .74rem; font-weight: 600; }
+.remove-file:has(input:checked) { border-color: var(--admin-danger); background: rgba(255, 92, 108, .16); }

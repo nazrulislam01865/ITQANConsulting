@@ -30,7 +30,7 @@
     <div class="field">
       <label for="logo">Logo image</label>
       <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
-      <div class="help">Recommended: transparent PNG or WEBP. Maximum size: 2 MB.</div>
+      <div class="help">Recommended: transparent PNG or WEBP. Maximum size: 5 MB. When removed, the standard ITQAN logo is shown.</div>
       @if($settings?->logoUrl())
         <div class="media-preview-block">
           <span>Current logo</span>
@@ -38,6 +38,9 @@
         </div>
       @elseif(! empty($settings?->logo_path))
         <div class="upload-warning">The saved logo file was not found. Please upload the logo again.</div>
+      @endif
+      @if(! empty($settings?->logo_path))
+        @include('admin.partials.remove-file', ['name' => 'remove_logo', 'label' => 'Remove logo'])
       @endif
     </div>
     <div class="field">
@@ -61,8 +64,10 @@
           <span>Current audio</span>
           <audio controls preload="none" src="{{ $settings->pronunciationAudioUrl() }}"></audio>
         </div>
+        @include('admin.partials.remove-file', ['name' => 'remove_pronunciation_audio', 'label' => 'Remove audio (go back to the default clip)'])
       @elseif(! empty($settings?->pronunciation_audio_path))
         <div class="upload-warning">The saved audio file was not found. Please upload it again.</div>
+        @include('admin.partials.remove-file', ['name' => 'remove_pronunciation_audio', 'label' => 'Remove audio (go back to the default clip)'])
       @else
         <div class="media-preview-block">
           <span>Current audio (default)</span>

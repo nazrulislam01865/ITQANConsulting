@@ -2,12 +2,15 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\FriendlyUploadMessages;
 use App\Support\Favicon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
 class SiteSettingsRequest extends FormRequest
 {
+    use FriendlyUploadMessages;
+
     public function authorize(): bool
     {
         return $this->user()?->canAccessAdmin() ?? false;
@@ -19,7 +22,7 @@ class SiteSettingsRequest extends FormRequest
         return [
             'site_name' => ['required', 'string', 'max:120'],
             'mark_text' => ['nullable', 'string', 'max:10'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $this->maxUploadKb],
             'favicon' => [
                 'nullable',
                 'file',
@@ -39,10 +42,13 @@ class SiteSettingsRequest extends FormRequest
             'pronunciation_audio' => [
                 'nullable',
                 'file',
-                'max:5120',
+                'max:' . $this->maxUploadKb,
                 'extensions:mp3,wav,ogg,m4a',
                 'mimetypes:audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/wave,audio/vnd.wave,audio/ogg,application/ogg,audio/mp4,audio/x-m4a,audio/m4a,audio/aac,video/mp4',
             ],
+            // "Remove" tick boxes. A new upload in the same save wins.
+            'remove_logo' => ['nullable', 'boolean'],
+            'remove_pronunciation_audio' => ['nullable', 'boolean'],
             'tagline' => ['nullable', 'string', 'max:160'],
             'email' => ['nullable', 'email', 'max:190'],
             'address' => ['nullable', 'string', 'max:190'],
@@ -57,10 +63,13 @@ class SiteSettingsRequest extends FormRequest
     /** @return array<string,string> */
     public function messages(): array
     {
-        return [
-            'pronunciation_audio.extensions' => 'The pronunciation audio must be an MP3, WAV, OGG, or M4A file.',
-            'pronunciation_audio.mimetypes' => 'The pronunciation audio must be an MP3, WAV, OGG, or M4A file.',
-            'pronunciation_audio.max' => 'The pronunciation audio may not be larger than 5 MB.',
-        ];
+        return array_merge(
+            $this->uploadMessages(['logo' => 'logo image']),
+            $this->uploadMessages(['pronunciation_audio' => 'pronunciation audio'], 'audio'),
+            [
+                'favicon.uploaded' => 'The favicon could not be uploaded. It may be bigger than the server allows (currently ' . $this->serverUploadLimit() . '). Try a smaller file.',
+                'favicon.max' => 'The favicon is too big. Please use a file up to 1 MB.',
+            ],
+        );
     }
 }

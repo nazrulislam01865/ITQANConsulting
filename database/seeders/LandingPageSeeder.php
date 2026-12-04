@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\FooterMenuItem;
 use App\Models\HomeSection;
 use App\Models\NavigationMenuItem;
+use App\Services\Admin\HomePageAdminService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -98,7 +99,14 @@ class LandingPageSeeder extends Seeder
      */
     private function mergeBlankSettings(array $current, array $defaults): array
     {
+        // Images an admin removed with the "Remove image" tick box stay empty.
+        $removed = (array) ($current[HomePageAdminService::REMOVED_IMAGES] ?? []);
+
         foreach ($defaults as $key => $value) {
+            if (in_array($key, $removed, true)) {
+                continue;
+            }
+
             if (! isset($current[$key]) || $current[$key] === '' || $current[$key] === null) {
                 $current[$key] = $value;
             }

@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Admin\Concerns\FriendlyUploadMessages;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class HomeSectionItemRequest extends FormRequest
 {
+    use FriendlyUploadMessages;
+
     public function authorize(): bool
     {
         return $this->user()?->canAccessAdmin() ?? false;
@@ -40,10 +43,29 @@ class HomeSectionItemRequest extends FormRequest
             'button_class' => ['nullable', 'string', 'max:50'],
             'settings' => ['nullable', 'array'],
             'settings.*' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $this->maxUploadKb],
+            // "Remove image" tick box. A new upload in the same save wins.
+            'remove_image' => ['nullable', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
             'is_active' => ['nullable', 'boolean'],
         ];
+    }
+
+    /** @return array<string,string> */
+    public function messages(): array
+    {
+        $type = (string) $this->input('item_type');
+        $name = 'image';
+
+        foreach (config('landing.sections', []) as $section) {
+            $label = $section['items'][$type]['fields']['image']['label'] ?? null;
+            if ($label) {
+                $name = $this->plainFieldName($label);
+                break;
+            }
+        }
+
+        return $this->uploadMessages(['image' => $name]);
     }
 
     /**

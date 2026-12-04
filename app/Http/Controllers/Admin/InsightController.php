@@ -62,12 +62,19 @@ class InsightController extends Controller
     /** @return array<string,mixed> */
     private function data(InsightRequest $request, ?Insight $insight = null): array
     {
-        $data = $request->safe()->except('image');
-        $data['image_path'] = $this->imageUploadService->replace(
-            $request->file('image'),
-            $insight?->image_path,
-            'insights'
-        );
+        $data = $request->safe()->except('image', 'remove_image');
+
+        if (! $request->hasFile('image') && $request->boolean('remove_image')) {
+            // Empty string, not null: it tells InsightSeeder the admin removed the image on purpose.
+            $this->imageUploadService->remove($insight?->image_path);
+            $data['image_path'] = '';
+        } else {
+            $data['image_path'] = $this->imageUploadService->replace(
+                $request->file('image'),
+                $insight?->image_path,
+                'insights'
+            );
+        }
 
         // Only one featured story at a time.
         if ($data['is_featured']) {
