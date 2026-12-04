@@ -1,0 +1,357 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| New home page (landing) sections
+|--------------------------------------------------------------------------
+|
+| Every section of the redesigned home page is a row in `home_sections`
+| (section_key starts with "landing_") and its repeatable parts are rows in
+| `home_section_items`. This file only describes which fields the admin
+| shows for each section and item type. The content itself lives in the
+| database and is seeded by Database\Seeders\LandingPageSeeder.
+|
+| Field keys:
+|   label, title, lead, description, button_text, button_url,
+|   badge, subtitle, text, button_class   -> real table columns
+|   settings.<name>                         -> stored in the JSON "settings" column
+|   image (items only)                      -> uploaded file, saved in settings.image_path
+|
+| Field types: text, textarea, html (allows <br> <em> <strong> <span>),
+| lines (one entry per line, shown as a list), pairs ("Heading | text" per
+| line), url, image, select.
+|
+*/
+
+$buttonStyles = ['blue' => 'Blue', 'light' => 'White', 'outline' => 'Outline'];
+
+return [
+    'prefix' => 'landing_',
+
+    // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
+    // so browsers load the new files instead of an old cached copy.
+    'asset_version' => '2026-12-04-1',
+
+    'sections' => [
+        'landing_hero' => [
+            'admin_title' => 'Hero (top banner)',
+            'anchor' => 'top',
+            'fields' => [
+                'label' => ['label' => 'Small label above the headline', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html', 'help' => 'Use <br> for a new line and <em>word</em> for the blue word.'],
+                'lead' => ['label' => 'Text under the headline', 'type' => 'textarea'],
+                'settings.image' => ['label' => 'Background photo', 'type' => 'image'],
+                'settings.note_label' => ['label' => 'Corner card small label', 'type' => 'text'],
+                'settings.note_title' => ['label' => 'Corner card text', 'type' => 'text'],
+                'settings.note_url' => ['label' => 'Corner card link', 'type' => 'url'],
+            ],
+            'items' => [
+                'button' => [
+                    'label' => 'Button',
+                    'fields' => [
+                        'button_text' => ['label' => 'Button text', 'type' => 'text'],
+                        'button_url' => ['label' => 'Button link', 'type' => 'url'],
+                        'button_class' => ['label' => 'Button style', 'type' => 'select', 'options' => $buttonStyles],
+                        'badge' => ['label' => 'Arrow or icon after the text', 'type' => 'text'],
+                    ],
+                ],
+                'ticker' => [
+                    'label' => 'Moving strip word',
+                    'fields' => [
+                        'title' => ['label' => 'Text', 'type' => 'text'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_services' => [
+            'admin_title' => 'Our services',
+            'anchor' => 'services',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Intro text', 'type' => 'textarea'],
+            ],
+            'items' => [
+                'service' => [
+                    'label' => 'Service card',
+                    'fields' => [
+                        'badge' => ['label' => 'Icon (one symbol)', 'type' => 'text'],
+                        'title' => ['label' => 'Service name', 'type' => 'text'],
+                        'text' => ['label' => 'Short description', 'type' => 'textarea'],
+                        'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
+                        'settings.details_text' => ['label' => 'Fold-out text', 'type' => 'textarea'],
+                        'settings.details_points' => ['label' => 'Fold-out list (one per line)', 'type' => 'lines'],
+                        'image' => ['label' => 'Card photo (optional, makes it a dark photo card)', 'type' => 'image'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_products' => [
+            'admin_title' => 'Our products',
+            'anchor' => 'products',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+            ],
+            'items' => [
+                'product' => [
+                    'label' => 'Product',
+                    'fields' => [
+                        'badge' => ['label' => 'Category line', 'type' => 'text'],
+                        'title' => ['label' => 'Product name', 'type' => 'text'],
+                        'settings.site_url' => ['label' => 'Product website', 'type' => 'url'],
+                        'text' => ['label' => 'Description', 'type' => 'textarea'],
+                        'image' => ['label' => 'Screenshot', 'type' => 'image'],
+                        'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
+                        'settings.features' => ['label' => 'Feature chips (one per line)', 'type' => 'lines'],
+                        'settings.details_blocks' => ['label' => 'Fold-out blocks: "Heading | text", one per line', 'type' => 'pairs'],
+                        'button_text' => ['label' => 'Link text', 'type' => 'text'],
+                        'button_url' => ['label' => 'Link', 'type' => 'url'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_clarity' => [
+            'admin_title' => 'Clarity check (where does work get stuck?)',
+            'anchor' => 'clarity',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Intro text', 'type' => 'textarea'],
+                'settings.response_label' => ['label' => 'Answer card small label', 'type' => 'text'],
+            ],
+            'items' => [
+                'situation' => [
+                    'label' => 'Situation',
+                    'fields' => [
+                        'title' => ['label' => 'Situation (button text)', 'type' => 'text'],
+                        'subtitle' => ['label' => 'Answer headline', 'type' => 'text'],
+                        'text' => ['label' => 'Answer text', 'type' => 'textarea'],
+                        'settings.tags' => ['label' => 'Tags (one per line)', 'type' => 'lines'],
+                        'button_text' => ['label' => 'Link text', 'type' => 'text'],
+                        'button_url' => ['label' => 'Link', 'type' => 'url'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_work' => [
+            'admin_title' => 'Selected work (portfolio)',
+            'anchor' => 'work',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+            ],
+            'items' => [
+                'project' => [
+                    'label' => 'Project',
+                    'fields' => [
+                        'badge' => ['label' => 'Category', 'type' => 'text'],
+                        'title' => ['label' => 'Project name', 'type' => 'text'],
+                        'text' => ['label' => 'Short description', 'type' => 'textarea'],
+                        'image' => ['label' => 'Project image (16:10)', 'type' => 'image'],
+                        'button_text' => ['label' => 'Link text', 'type' => 'text'],
+                        'button_url' => ['label' => 'Link', 'type' => 'url'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_capabilities' => [
+            'admin_title' => 'Featured capabilities',
+            'anchor' => 'capabilities',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Intro text', 'type' => 'textarea'],
+                'settings.all_label' => ['label' => 'Filter button for everything', 'type' => 'text'],
+            ],
+            'items' => [
+                'capability' => [
+                    'label' => 'Capability',
+                    'fields' => [
+                        'badge' => ['label' => 'Project name (also used as the filter)', 'type' => 'text'],
+                        'subtitle' => ['label' => 'Area (optional)', 'type' => 'text'],
+                        'title' => ['label' => 'Capability name', 'type' => 'text'],
+                        'text' => ['label' => 'Description', 'type' => 'textarea'],
+                        'image' => ['label' => 'Image (16:10)', 'type' => 'image'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_technology' => [
+            'admin_title' => 'Technology and AI',
+            'anchor' => 'technology',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Intro text', 'type' => 'textarea'],
+                'settings.platforms_title' => ['label' => 'Platforms box title', 'type' => 'text'],
+                'settings.ai_title' => ['label' => 'AI box title', 'type' => 'text'],
+            ],
+            'items' => [
+                'logo' => [
+                    'label' => 'Technology logo',
+                    'fields' => [
+                        'title' => ['label' => 'Technology name', 'type' => 'text'],
+                        'image' => ['label' => 'Logo (square PNG)', 'type' => 'image'],
+                    ],
+                ],
+                'platform' => [
+                    'label' => 'Platform tile',
+                    'fields' => [
+                        'badge' => ['label' => 'Icon (one symbol)', 'type' => 'text'],
+                        'title' => ['label' => 'Name', 'type' => 'text'],
+                        'text' => ['label' => 'Short line', 'type' => 'text'],
+                    ],
+                ],
+                'ai_use' => [
+                    'label' => 'AI use',
+                    'fields' => [
+                        'title' => ['label' => 'Team / area', 'type' => 'text'],
+                        'text' => ['label' => 'How AI helps', 'type' => 'textarea'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_process' => [
+            'admin_title' => 'How we work',
+            'anchor' => 'approach',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'settings.image' => ['label' => 'Photo behind the headline', 'type' => 'image'],
+            ],
+            'items' => [
+                'step' => [
+                    'label' => 'Step',
+                    'fields' => [
+                        'badge' => ['label' => 'Number', 'type' => 'text'],
+                        'title' => ['label' => 'Step name', 'type' => 'text'],
+                        'text' => ['label' => 'Description', 'type' => 'textarea'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_testimonials' => [
+            'admin_title' => 'Testimonials',
+            'anchor' => 'testimonials',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+            ],
+            'items' => [
+                'testimonial' => [
+                    'label' => 'Testimonial',
+                    'fields' => [
+                        'badge' => ['label' => 'Project type (small label)', 'type' => 'text'],
+                        'text' => ['label' => 'Quote', 'type' => 'textarea'],
+                        'title' => ['label' => 'Person name', 'type' => 'text'],
+                        'subtitle' => ['label' => 'Role and company', 'type' => 'text'],
+                        'settings.short_label' => ['label' => 'Short label in the side list', 'type' => 'text'],
+                        'image' => ['label' => 'Photo', 'type' => 'image'],
+                        'settings.image_note' => ['label' => 'Photo note', 'type' => 'text'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_about' => [
+            'admin_title' => 'About ITQAN and numbers',
+            'anchor' => 'about',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Text', 'type' => 'textarea'],
+                'button_text' => ['label' => 'Download button text', 'type' => 'text'],
+                'button_url' => ['label' => 'Download link (leave empty to show it as not ready)', 'type' => 'url'],
+                'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
+                'settings.image' => ['label' => 'Photo', 'type' => 'image'],
+                'settings.image_caption' => ['label' => 'Photo caption', 'type' => 'text'],
+                'settings.stats_title' => ['label' => 'Numbers title', 'type' => 'text'],
+                'settings.principles_title' => ['label' => 'Promises title', 'type' => 'text'],
+            ],
+            'items' => [
+                'stat' => [
+                    'label' => 'Number',
+                    'fields' => [
+                        'title' => ['label' => 'Number (for example 267+)', 'type' => 'text'],
+                        'text' => ['label' => 'What it counts', 'type' => 'text'],
+                        'subtitle' => ['label' => 'Small note (optional)', 'type' => 'text'],
+                    ],
+                ],
+                'principle' => [
+                    'label' => 'Promise',
+                    'fields' => [
+                        'badge' => ['label' => 'Icon (one symbol)', 'type' => 'text'],
+                        'title' => ['label' => 'Title', 'type' => 'text'],
+                        'text' => ['label' => 'Text', 'type' => 'textarea'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_founder' => [
+            'admin_title' => 'Founder',
+            'anchor' => 'founder',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Founder name', 'type' => 'html'],
+                'description' => ['label' => 'Short bio', 'type' => 'textarea'],
+                'button_text' => ['label' => 'Download button text', 'type' => 'text'],
+                'button_url' => ['label' => 'Download link (leave empty to show it as not ready)', 'type' => 'url'],
+                'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
+                'settings.profile_url' => ['label' => 'Profile link on the name (optional)', 'type' => 'url'],
+            ],
+            'items' => [
+                'stat' => [
+                    'label' => 'Number',
+                    'fields' => [
+                        'title' => ['label' => 'Number', 'type' => 'text'],
+                        'text' => ['label' => 'What it counts', 'type' => 'text'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_faq' => [
+            'admin_title' => 'Questions (FAQ)',
+            'anchor' => 'faq',
+            'fields' => [
+                'title' => ['label' => 'Title', 'type' => 'html'],
+            ],
+            'items' => [
+                'faq' => [
+                    'label' => 'Question',
+                    'fields' => [
+                        'title' => ['label' => 'Question', 'type' => 'text'],
+                        'text' => ['label' => 'Answer', 'type' => 'textarea'],
+                    ],
+                ],
+            ],
+        ],
+
+        'landing_contact' => [
+            'admin_title' => 'Contact and enquiry form',
+            'anchor' => 'contact',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Text', 'type' => 'textarea'],
+                'settings.location' => ['label' => 'Location', 'type' => 'text'],
+                'settings.linkedin_text' => ['label' => 'LinkedIn link text', 'type' => 'text'],
+                'settings.linkedin_url' => ['label' => 'LinkedIn link', 'type' => 'url'],
+                'settings.form_title' => ['label' => 'Form title', 'type' => 'text'],
+                'settings.topics' => ['label' => 'Topic choices (one per line)', 'type' => 'lines'],
+                'button_text' => ['label' => 'Send button text', 'type' => 'text'],
+            ],
+            'items' => [],
+        ],
+    ],
+];
