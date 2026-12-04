@@ -226,13 +226,20 @@ document.addEventListener('submit', function (event) {
       if (pending) pending.hidden = !on;
     }
 
-    function clearChosen() {
-      input.value = '';
+    // Hides the new-file preview. Leaves the file input alone, so it is safe to
+    // call while showing a newly chosen file.
+    function hidePreview() {
       chosen.hidden = true;
       field.classList.remove('has-new-file');
       chosenPreview.textContent = '';
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = null;
+    }
+
+    // Drops the chosen file: empties the input and hides the preview.
+    function clearChosen() {
+      input.value = '';
+      hidePreview();
     }
 
     // Returns a plain-words problem with the file, or '' when it is fine.
@@ -252,7 +259,7 @@ document.addEventListener('submit', function (event) {
     }
 
     function showChosen(file) {
-      clearChosen();
+      hidePreview(); // never clearChosen() here: it would empty the input and nothing would upload
       objectUrl = URL.createObjectURL(file);
 
       var media = document.createElement(field.dataset.kind === 'audio' ? 'audio' : 'img');
