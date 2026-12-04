@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 class HomePageAdminService
 {
@@ -100,6 +101,35 @@ class HomePageAdminService
     public function deleteItem(HomeSectionItem $item): void
     {
         $item->delete();
+    }
+
+    /**
+     * Saves a new order for one item list (one section, one item type) as
+     * 10, 20, 30... The ids must be exactly the items of that list.
+     *
+     * @param array<int,int|string> $ids item ids, first to last
+     * @return bool false when the ids do not match the list (nothing is saved)
+     */
+    public function reorderItems(HomeSection $section, string $itemType, array $ids): bool
+    {
+        $ids = array_map('intval', array_values($ids));
+        $current = $section->items()->where('item_type', $itemType)->pluck('id')->all();
+
+        $given = $ids;
+        sort($given);
+        sort($current);
+
+        if ($given !== $current || count($ids) !== count(array_unique($ids))) {
+            return false;
+        }
+
+        DB::transaction(function () use ($ids): void {
+            foreach ($ids as $index => $id) {
+                HomeSectionItem::query()->whereKey($id)->update(['sort_order' => ($index + 1) * 10]);
+            }
+        });
+
+        return true;
     }
 
     /** @param array<string,mixed> $data */

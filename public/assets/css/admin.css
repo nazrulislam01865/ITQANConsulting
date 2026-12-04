@@ -598,3 +598,61 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
   .media-card { grid-template-columns: 1fr; }
   .media-thumb { max-width: 100%; }
 }
+
+/* Item lists: order, drag and drop, return-to-row ----------------------------- */
+.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.item-list-group{margin-top:18px}
+.item-list-group:first-of-type{margin-top:4px}
+.item-list-group-title{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:"Space Grotesk",Inter,sans-serif;font-size:1.08rem;letter-spacing:-.02em}
+.item-list-group-title span{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--admin-muted);font-size:.74rem;font-weight:900}
+.item-list-message{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border:1px solid rgba(46,204,113,.35);background:rgba(46,204,113,.1);border-radius:14px;color:#d9ffe8;font-weight:700;font-size:.88rem}
+.item-list-message::before{content:"";width:8px;height:8px;border-radius:50%;background:#2ecc71;flex:none}
+.item-list-message.is-error{border-color:rgba(255,92,108,.4);background:rgba(255,92,108,.1);color:#ffd5da}
+.item-list-message.is-error::before{background:#ff5c6c}
+.item-list-message.is-busy{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--admin-muted)}
+.item-list-message.is-busy::before{background:var(--admin-muted)}
+.item-list-message[hidden]{display:none}
+.item-list-table{min-width:720px}
+.item-list-table{table-layout:fixed}
+.item-order-col{width:92px}
+.item-list-table th:nth-child(3){width:120px}
+.item-list-table th:nth-child(4){width:300px}
+.item-order{display:flex;align-items:center;gap:8px}
+.item-handle{display:inline-grid;place-items:center;width:34px;height:40px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--admin-muted);cursor:grab;touch-action:none}
+.item-handle:hover{background:rgba(255,255,255,.07);color:#fff}
+.item-handle:focus-visible{outline:2px solid var(--admin-blue);outline-offset:2px;color:#fff}
+.item-handle:active{cursor:grabbing}
+.item-position{min-width:20px;color:var(--admin-muted);font-weight:900;font-size:.84rem;font-variant-numeric:tabular-nums}
+.icon-btn{width:36px;padding:0}
+.icon-btn:disabled{opacity:.35;cursor:default;transform:none;box-shadow:none;border-color:rgba(255,255,255,.18)}
+.btn:focus-visible{outline:2px solid var(--admin-blue);outline-offset:2px}
+.item-list-table tr[data-reorder-item]{transition:background-color .2s ease}
+.item-list-table tr.is-dragging{opacity:.45}
+.item-list-table tr.is-drop-before td{box-shadow:inset 0 2px 0 var(--admin-blue)}
+.item-list-table tr.is-drop-after td{box-shadow:inset 0 -2px 0 var(--admin-blue)}
+.item-list-table tr.is-moved,.admin-table tr.is-highlighted{animation:item-highlight 2.4s ease-out 1}
+@keyframes item-highlight{0%,30%{background:rgba(24,184,255,.2)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){
+  .item-list-table tr.is-moved,.admin-table tr.is-highlighted{animation:none;background:rgba(24,184,255,.12)}
+  .item-list-table tr[data-reorder-item]{transition:none}
+}
+.item-form-position{margin:6px 0 0;color:var(--admin-muted);font-size:.86rem}
+/* Rows and lists reached by #anchor after a save: keep them clear of the top edge and the sticky mobile bar. */
+[id^="item-"],[id^="items-"],[id^="story-"],#items,#stories,#section-item-form{scroll-margin-top:24px}
+@media (max-width:1000px){
+  [id^="item-"],[id^="items-"],[id^="story-"],#items,#stories,#section-item-form{scroll-margin-top:104px}
+}
+@media (max-width:560px){
+  .item-list-actions{gap:6px}
+}
+/* Narrow screens: each item row becomes a card (handle, name, status, then the actions) instead of a sideways-scrolling table. */
+@media (max-width:720px){
+  .item-list-table-wrap{overflow:visible}
+  .item-list-table{min-width:0;table-layout:auto}
+  .item-list-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .item-list-table,.item-list-table tbody{display:block}
+  .item-list-table tr[data-reorder-item]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:12px;border-bottom:1px solid var(--admin-line)}
+  .item-list-table tr[data-reorder-item]:last-child{border-bottom:0}
+  .item-list-table tr[data-reorder-item] td{display:block;padding:0;border:0}
+  .item-list-table tr[data-reorder-item] td:nth-child(4){grid-column:1/-1;padding-top:6px}
+}

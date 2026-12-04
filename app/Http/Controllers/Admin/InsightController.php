@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\InsightRequest;
 use App\Models\Insight;
 use App\Services\Admin\ImageUploadService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 
 class InsightController extends Controller
@@ -15,10 +16,12 @@ class InsightController extends Controller
     {
     }
 
+    private const PER_PAGE = 20;
+
     public function index(): View
     {
         return view('admin.insights.index', [
-            'insights' => Insight::query()->orderByDesc('published_on')->orderByDesc('id')->paginate(20),
+            'insights' => $this->listQuery()->paginate(self::PER_PAGE),
         ]);
     }
 
@@ -34,7 +37,7 @@ class InsightController extends Controller
     {
         $insight = Insight::query()->create($this->data($request));
 
-        return redirect()->route('admin.insights.edit', $insight)->with('success', 'Story created.');
+        return $this->backToStory($insight, 'Story added.');
     }
 
     public function edit(Insight $insight): View
@@ -49,14 +52,19 @@ class InsightController extends Controller
     {
         $insight->update($this->data($request, $insight));
 
-        return redirect()->route('admin.insights.edit', $insight)->with('success', 'Story updated.');
+        return $this->backToStory($insight, 'Story saved.');
     }
 
     public function destroy(Insight $insight): RedirectResponse
     {
         $insight->delete();
 
-        return redirect()->route('admin.insights.index')->with('success', 'Story deleted.');
+        // Back to the same page of the list it was deleted from.
+        $list = route('admin.insights.index');
+        $previous = url()->previous();
+        $back = $previous === $list || str_starts_with($previous, $list . '?') ? $previous : $list;
+
+        return redirect()->to($back . '#stories')->with('list_success', 'Story deleted.');
     }
 
     /** @return array<string,mixed> */
@@ -83,5 +91,21 @@ class InsightController extends Controller
         }
 
         return $data;
+    }
+    private function listQuery(): Builder
+    {
+        return Insight::query()->orderByDesc('published_on')->orderByDesc('id');
+    }
+
+    /** Back to the stories list, on the page that holds the story, at its row, highlighted. */
+    private function backToStory(Insight $insight, string $message): RedirectResponse
+    {
+        $position = $this->listQuery()->pluck('id')->search($insight->id);
+        $page = $position === false ? 1 : intdiv((int) $position, self::PER_PAGE) + 1;
+
+        return redirect()
+            ->to(route('admin.insights.index', $page > 1 ? ['page' => $page] : []) . '#story-' . $insight->id)
+            ->with('list_success', $message)
+            ->with('highlight_item', $insight->id);
     }
 }

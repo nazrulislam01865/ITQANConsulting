@@ -11,6 +11,9 @@
   <a class="btn primary" href="{{ route('admin.insights.create') }}">Add story</a>
 </div>
 
+<p class="item-list-message" role="status" @unless(session('list_success')) hidden @endunless>{{ session('list_success') }}</p>
+
+<div id="stories" class="list-anchor">
 @if($insights->isEmpty())
   <div class="empty-list-card">No stories yet.</div>
 @else
@@ -21,7 +24,7 @@
       </thead>
       <tbody>
         @foreach($insights as $insight)
-          <tr>
+          <tr id="story-{{ $insight->id }}" class="{{ (int) session('highlight_item') === $insight->id ? 'is-highlighted' : '' }}">
             <td>
               <strong>{{ $insight->title }}</strong>
               <small>/insights/{{ $insight->slug }}</small>
@@ -46,4 +49,5 @@
   </div>
   {{ $insights->links() }}
 @endif
+</div>
 @endsection

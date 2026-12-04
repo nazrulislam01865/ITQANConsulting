@@ -70,6 +70,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    // A redirect that names a place (#item-12, #items-ticker, #stories) wins over the saved position.
+    const hashTarget = window.location.hash.length > 1 && document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (hashTarget) {
+      sessionStorage.removeItem(adminMainScrollFlag);
+      return;
+    }
+
     const savedScrollY = Number.parseInt(sessionStorage.getItem(adminMainScrollKey) || '0', 10);
 
     if (!Number.isNaN(savedScrollY) && savedScrollY > 0) {
@@ -353,4 +360,215 @@ document.addEventListener('submit', function (event) {
   }
 
   document.querySelectorAll('[data-media-field]').forEach(setupMediaField);
+})();
+
+// Item order (admin/home/landing/items.blade.php) -------------------------------
+// Drag a row by its handle, press the arrow keys on the handle, or use the
+// Move up / Move down buttons. The new order is saved at once and announced in
+// the list's status line; if saving fails the old order is put back.
+(function () {
+  'use strict';
+
+  var tokenMeta = document.querySelector('meta[name="csrf-token"]');
+  var token = tokenMeta ? tokenMeta.getAttribute('content') : '';
+
+  function setupList(list) {
+    var group = list.closest('.item-list-group') || list.parentNode;
+    var status = group.querySelector('[data-reorder-status]');
+    var dragged = null;
+    var saving = false;
+    var saveAgain = false;
+    var savedOrder = ids();
+    var statusTimer = null;
+
+    function rows() { return Array.prototype.slice.call(list.querySelectorAll('[data-reorder-item]')); }
+    function ids() { return rows().map(function (row) { return Number(row.dataset.id); }); }
+
+    function say(message, kind) {
+      if (!status) return;
+      window.clearTimeout(statusTimer);
+      status.hidden = false;
+      status.textContent = message;
+      status.classList.toggle('is-error', kind === 'error');
+      status.classList.toggle('is-busy', kind === 'busy');
+    }
+
+    function nameOf(row) {
+      var strong = row.querySelector('strong');
+      return strong ? strong.textContent.trim() : 'Item';
+    }
+
+    // Position numbers and the first/last arrow buttons follow the rows.
+    function refresh() {
+      var all = rows();
+      all.forEach(function (row, index) {
+        var position = row.querySelector('[data-reorder-position]');
+        if (position) position.textContent = String(index + 1);
+        var up = row.querySelector('[data-reorder-move="up"]');
+        var down = row.querySelector('[data-reorder-move="down"]');
+        if (up) up.disabled = index === 0;
+        if (down) down.disabled = index === all.length - 1;
+      });
+    }
+
+    function flash(row) {
+      row.classList.remove('is-moved');
+      void row.offsetWidth; // restart the highlight animation
+      row.classList.add('is-moved');
+    }
+
+    function restore(order) {
+      order.forEach(function (id) {
+        var row = list.querySelector('[data-reorder-item][data-id="' + id + '"]');
+        if (row) list.appendChild(row);
+      });
+      refresh();
+    }
+
+    function save(movedRow) {
+      if (saving) { saveAgain = true; return; }
+      var order = ids();
+      if (order.join(',') === savedOrder.join(',')) return;
+
+      saving = true;
+      say('Saving order…', 'busy');
+
+      fetch(list.dataset.url, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+          'X-CSRF-TOKEN': token
+        },
+        body: JSON.stringify({ item_type: list.dataset.itemType, ids: order })
+      }).then(function (response) {
+        // A redirect (to the login page when the session has ended) or an HTML
+        // page is never a saved order, even when its status is 200.
+        var isJson = (response.headers.get('Content-Type') || '').indexOf('application/json') !== -1;
+        if (response.redirected || !isJson) {
+          throw new Error('The order could not be saved. Your session may have ended: reload the page and try again.');
+        }
+        return response.json().then(function (data) {
+          if (!response.ok) {
+            var expired = response.status === 401 || response.status === 419;
+            throw new Error(expired ? 'Your session has ended. Reload the page to sign in again.' : (data.message || 'The order could not be saved. Reload the page and try again.'));
+          }
+          savedOrder = order;
+          var where = movedRow && movedRow.isConnected ? ' “' + nameOf(movedRow) + '” is now ' + (order.indexOf(Number(movedRow.dataset.id)) + 1) + ' of ' + order.length + '.' : '';
+          say((data.message || 'Order saved.') + where);
+          statusTimer = window.setTimeout(function () { status.hidden = true; }, 6000);
+        });
+      }).catch(function (error) {
+        saveAgain = false;
+        restore(savedOrder);
+        say(error.message || 'The order could not be saved.', 'error');
+      }).then(function () {
+        saving = false;
+        if (saveAgain) { saveAgain = false; save(movedRow); }
+      });
+    }
+
+    function move(row, direction) {
+      var target = direction === 'up' ? row.previousElementSibling : row.nextElementSibling;
+      if (!target) return false;
+      list.insertBefore(row, direction === 'up' ? target : target.nextElementSibling);
+      refresh();
+      flash(row);
+      save(row);
+      return true;
+    }
+
+    // Move up / Move down buttons: focus stays on the moved row.
+    list.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-reorder-move]');
+      if (!button || !list.contains(button)) return;
+      var row = button.closest('[data-reorder-item]');
+      var direction = button.dataset.reorderMove;
+      if (!move(row, direction)) return;
+      var same = row.querySelector('[data-reorder-move="' + direction + '"]');
+      var other = row.querySelector('[data-reorder-move="' + (direction === 'up' ? 'down' : 'up') + '"]');
+      (same && !same.disabled ? same : other).focus();
+    });
+
+    // Arrow keys on the handle.
+    list.addEventListener('keydown', function (event) {
+      var handle = event.target.closest('[data-reorder-handle]');
+      if (!handle || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+      event.preventDefault();
+      if (move(handle.closest('[data-reorder-item]'), event.key === 'ArrowUp' ? 'up' : 'down')) handle.focus();
+    });
+
+    // Drag and drop: rows can only be dragged by their handle.
+    list.addEventListener('pointerdown', function (event) {
+      var handle = event.target.closest('[data-reorder-handle]');
+      if (handle) handle.closest('[data-reorder-item]').draggable = true;
+    });
+
+    function clearMarks() {
+      rows().forEach(function (row) { row.classList.remove('is-drop-before', 'is-drop-after'); });
+    }
+
+    list.addEventListener('dragstart', function (event) {
+      var row = event.target.closest && event.target.closest('[data-reorder-item]');
+      if (!row || !row.draggable) { event.preventDefault(); return; }
+      dragged = row;
+      row.classList.add('is-dragging');
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', row.dataset.id);
+    });
+
+    list.addEventListener('dragover', function (event) {
+      if (!dragged) return;
+      var row = event.target.closest('[data-reorder-item]');
+      if (!row || row === dragged || row.parentNode !== list) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      var box = row.getBoundingClientRect();
+      var after = event.clientY > box.top + box.height / 2;
+      clearMarks();
+      row.classList.add(after ? 'is-drop-after' : 'is-drop-before');
+    });
+
+    list.addEventListener('drop', function (event) {
+      if (!dragged) return;
+      event.preventDefault();
+      var row = event.target.closest('[data-reorder-item]');
+      if (row && row !== dragged && row.parentNode === list) {
+        var after = row.classList.contains('is-drop-after');
+        list.insertBefore(dragged, after ? row.nextElementSibling : row);
+        refresh();
+        flash(dragged);
+        save(dragged);
+      }
+      clearMarks();
+    });
+
+    list.addEventListener('dragend', function () {
+      if (dragged) {
+        dragged.classList.remove('is-dragging');
+        dragged.draggable = false;
+      }
+      dragged = null;
+      clearMarks();
+    });
+
+    document.addEventListener('pointerup', function () {
+      if (!dragged) rows().forEach(function (row) { row.draggable = false; });
+    });
+  }
+
+  document.querySelectorAll('[data-reorder-list]').forEach(setupList);
+
+  // After a save the page opens at #item-12 / #items-ticker / #stories. The
+  // browser jumps there before images above it have loaded, which pushes the
+  // row out of view again, so settle on it once the page has fully loaded.
+  window.addEventListener('load', function () {
+    var id = decodeURIComponent(window.location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    if (target && /^(item-|items-|story-|items$|stories$)/.test(id)) {
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  });
 })();

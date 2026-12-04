@@ -104,6 +104,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/home/{section}/edit', [HomePageController::class, 'edit'])->name('home.sections.edit');
         Route::put('/home/{section}', [HomePageController::class, 'update'])->name('home.sections.update');
         Route::post('/home/{section}/items', [HomeSectionItemController::class, 'store'])->name('home.items.store');
+        Route::patch('/home/{section}/items/order', [HomeSectionItemController::class, 'reorder'])->name('home.items.reorder');
         Route::put('/home-items/{item}', [HomeSectionItemController::class, 'update'])->name('home.items.update');
         Route::delete('/home-items/{item}', [HomeSectionItemController::class, 'destroy'])->name('home.items.destroy');
 
