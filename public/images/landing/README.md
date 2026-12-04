@@ -1,0 +1,1 @@
+Images and video copied from the ITQAN prototype (itqan-consulting-prototype.md-islam-aminul.chatgpt.site, made for ITQAN) on 4 Dec 2026. Testimonial photos are illustrative. Replace them through /admin uploads when real photos are ready.
