@@ -1,8 +1,8 @@
 {{--
   One admin form field, driven by config/landing.php.
-  Expects: $key (e.g. "title" or "settings.note_label"), $field (label, type, help, options),
+  Expects: $key (e.g. "title" or "settings.note_label"), $field (label, type, help, options, default),
            $model (HomeSection or HomeSectionItem or null), $imageInput (file input name),
-           $removeInput (name of the "Remove image" tick box shown next to a current image).
+           $removeInput (hidden input that asks to clear the upload: "Restore default" / "Remove").
 --}}
 @php
   $isSetting = str_starts_with($key, 'settings.');
@@ -15,19 +15,32 @@
 @endphp
 
 <div class="field {{ $wide ? 'full' : '' }}">
-  <label>{{ $field['label'] }}</label>
-
   @if($type === 'image')
-    @php($imagePath = $isSetting ? ($model?->settings[$settingName] ?? null) : ($model?->settings['image_path'] ?? null))
-    @if($imagePath)
-      <div class="current-file">
-        <div class="image-preview"><img src="{{ \App\Support\MediaUrl::for($imagePath) }}" alt="Current image"></div>
-        @include('admin.partials.remove-file', ['name' => $removeInput, 'label' => 'Remove image'])
-      </div>
-    @endif
-    <input type="file" name="{{ $imageInput }}" accept="image/jpeg,image/png,image/webp">
-    <small>JPG, PNG or WEBP, up to 5 MB. Leave empty to keep the current image.</small>
-  @elseif(in_array($type, ['textarea', 'html', 'lines', 'pairs'], true))
+    @php
+      // Upload in settings[<name>] (sections) or settings.image_path (items); the default is kept apart.
+      $uploadPath = $isSetting ? ($model?->settings[$settingName] ?? null) : ($model?->settings['image_path'] ?? null);
+      $defaultPath = $isSetting ? ($field['default'] ?? null) : ($model?->settings['default_image_path'] ?? null);
+      $plainName = \App\Support\AdminUpload::plainName($field['label']);
+      if ($model instanceof \App\Models\HomeSection) {
+          $plainName = \App\Support\AdminUpload::plainTitle(config('landing.sections.' . $model->section_key . '.admin_title', $model->admin_title)) . ' ' . $plainName;
+      }
+    @endphp
+    @include('admin.partials.media-field', [
+      'id' => 'media-' . \Illuminate\Support\Str::slug($imageInput),
+      'label' => $field['label'],
+      'name' => $plainName,
+      'input' => $imageInput,
+      'errorKey' => str_replace(['[', ']'], ['.', ''], $imageInput),
+      'removeInput' => $removeInput,
+      'uploadedUrl' => \App\Support\MediaUrl::for(is_string($uploadPath) ? $uploadPath : null),
+      'defaultUrl' => \App\Support\MediaUrl::for(is_string($defaultPath) ? $defaultPath : null),
+      'previewClass' => $settingName === null && ($model?->item_type ?? null) === 'logo' ? 'is-logo' : null,
+    ])
+  @else
+    <label>{{ $field['label'] }}</label>
+  @endif
+
+  @if(in_array($type, ['textarea', 'html', 'lines', 'pairs'], true))
     <textarea name="{{ $name }}" rows="{{ $type === 'textarea' ? 4 : 3 }}">{{ $value }}</textarea>
   @elseif($type === 'select')
     <select name="{{ $name }}">
@@ -35,7 +48,7 @@
         <option value="{{ $optionValue }}" @selected((string) $value === (string) $optionValue)>{{ $optionLabel }}</option>
       @endforeach
     </select>
-  @else
+  @elseif($type !== 'image')
     <input name="{{ $name }}" value="{{ $value }}" @if($type === 'url') placeholder="https://... or #contact" @endif>
   @endif
 

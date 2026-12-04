@@ -17,6 +17,13 @@
 |   settings.<name>                         -> stored in the JSON "settings" column
 |   image (items only)                      -> uploaded file, saved in settings.image_path
 |
+| Images: the stored value is only ever an admin upload. What the site shows
+| is "upload, else default":
+|   - section image fields declare their prototype default here ('default'),
+|   - items keep their seeded default in settings.default_image_path,
+|   - Insights stories keep theirs in the default_image_path column.
+| "Restore default" in /admin clears the upload, so the default shows again.
+|
 | Field types: text, textarea, html (allows <br> <em> <strong> <span>),
 | lines (one entry per line, shown as a list), pairs ("Heading | text" per
 | line), url, image, select.
@@ -40,7 +47,7 @@ return [
                 'label' => ['label' => 'Small label above the headline', 'type' => 'text'],
                 'title' => ['label' => 'Headline', 'type' => 'html', 'help' => 'Use <br> for a new line and <em>word</em> for the blue word.'],
                 'lead' => ['label' => 'Text under the headline', 'type' => 'textarea'],
-                'settings.image' => ['label' => 'Background photo (also shown while the video loads)', 'type' => 'image'],
+                'settings.image' => ['label' => 'Background photo (also shown while the video loads)', 'type' => 'image', 'default' => 'images/landing/hero-laptop-poster.jpg'],
                 'settings.video' => ['label' => 'Background video link (MP4, optional)', 'type' => 'url', 'help' => 'For example /images/landing/hero-laptop-work.mp4. Leave empty to show only the photo.'],
                 'settings.note_label' => ['label' => 'Corner card small label', 'type' => 'text'],
                 'settings.note_title' => ['label' => 'Corner card text', 'type' => 'text'],
@@ -229,7 +236,7 @@ return [
             'fields' => [
                 'label' => ['label' => 'Small label', 'type' => 'text'],
                 'title' => ['label' => 'Headline', 'type' => 'html'],
-                'settings.image' => ['label' => 'Photo behind the headline', 'type' => 'image'],
+                'settings.image' => ['label' => 'Photo behind the headline', 'type' => 'image', 'default' => 'images/landing/office.jpg'],
             ],
             'items' => [
                 'step' => [
@@ -276,7 +283,7 @@ return [
                 'button_text' => ['label' => 'Download button text', 'type' => 'text'],
                 'button_url' => ['label' => 'Download link (leave empty to show it as not ready)', 'type' => 'url'],
                 'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
-                'settings.image' => ['label' => 'Photo', 'type' => 'image'],
+                'settings.image' => ['label' => 'Photo', 'type' => 'image', 'default' => 'images/landing/testimonial-collaboration.jpg'],
                 'settings.image_caption' => ['label' => 'Photo caption', 'type' => 'text'],
                 'settings.stats_title' => ['label' => 'Numbers title', 'type' => 'text'],
                 'settings.principles_title' => ['label' => 'Promises title', 'type' => 'text'],

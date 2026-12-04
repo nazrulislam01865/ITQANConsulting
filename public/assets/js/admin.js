@@ -183,3 +183,167 @@ document.addEventListener('submit', function (event) {
     event.preventDefault();
   }
 });
+
+// Media fields (admin/partials/media-field.blade.php) --------------------------
+// Replace / Restore default with a pending state, drag and drop, an instant
+// preview of the chosen file, and the same size and type checks as the server.
+(function () {
+  'use strict';
+
+  function formatSize(bytes) {
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB';
+    return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+
+  function setupMediaField(field) {
+    var input = field.querySelector('.media-input');
+    var drop = field.querySelector('[data-media-drop]');
+    var removeInput = field.querySelector('[data-media-remove]');
+    var pending = field.querySelector('[data-media-pending]');
+    var chosen = field.querySelector('[data-media-chosen]');
+    var chosenPreview = field.querySelector('[data-media-chosen-preview]');
+    var chosenName = field.querySelector('[data-media-chosen-name]');
+    var errorBox = field.querySelector('[data-media-error]');
+    var name = field.dataset.name || 'file';
+    var types = (field.dataset.types || '').split(',').filter(Boolean);
+    var maxBytes = Number(field.dataset.maxBytes || 0);
+    var serverBytes = Number(field.dataset.serverBytes || 0);
+    var objectUrl = null;
+
+    if (!input) return;
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.hidden = !message;
+      if (message) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+
+    function setPending(on) {
+      if (!removeInput) return;
+      removeInput.value = on ? '1' : '0';
+      field.classList.toggle('is-pending', on);
+      if (pending) pending.hidden = !on;
+    }
+
+    function clearChosen() {
+      input.value = '';
+      chosen.hidden = true;
+      field.classList.remove('has-new-file');
+      chosenPreview.textContent = '';
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+    }
+
+    // Returns a plain-words problem with the file, or '' when it is fine.
+    function problemWith(file) {
+      var extension = (file.name.split('.').pop() || '').toLowerCase();
+      if (types.length && types.indexOf(extension) === -1) {
+        return 'The ' + name + ' must be ' + field.dataset.typeSentence + '.';
+      }
+      if (maxBytes && file.size > maxBytes) {
+        return 'The ' + name + ' is too big. Please use a file up to ' + formatSize(maxBytes) + '.';
+      }
+      if (serverBytes && file.size > serverBytes) {
+        return 'The ' + name + ' could not be uploaded. It may be bigger than the server allows (currently '
+          + field.dataset.serverLabel + '). Try a smaller file.';
+      }
+      return '';
+    }
+
+    function showChosen(file) {
+      clearChosen();
+      objectUrl = URL.createObjectURL(file);
+
+      var media = document.createElement(field.dataset.kind === 'audio' ? 'audio' : 'img');
+      media.src = objectUrl;
+      if (media.tagName === 'AUDIO') {
+        media.controls = true;
+        media.setAttribute('aria-label', 'New ' + name);
+      } else {
+        media.alt = 'New ' + name;
+      }
+      chosenPreview.appendChild(media);
+      chosenName.textContent = file.name + ' · ' + formatSize(file.size);
+      chosen.hidden = false;
+      field.classList.add('has-new-file');
+    }
+
+    function handleFiles() {
+      var file = input.files && input.files[0];
+      if (!file) {
+        clearChosen();
+        return;
+      }
+
+      var problem = problemWith(file);
+      if (problem) {
+        clearChosen();
+        showError(problem);
+        return;
+      }
+
+      showError('');
+      setPending(false); // a new upload always wins over Restore default / Remove
+      showChosen(file);
+    }
+
+    input.addEventListener('change', handleFiles);
+
+    field.querySelectorAll('[data-media-browse]').forEach(function (button) {
+      button.addEventListener('click', function () { input.click(); });
+    });
+
+    var clearButton = field.querySelector('[data-media-clear]');
+    if (clearButton) {
+      clearButton.addEventListener('click', function () {
+        clearChosen();
+        showError('');
+        setPending(true);
+        var undo = field.querySelector('[data-media-undo]');
+        if (undo) undo.focus();
+      });
+    }
+
+    var undoButton = field.querySelector('[data-media-undo]');
+    if (undoButton) {
+      undoButton.addEventListener('click', function () {
+        setPending(false);
+        if (clearButton) clearButton.focus();
+      });
+    }
+
+    var unchoose = field.querySelector('[data-media-unchoose]');
+    if (unchoose) {
+      unchoose.addEventListener('click', function () {
+        clearChosen();
+        input.focus();
+      });
+    }
+
+    ['dragenter', 'dragover'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.add('is-dragging');
+      });
+    });
+    ['dragleave', 'dragend', 'drop'].forEach(function (type) {
+      drop.addEventListener(type, function () { drop.classList.remove('is-dragging'); });
+    });
+    drop.addEventListener('drop', function (event) {
+      event.preventDefault();
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || !files.length) return;
+      try {
+        var transfer = new DataTransfer();
+        transfer.items.add(files[0]);
+        input.files = transfer.files;
+      } catch (error) {
+        input.files = files;
+      }
+      handleFiles();
+    });
+  }
+
+  document.querySelectorAll('[data-media-field]').forEach(setupMediaField);
+})();

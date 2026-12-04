@@ -28,52 +28,50 @@
       <div class="help">Used only when no logo image is uploaded.</div>
     </div>
     <div class="field">
-      <label for="logo">Logo image</label>
-      <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp">
-      <div class="help">Recommended: transparent PNG or WEBP. Maximum size: 5 MB. When removed, the standard ITQAN logo is shown.</div>
-      @if($settings?->logoUrl())
-        <div class="media-preview-block">
-          <span>Current logo</span>
-          <img class="logo-preview" src="{{ $settings->logoUrl() }}" alt="Current logo">
-        </div>
-      @elseif(! empty($settings?->logo_path))
-        <div class="upload-warning">The saved logo file was not found. Please upload the logo again.</div>
-      @endif
-      @if(! empty($settings?->logo_path))
-        @include('admin.partials.remove-file', ['name' => 'remove_logo', 'label' => 'Remove logo'])
-      @endif
+      @include('admin.partials.media-field', [
+        'id' => 'logo',
+        'label' => 'Logo image',
+        'name' => 'logo image',
+        'input' => 'logo',
+        'errorKey' => 'logo',
+        'removeInput' => 'remove_logo',
+        'uploadedUrl' => $settings?->logoUrl(),
+        'missing' => ! empty($settings?->logo_path) && ! $settings?->logoUrl(),
+        'defaultUrl' => \App\Models\SiteSetting::defaultLogoUrl(),
+        'previewClass' => 'is-logo',
+        'help' => 'transparent PNG or WEBP works best',
+      ])
     </div>
     <div class="field">
-      <label for="favicon">Browser favicon</label>
-      <input id="favicon" name="favicon" type="file" accept=".ico,image/png,image/jpeg,image/webp">
-      <div class="help">Upload the icon shown in browser tabs. Supported: ICO, PNG, WEBP, JPG/JPEG. Maximum size: 1 MB.</div>
-      @if($favicon)
-        <div class="media-preview-block favicon-preview-block">
-          <span>Current favicon</span>
-          <img class="favicon-preview" src="{{ asset($favicon['path']) }}?v={{ $favicon['version'] }}" alt="Current favicon">
-          <small>{{ $favicon['path'] }}</small>
-        </div>
-      @endif
+      @include('admin.partials.media-field', [
+        'id' => 'favicon',
+        'label' => 'Browser favicon',
+        'name' => 'favicon',
+        'input' => 'favicon',
+        'errorKey' => 'favicon',
+        'uploadedUrl' => $favicon ? asset($favicon['path']) . '?v=' . $favicon['version'] : null,
+        'currentBadge' => 'Current',
+        'types' => ['ico', 'png', 'webp', 'jpg', 'jpeg'],
+        'typeSentence' => 'an ICO, PNG, WEBP or JPG file',
+        'maxKb' => 1024,
+        'previewClass' => 'is-logo',
+        'help' => 'the icon in browser tabs',
+      ])
     </div>
     <div class="field">
-      <label for="pronunciation_audio">Pronunciation audio</label>
-      <input id="pronunciation_audio" name="pronunciation_audio" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a">
-      <div class="help">Plays from the round button next to the logo ("Hear how to say ITQAN"). Supported: MP3, WAV, OGG, M4A. Maximum size: 5 MB. When empty, the clip in public/audio is used.</div>
-      @if($settings?->pronunciationAudioUrl())
-        <div class="media-preview-block">
-          <span>Current audio</span>
-          <audio controls preload="none" src="{{ $settings->pronunciationAudioUrl() }}"></audio>
-        </div>
-        @include('admin.partials.remove-file', ['name' => 'remove_pronunciation_audio', 'label' => 'Remove audio (go back to the default clip)'])
-      @elseif(! empty($settings?->pronunciation_audio_path))
-        <div class="upload-warning">The saved audio file was not found. Please upload it again.</div>
-        @include('admin.partials.remove-file', ['name' => 'remove_pronunciation_audio', 'label' => 'Remove audio (go back to the default clip)'])
-      @else
-        <div class="media-preview-block">
-          <span>Current audio (default)</span>
-          <audio controls preload="none" src="{{ asset('audio/itqan-consulting-english.mp3') }}"></audio>
-        </div>
-      @endif
+      @include('admin.partials.media-field', [
+        'id' => 'pronunciation_audio',
+        'label' => 'Pronunciation audio',
+        'name' => 'pronunciation audio',
+        'input' => 'pronunciation_audio',
+        'errorKey' => 'pronunciation_audio',
+        'removeInput' => 'remove_pronunciation_audio',
+        'kind' => 'audio',
+        'uploadedUrl' => $settings?->pronunciationAudioUrl(),
+        'missing' => ! empty($settings?->pronunciation_audio_path) && ! $settings?->pronunciationAudioUrl(),
+        'defaultUrl' => \App\Models\SiteSetting::defaultPronunciationAudioUrl(),
+        'help' => 'plays from the round button next to the logo',
+      ])
     </div>
     <div class="field">
       <label for="tagline">Tagline</label>

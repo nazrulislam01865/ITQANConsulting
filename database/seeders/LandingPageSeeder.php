@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\FooterMenuItem;
 use App\Models\HomeSection;
 use App\Models\NavigationMenuItem;
-use App\Services\Admin\HomePageAdminService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -53,8 +52,11 @@ class LandingPageSeeder extends Seeder
 
     /**
      * For a section that already exists, only fill settings that are still
-     * empty (for example default images added later). Text edited in /admin
-     * is never changed.
+     * empty (for example an item's default_image_path). Text edited in /admin
+     * is never changed. Uploads (settings.image, settings.image_path) are never
+     * seeded: section image defaults live in config/landing.php and item
+     * defaults in settings.default_image_path, so a cleared upload simply
+     * shows its default again.
      *
      * @param array<string,mixed> $section
      */
@@ -99,14 +101,7 @@ class LandingPageSeeder extends Seeder
      */
     private function mergeBlankSettings(array $current, array $defaults): array
     {
-        // Images an admin removed with the "Remove image" tick box stay empty.
-        $removed = (array) ($current[HomePageAdminService::REMOVED_IMAGES] ?? []);
-
         foreach ($defaults as $key => $value) {
-            if (in_array($key, $removed, true)) {
-                continue;
-            }
-
             if (! isset($current[$key]) || $current[$key] === '' || $current[$key] === null) {
                 $current[$key] = $value;
             }
@@ -208,7 +203,6 @@ class LandingPageSeeder extends Seeder
                 'title' => 'When business<br>feels messy,<br>we help make it <em>clear.</em>',
                 'lead' => 'Get the right people, processes, and systems working together.',
                 'settings' => [
-                    'image' => 'images/landing/hero-laptop-poster.jpg',
                     'video' => '/images/landing/hero-laptop-work.mp4',
                     'note_label' => 'THE FIRST STEP',
                     'note_title' => 'Find where work gets stuck',
@@ -251,7 +245,7 @@ class LandingPageSeeder extends Seeder
                         'button_text' => 'Register interest ↗',
                         'button_url' => '#contact',
                         'settings' => [
-                            'image_path' => 'images/landing/product-pmwaypoint.webp',
+                            'default_image_path' => 'images/landing/product-pmwaypoint.webp',
                             'site_url' => 'https://pmwaypoint.com/',
                             'details_title' => 'Explore the features',
                             'features' => "Courses\nDaily challenges\nExam practice\nInterview practice\nCommunity",
@@ -317,7 +311,7 @@ class LandingPageSeeder extends Seeder
                         fn (string $name): array => [
                             'item_type' => 'logo',
                             'title' => $name,
-                            'settings' => ['image_path' => 'images/landing/tech/' . strtolower(str_replace(['.', ' '], '', $name)) . '.png'],
+                            'settings' => ['default_image_path' => 'images/landing/tech/' . strtolower(str_replace(['.', ' '], '', $name)) . '.png'],
                         ],
                         ['HTML5', 'CSS3', 'Python', 'Docker', 'Git', 'Linux', 'Figma', 'React', 'WordPress', 'Claude', 'Node.js', 'JavaScript', 'Drupal', 'ChatGPT', 'Java', 'PostgreSQL', 'Laravel', 'Flutter', 'Cloudflare', 'Android']
                     ),
@@ -338,7 +332,6 @@ class LandingPageSeeder extends Seeder
             'landing_process' => [
                 'label' => 'HOW WE WORK',
                 'title' => 'First we<br>understand.<br>Then we build.',
-                'settings' => ['image' => 'images/landing/office.jpg'],
                 'items' => [
                     ['item_type' => 'step', 'badge' => '01', 'title' => 'Listen', 'text' => 'Hear what’s getting in the way from the people closest to the work.'],
                     ['item_type' => 'step', 'badge' => '02', 'title' => 'Map', 'text' => 'Trace how work moves, who handles it, and where information gets lost.'],
@@ -366,7 +359,6 @@ class LandingPageSeeder extends Seeder
                 'button_text' => 'Download ITQAN catalog',
                 'settings' => [
                     'button_note' => 'Coming soon',
-                    'image' => 'images/landing/testimonial-collaboration.jpg',
                     'image_caption' => 'Sincere Services. Lasting Results.',
                     'stats_title' => 'ITQAN in numbers',
                     'principles_title' => 'What you can expect from us',
@@ -446,7 +438,7 @@ class LandingPageSeeder extends Seeder
             'badge' => $icon,
             'title' => $title,
             'text' => $text,
-            'settings' => array_filter(['image_path' => $image]) + [
+            'settings' => array_filter(['default_image_path' => $image]) + [
                 'details_title' => 'What’s included',
                 'details_text' => $details,
                 'details_points' => $points,
@@ -479,7 +471,7 @@ class LandingPageSeeder extends Seeder
             'button_text' => $link,
             'button_url' => $link ? '#contact' : null,
             'settings' => [
-                'image_path' => $image,
+                'default_image_path' => $image,
                 'details_title' => 'Read the case study',
                 'details_blocks' => $blocks,
                 'steps' => $steps,
@@ -496,7 +488,7 @@ class LandingPageSeeder extends Seeder
             'subtitle' => $area,
             'title' => $title,
             'text' => $text,
-            'settings' => ['image_path' => $image],
+            'settings' => ['default_image_path' => $image],
         ];
     }
 
@@ -512,7 +504,7 @@ class LandingPageSeeder extends Seeder
             'settings' => [
                 'short_label' => $shortLabel,
                 'image_note' => 'Illustrative photo',
-                'image_path' => $image,
+                'default_image_path' => $image,
             ],
         ];
     }

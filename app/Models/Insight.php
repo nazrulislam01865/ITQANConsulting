@@ -20,6 +20,7 @@ class Insight extends Model
         'excerpt',
         'body',
         'image_path',
+        'default_image_path',
         'is_featured',
         'is_active',
         'published_on',
@@ -48,9 +49,20 @@ class Insight extends Model
             ->orderByDesc('id');
     }
 
+    /** The image shown on the site: the admin upload, else the story's default. */
     public function imageUrl(): ?string
     {
+        return $this->uploadedImageUrl() ?? $this->defaultImageUrl();
+    }
+
+    public function uploadedImageUrl(): ?string
+    {
         return MediaUrl::for($this->image_path);
+    }
+
+    public function defaultImageUrl(): ?string
+    {
+        return MediaUrl::for($this->default_image_path);
     }
 
     /**

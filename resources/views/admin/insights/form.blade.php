@@ -39,15 +39,17 @@
       <small>Start a line with "## " to make it a heading. Every other line becomes a paragraph.</small>
     </div>
     <div class="field full">
-      <label>Image</label>
-      @if($insight->image_path)
-        <div class="current-file">
-          <div class="image-preview"><img src="{{ $insight->imageUrl() }}" alt="Current image"></div>
-          @include('admin.partials.remove-file', ['name' => 'remove_image', 'label' => 'Remove image'])
-        </div>
-      @endif
-      <input type="file" name="image" accept="image/jpeg,image/png,image/webp">
-      <small>JPG, PNG or WEBP, up to 5 MB. Without an image the card shows a plain blue panel.</small>
+      @include('admin.partials.media-field', [
+        'id' => 'insight-image',
+        'label' => 'Image',
+        'name' => 'story image',
+        'input' => 'image',
+        'errorKey' => 'image',
+        'removeInput' => 'remove_image',
+        'uploadedUrl' => $insight->uploadedImageUrl(),
+        'defaultUrl' => $insight->defaultImageUrl(),
+        'help' => 'without an image the card shows a plain blue panel',
+      ])
     </div>
     <label class="check-row"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $insight->is_featured))> Featured story (shown at the top)</label>
     <label class="check-row"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $insight->is_active))> Show on the website</label>

@@ -23,10 +23,10 @@ class InsightSeeder extends Seeder
                 ])
             );
 
-            // Stories created before default images existed get the image now.
-            // An empty string means an admin removed the image on purpose, so it stays empty.
-            if ($insight->image_path === null) {
-                $insight->update(['image_path' => $story['image_path']]);
+            // Stories created before default images existed get their default now.
+            // image_path holds only an admin upload and is never seeded.
+            if (! $insight->default_image_path) {
+                $insight->update(['default_image_path' => $story['default_image_path']]);
             }
         }
     }
@@ -37,7 +37,7 @@ class InsightSeeder extends Seeder
         return [
             [
                 'slug' => 'ai-in-daily-project-work',
-                'image_path' => 'images/landing/hero-laptop-poster.jpg',
+                'default_image_path' => 'images/landing/hero-laptop-poster.jpg',
                 'title' => 'Where AI fits in daily project work',
                 'category' => 'Trends',
                 'topic' => 'AI & automation',
@@ -47,7 +47,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'pm-waypoint-product-preview',
-                'image_path' => 'images/landing/product-circlimark.webp',
+                'default_image_path' => 'images/landing/product-circlimark.webp',
                 'title' => 'A first look at PM Waypoint',
                 'category' => 'News',
                 'topic' => 'Product updates',
@@ -57,7 +57,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'order-tracking-handoffs',
-                'image_path' => 'images/landing/portfolio-order-system.webp',
+                'default_image_path' => 'images/landing/portfolio-order-system.webp',
                 'title' => 'Make order handoffs easier to follow',
                 'category' => 'Articles',
                 'topic' => 'Software delivery',
@@ -67,7 +67,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'before-investing-in-erp',
-                'image_path' => 'images/landing/testimonial-planning.jpg',
+                'default_image_path' => 'images/landing/testimonial-planning.jpg',
                 'title' => 'Three questions to ask before choosing an ERP',
                 'category' => 'Articles',
                 'topic' => 'ERP & operations',
@@ -77,7 +77,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'field-work-mobile',
-                'image_path' => 'images/landing/portfolio-farming.webp',
+                'default_image_path' => 'images/landing/portfolio-farming.webp',
                 'title' => 'Design for the people doing field work',
                 'category' => 'Trends',
                 'topic' => 'Mobile operations',

@@ -23,9 +23,24 @@ class SiteSetting extends Model
         'copyright',
     ];
 
+    /** Shipped defaults (in public/), shown while nothing is uploaded in Site Settings. */
+    public const DEFAULT_LOGO = 'images/landing/logo.webp';
+
+    public const DEFAULT_PRONUNCIATION_AUDIO = 'audio/itqan-consulting-english.mp3';
+
     public static function current(): ?self
     {
         return self::query()->first();
+    }
+
+    public static function defaultLogoUrl(): ?string
+    {
+        return is_file(public_path(self::DEFAULT_LOGO)) ? asset(self::DEFAULT_LOGO) : null;
+    }
+
+    public static function defaultPronunciationAudioUrl(): ?string
+    {
+        return is_file(public_path(self::DEFAULT_PRONUNCIATION_AUDIO)) ? asset(self::DEFAULT_PRONUNCIATION_AUDIO) : null;
     }
 
     public function logoUrl(): ?string

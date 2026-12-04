@@ -107,7 +107,9 @@ class LandingPageContentService
             'slug' => Str::slug((string) ($item->badge ?: $item->title)),
             'button' => $this->button($item->button_text, $item->button_route, $item->button_url, $item->button_class),
             'settings' => $settings,
-            'image_url' => $this->storageUrl($rawSettings['image_path'] ?? null),
+            // Admin upload, else the item's seeded default.
+            'image_url' => $this->storageUrl($rawSettings['image_path'] ?? null)
+                ?? $this->storageUrl($rawSettings['default_image_path'] ?? null),
         ];
     }
 
@@ -131,7 +133,8 @@ class LandingPageContentService
             $settings[$name] = match ($field['type'] ?? 'text') {
                 'lines' => $this->lines((string) $value),
                 'pairs' => $this->pairs((string) $value),
-                'image' => $this->storageUrl(is_string($value) ? $value : null),
+                // Admin upload, else the field's prototype default from config/landing.php.
+                'image' => $this->storageUrl(is_string($value) ? $value : null) ?? $this->storageUrl($field['default'] ?? null),
                 default => $value,
             };
         }

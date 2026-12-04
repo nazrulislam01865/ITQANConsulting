@@ -8,9 +8,6 @@ use Illuminate\Http\UploadedFile;
 
 class HomePageAdminService
 {
-    /** Settings key listing image settings an admin removed (see storeImage). */
-    public const REMOVED_IMAGES = 'removed_images';
-
     public function __construct(private readonly ImageUploadService $imageUploadService)
     {
     }
@@ -190,12 +187,12 @@ class HomePageAdminService
     }
 
     /**
-     * Upload, keep or remove one image kept in a settings array.
+     * Upload, keep or clear one uploaded image kept in a settings array.
      *
-     * A removed image is stored as null and its name is added to
-     * settings["removed_images"], so LandingPageSeeder does not put the
-     * default image back the next time it runs. A new upload always wins
-     * over the remove tick box and takes the name off that list again.
+     * The setting holds only an admin upload. Clearing it ("Restore default"
+     * or "Remove") stores null, so the site shows the field's default again
+     * (config/landing.php 'default', or the item's settings.default_image_path).
+     * A new upload always wins over the remove request.
      *
      * @param array<string,mixed> $settings
      * @return array<string,mixed>
@@ -203,23 +200,12 @@ class HomePageAdminService
     private function storeImage(array $settings, string $name, ?UploadedFile $file, bool $remove, string $directory): array
     {
         $current = is_string($settings[$name] ?? null) && $settings[$name] !== '' ? $settings[$name] : null;
-        $removed = array_values(array_filter((array) ($settings[self::REMOVED_IMAGES] ?? []), 'is_string'));
 
-        if ($file) {
-            $settings[$name] = $this->imageUploadService->replace($file, $current, $directory);
-            $removed = array_values(array_diff($removed, [$name]));
-        } elseif ($remove && $current !== null) {
-            $settings[$name] = $this->imageUploadService->remove($current);
-            $removed = array_values(array_unique([...$removed, $name]));
-        } else {
-            $settings[$name] = $current;
-        }
-
-        if ($removed) {
-            $settings[self::REMOVED_IMAGES] = $removed;
-        } else {
-            unset($settings[self::REMOVED_IMAGES]);
-        }
+        $settings[$name] = match (true) {
+            $file !== null => $this->imageUploadService->replace($file, $current, $directory),
+            $remove => $this->imageUploadService->remove($current),
+            default => $current,
+        };
 
         return $settings;
     }

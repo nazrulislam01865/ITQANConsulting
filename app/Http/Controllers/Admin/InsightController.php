@@ -65,9 +65,8 @@ class InsightController extends Controller
         $data = $request->safe()->except('image', 'remove_image');
 
         if (! $request->hasFile('image') && $request->boolean('remove_image')) {
-            // Empty string, not null: it tells InsightSeeder the admin removed the image on purpose.
-            $this->imageUploadService->remove($insight?->image_path);
-            $data['image_path'] = '';
+            // Clears the upload; the story shows its default image (if it has one) again.
+            $data['image_path'] = $this->imageUploadService->remove($insight?->image_path);
         } else {
             $data['image_path'] = $this->imageUploadService->replace(
                 $request->file('image'),

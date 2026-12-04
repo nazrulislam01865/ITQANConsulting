@@ -52,7 +52,7 @@ class HomeSectionRequest extends FormRequest
         $section = $this->route('section');
         if ($section instanceof HomeSection) {
             $definition = config('landing.sections.' . $section->section_key, []);
-            $sectionName = trim((string) preg_replace('/\s*\(.*?\)\s*/', ' ', (string) ($definition['admin_title'] ?? $section->admin_title)));
+            $sectionName = \App\Support\AdminUpload::plainTitle((string) ($definition['admin_title'] ?? $section->admin_title));
 
             foreach ($definition['fields'] ?? [] as $key => $field) {
                 if (($field['type'] ?? null) === 'image' && str_starts_with($key, 'settings.')) {
