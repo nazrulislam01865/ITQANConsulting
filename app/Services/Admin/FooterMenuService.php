@@ -9,7 +9,7 @@ class FooterMenuService
     /** @param array<string,mixed> $data */
     public function create(array $data): FooterMenuItem
     {
-        return FooterMenuItem::query()->create($this->normalize($data, $this->nextSortOrder($data['group_key'] ?? 'pages')));
+        return FooterMenuItem::query()->create($this->normalize($data, $this->nextSortOrder($data['group_key'])));
     }
 
     /** @param array<string,mixed> $data */
@@ -29,11 +29,12 @@ class FooterMenuService
     private function normalize(array $data, int $sortOrder): array
     {
         return [
-            'group_key' => $data['group_key'] ?: 'pages',
-            'group_title' => $data['group_title'] ?: 'Pages',
+            'group_key' => $data['group_key'],
+            'group_title' => $data['group_title'],
             'label' => $data['label'],
-            'route_name' => $data['route_name'] ?: null,
-            'url' => $data['url'] ?: null,
+            // Links are plain addresses now (/#services, /insights, https://...).
+            'route_name' => null,
+            'url' => trim((string) $data['url']),
             'sort_order' => $sortOrder,
             'is_active' => (bool) ($data['is_active'] ?? false),
         ];
@@ -42,7 +43,7 @@ class FooterMenuService
     private function nextSortOrder(string $groupKey): int
     {
         return ((int) (FooterMenuItem::query()
-            ->where('group_key', $groupKey ?: 'pages')
+            ->where('group_key', $groupKey)
             ->max('sort_order') ?? 0)) + 10;
     }
 }

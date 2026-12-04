@@ -8,16 +8,12 @@ use App\Http\Controllers\Admin\HomePageController;
 use App\Http\Controllers\Admin\MapAdminController;
 use App\Http\Controllers\Admin\HomeSectionItemController;
 use App\Http\Controllers\Admin\InsightController as AdminInsightController;
-use App\Http\Controllers\Admin\PageContentController;
-use App\Http\Controllers\Admin\PageSectionItemController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\ContactSubmissionController as AdminContactSubmissionController;
-use App\Http\Controllers\Admin\WorkOrderController as AdminWorkOrderController;
 use App\Http\Controllers\Frontend\InsightController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\ContactSubmissionController as FrontendContactSubmissionController;
-use App\Http\Controllers\Frontend\WorkOrderController as FrontendWorkOrderController;
 use App\Http\Controllers\External\ItqanGuestMapController;
 use App\Http\Controllers\PublicStorageController;
 use App\Http\Middleware\EnsureAdminAuthenticated;
@@ -26,13 +22,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/insights', [InsightController::class, 'index'])->name('insights.index');
 Route::get('/insights/{insight}', [InsightController::class, 'show'])->name('insights.show');
-Route::get('/about', [PageController::class, 'about'])->name('about');
-Route::get('/services', [PageController::class, 'services'])->name('services');
-Route::get('/works', [PageController::class, 'works'])->name('works');
-Route::post('/works/order', [FrontendWorkOrderController::class, 'store'])->middleware('throttle:work-order-form')->name('work-orders.store');
-Route::get('/catalog', [PageController::class, 'catalog'])->name('catalog');
-Route::get('/catalog/download', [PageController::class, 'downloadCatalog'])->name('catalog.download');
-Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+
+// The old separate pages are now sections of the one-page home. Their addresses
+// (bookmarks, search results, old links) move permanently to the matching section.
+// The route names stay so any saved menu link or setting that names them still works.
+Route::permanentRedirect('/about', '/#about')->name('about');
+Route::permanentRedirect('/services', '/#services')->name('services');
+Route::permanentRedirect('/works', '/#work')->name('works');
+Route::permanentRedirect('/catalog', '/#products')->name('catalog');
+Route::permanentRedirect('/catalog/download', '/#about')->name('catalog.download');
+Route::permanentRedirect('/contact', '/#contact')->name('contact');
 Route::post('/contact', [FrontendContactSubmissionController::class, 'store'])->middleware('throttle:contact-form')->name('contact.submit');
 Route::get('/storage/{path}', [PublicStorageController::class, 'show'])->where('path', '.*')->name('storage.public');
 
@@ -88,11 +87,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/contact-responses/{contactSubmission}', [AdminContactSubmissionController::class, 'show'])->name('contact-submissions.show');
         Route::delete('/contact-responses/{contactSubmission}', [AdminContactSubmissionController::class, 'destroy'])->name('contact-submissions.destroy');
 
-        Route::get('/work-orders', [AdminWorkOrderController::class, 'index'])->name('work-orders.index');
-        Route::get('/work-orders/{workOrder}', [AdminWorkOrderController::class, 'show'])->name('work-orders.show');
-        Route::put('/work-orders/{workOrder}', [AdminWorkOrderController::class, 'update'])->name('work-orders.update');
-        Route::delete('/work-orders/{workOrder}', [AdminWorkOrderController::class, 'destroy'])->name('work-orders.destroy');
-
         Route::resource('insights', AdminInsightController::class)->except('show');
 
         Route::get('/social-links', [SocialLinkController::class, 'index'])->name('social-links.index');
@@ -107,13 +101,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::patch('/home/{section}/items/order', [HomeSectionItemController::class, 'reorder'])->name('home.items.reorder');
         Route::put('/home-items/{item}', [HomeSectionItemController::class, 'update'])->name('home.items.update');
         Route::delete('/home-items/{item}', [HomeSectionItemController::class, 'destroy'])->name('home.items.destroy');
-
-        Route::get('/pages/{pageKey}', [PageContentController::class, 'index'])->name('pages.index');
-        Route::get('/pages/{pageKey}/{section}/edit', [PageContentController::class, 'edit'])->name('pages.sections.edit');
-        Route::put('/page-sections/{section}', [PageContentController::class, 'update'])->name('pages.sections.update');
-        Route::post('/page-sections/{section}/items', [PageSectionItemController::class, 'store'])->name('pages.items.store');
-        Route::put('/page-section-items/{item}', [PageSectionItemController::class, 'update'])->name('pages.items.update');
-        Route::delete('/page-section-items/{item}', [PageSectionItemController::class, 'destroy'])->name('pages.items.destroy');
     });
 });
 

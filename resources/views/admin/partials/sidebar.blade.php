@@ -1,8 +1,6 @@
 @php
   $homeOpen = request()->routeIs('admin.home.*');
   $currentHomeSection = request()->route('section');
-  $currentPageKey = request()->route('pageKey');
-  $currentPageSection = request()->route('section');
 @endphp
 
 <aside class="sidebar" id="admin-sidebar">
@@ -15,14 +13,15 @@
   <nav class="sidebar-nav" aria-label="Admin navigation">
     <a class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard</a>
 
+    <p class="sidebar-label">Content</p>
     <div class="nav-group {{ $homeOpen ? 'open' : '' }}" data-nav-group>
       <button class="nav-parent {{ $homeOpen ? 'active' : '' }}" type="button" data-nav-toggle data-storage-key="itqan-admin-home-menu" aria-expanded="{{ $homeOpen ? 'true' : 'false' }}">
         <span>Home Page</span>
         <span class="nav-caret" aria-hidden="true">⌄</span>
       </button>
 
-      <div class="submenu" aria-label="Home page section submenu">
-        <a class="{{ request()->routeIs('admin.home.index') ? 'active' : '' }}" href="{{ route('admin.home.index') }}">Overview</a>
+      <div class="submenu" aria-label="Home page sections">
+        <a class="{{ request()->routeIs('admin.home.index') ? 'active' : '' }}" href="{{ route('admin.home.index') }}">All sections</a>
 
         @foreach(($adminHomeSections ?? collect()) as $homeSection)
           @php
@@ -30,50 +29,30 @@
               && $currentHomeSection instanceof \App\Models\HomeSection
               && $currentHomeSection->is($homeSection);
           @endphp
-          <a class="{{ $isCurrentSection ? 'active' : '' }}" href="{{ route('admin.home.sections.edit', $homeSection) }}">
+          <a class="{{ $isCurrentSection ? 'active' : '' }}" href="{{ route('admin.home.sections.edit', $homeSection) }}" @if($isCurrentSection) aria-current="page" @endif>
             <span>{{ $homeSection->admin_title }}</span>
-            <small>{{ $homeSection->items_count }} item(s)</small>
+            <small>{{ $homeSection->items_count }} {{ \Illuminate\Support\Str::plural('item', $homeSection->items_count) }}</small>
           </a>
         @endforeach
       </div>
     </div>
-
-    @foreach(($adminPageGroups ?? []) as $pageKey => $pageGroup)
-      @php
-        $pageOpen = request()->routeIs('admin.pages.*') && $currentPageKey === $pageKey;
-      @endphp
-      <div class="nav-group {{ $pageOpen ? 'open' : '' }}" data-nav-group>
-        <button class="nav-parent {{ $pageOpen ? 'active' : '' }}" type="button" data-nav-toggle data-storage-key="itqan-admin-{{ $pageKey }}-menu" aria-expanded="{{ $pageOpen ? 'true' : 'false' }}">
-          <span>{{ $pageGroup['label'] }}</span>
-          <span class="nav-caret" aria-hidden="true">⌄</span>
-        </button>
-
-        <div class="submenu" aria-label="{{ $pageGroup['label'] }} section submenu">
-          <a class="{{ request()->routeIs('admin.pages.index') && $currentPageKey === $pageKey ? 'active' : '' }}" href="{{ route('admin.pages.index', $pageKey) }}">Overview</a>
-
-          @foreach($pageGroup['sections'] as $pageSection)
-            @php
-              $isCurrentPageSection = request()->routeIs('admin.pages.sections.edit')
-                && $currentPageKey === $pageKey
-                && $currentPageSection instanceof \App\Models\PageSection
-                && $currentPageSection->is($pageSection);
-            @endphp
-            <a class="{{ $isCurrentPageSection ? 'active' : '' }}" href="{{ route('admin.pages.sections.edit', [$pageKey, $pageSection]) }}">
-              <span>{{ $pageSection->admin_title }}</span>
-              <small>{{ $pageSection->items_count }} item(s)</small>
-            </a>
-          @endforeach
-        </div>
-      </div>
-    @endforeach
-
-    <a class="{{ request()->routeIs('admin.site-settings.*') ? 'active' : '' }}" href="{{ route('admin.site-settings.edit') }}">Site Settings, Logo &amp; Favicon</a>
-    <a class="{{ request()->routeIs('admin.header-menu.*') ? 'active' : '' }}" href="{{ route('admin.header-menu.index') }}">Header Menu</a>
-    <a class="{{ request()->routeIs('admin.footer-menu.*') ? 'active' : '' }}" href="{{ route('admin.footer-menu.index') }}">Footer Menu</a>
-    <a class="{{ request()->routeIs('admin.contact-submissions.*') ? 'active' : '' }}" href="{{ route('admin.contact-submissions.index') }}">Contact Responses</a>
-    <a class="{{ request()->routeIs('admin.work-orders.*') ? 'active' : '' }}" href="{{ route('admin.work-orders.index') }}">Work Orders</a>
     <a class="{{ request()->routeIs('admin.insights.*') ? 'active' : '' }}" href="{{ route('admin.insights.index') }}">Insights</a>
-    <a class="{{ request()->routeIs('admin.social-links.*') ? 'active' : '' }}" href="{{ route('admin.social-links.index') }}">Social Links</a>
-    <a href="{{ route('home') }}" target="_blank" rel="noopener">View Website</a>
+
+    <p class="sidebar-label">Inbox</p>
+    <a class="sidebar-link-count {{ request()->routeIs('admin.contact-submissions.*') ? 'active' : '' }}" href="{{ route('admin.contact-submissions.index') }}">
+      <span>Contact messages</span>
+      @if(($adminUnreadMessages ?? 0) > 0)
+        <span class="nav-count" aria-label="{{ $adminUnreadMessages }} unread">{{ $adminUnreadMessages }}</span>
+      @endif
+    </a>
+
+    <p class="sidebar-label">Site</p>
+    <a class="{{ request()->routeIs('admin.site-settings.*') ? 'active' : '' }}" href="{{ route('admin.site-settings.edit') }}">Site settings &amp; logo</a>
+    <a class="{{ request()->routeIs('admin.header-menu.*') ? 'active' : '' }}" href="{{ route('admin.header-menu.index') }}">Header menu</a>
+    <a class="{{ request()->routeIs('admin.footer-menu.*') ? 'active' : '' }}" href="{{ route('admin.footer-menu.index') }}">Footer menu</a>
+    <a class="{{ request()->routeIs('admin.social-links.*') ? 'active' : '' }}" href="{{ route('admin.social-links.index') }}">Social links</a>
+
+    <p class="sidebar-label">Website</p>
+    <a href="{{ route('home') }}" target="_blank" rel="noopener">View website ↗</a>
   </nav>
 </aside>

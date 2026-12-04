@@ -6,24 +6,22 @@
 <div class="page-head">
   <div>
     <h2>{{ $section->admin_title }}</h2>
+    <p>Edit the words, links and images of this home page section. Items below it can be added, edited and dragged into order.</p>
   </div>
-  <a class="btn" href="{{ route('admin.home.index') }}">Back to Home Sections</a>
+  <div class="button-row">
+    @if(! empty($definition['anchor']))
+      <a class="btn" href="{{ route('home') }}#{{ $definition['anchor'] }}" target="_blank" rel="noopener">View on the website ↗</a>
+    @endif
+    <a class="btn" href="{{ route('admin.home.index') }}">All sections</a>
+  </div>
 </div>
 
 <form class="form-card" method="POST" action="{{ route('admin.home.sections.update', $section) }}" enctype="multipart/form-data">
   @csrf
   @method('PUT')
-  @if($definition)
-    @include('admin.home.landing.section-fields', ['section' => $section, 'definition' => $definition])
-  @else
-    @includeIf('admin.home.sections.' . str_replace('_', '-', $section->section_key), ['section' => $section, 'routes' => $routes])
-  @endif
-  <div class="button-row"><button class="btn primary" type="submit">Save Section Content</button></div>
+  @include('admin.home.landing.section-fields', ['section' => $section, 'definition' => $definition])
+  <div class="button-row"><button class="btn primary" type="submit">Save section</button></div>
 </form>
 
-@if($definition)
-  @include('admin.home.landing.items', ['section' => $section, 'definition' => $definition])
-@elseif(! in_array($section->section_key, ['home_founder', 'home_works_preview', 'home_cta'], true))
-  @include('admin.home.sections.items', ['section' => $section, 'routes' => $routes])
-@endif
+@include('admin.home.landing.items', ['section' => $section, 'definition' => $definition])
 @endsection

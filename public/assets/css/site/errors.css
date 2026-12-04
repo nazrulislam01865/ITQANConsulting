@@ -1,0 +1,12 @@
+/* Error pages (resources/views/errors). Uses the tokens from base.css. */
+.error-page {
+  min-height: 62vh;
+  display: grid;
+  align-items: center;
+  padding: clamp(60px, 9vw, 140px) 0;
+  background: radial-gradient(ellipse at right top, #143b56, var(--ink) 66%);
+  color: var(--white);
+}
+.error-page h1 { max-width: 16ch; font-size: clamp(2.6rem, 7vw, 6rem); }
+.error-text { max-width: 60ch; margin-top: 18px; color: #ccdeec; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }

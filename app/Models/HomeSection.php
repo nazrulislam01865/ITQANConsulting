@@ -42,6 +42,12 @@ class HomeSection extends Model
         return $this->items()->where('is_active', true);
     }
 
+    /** Sections of the current home page design (config/landing.php). */
+    public function scopeLanding(Builder $query): Builder
+    {
+        return $query->where('section_key', 'like', config('landing.prefix', 'landing_') . '%');
+    }
+
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');

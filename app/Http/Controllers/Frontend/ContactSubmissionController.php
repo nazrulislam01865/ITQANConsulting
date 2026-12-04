@@ -10,30 +10,36 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class ContactSubmissionController extends Controller
 {
     public function store(Request $request, RecaptchaVerifier $captchaVerifier): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:160'],
-            'company' => ['nullable', 'string', 'max:180'],
-            'email' => ['required', 'email', 'max:190'],
-            'phone' => ['nullable', 'string', 'max:80'],
-            'need' => ['nullable', 'string', 'max:180'],
-            'areas' => ['nullable', 'array', 'max:20'],
-            'areas.*' => ['string', 'max:180'],
-            'support_types' => ['nullable', 'array', 'max:20'],
-            'support_types.*' => ['string', 'max:180'],
-            'budget' => ['nullable', 'string', 'max:180'],
-            'method' => ['nullable', 'string', 'max:120'],
-            'message' => ['required', 'string', 'max:5000'],
-            'g-recaptcha-response' => ['nullable', 'string', 'max:4096'],
-        ]);
+        try {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'max:160'],
+                'company' => ['nullable', 'string', 'max:180'],
+                'email' => ['required', 'email', 'max:190'],
+                'phone' => ['nullable', 'string', 'max:80'],
+                'need' => ['nullable', 'string', 'max:180'],
+                'areas' => ['nullable', 'array', 'max:20'],
+                'areas.*' => ['string', 'max:180'],
+                'support_types' => ['nullable', 'array', 'max:20'],
+                'support_types.*' => ['string', 'max:180'],
+                'budget' => ['nullable', 'string', 'max:180'],
+                'method' => ['nullable', 'string', 'max:120'],
+                'message' => ['required', 'string', 'max:5000'],
+                'g-recaptcha-response' => ['nullable', 'string', 'max:4096'],
+            ]);
+        } catch (ValidationException $exception) {
+            // Show the errors next to the enquiry form, not at the top of the page.
+            throw $exception->redirectTo(route('home') . '#contact');
+        }
 
         if (! $captchaVerifier->verify($request->input('g-recaptcha-response'), $request->ip())) {
-            return back()
+            return redirect()->to(route('home') . '#contact')
                 ->withInput($request->except('g-recaptcha-response'))
                 ->withErrors(['captcha' => 'Please complete the CAPTCHA verification and try again.']);
         }
@@ -73,6 +79,7 @@ class ContactSubmissionController extends Controller
             }
         }
 
-        return back()->with('status', 'Thank you. Your message has been received. ITQAN will contact you soon.');
+        // Back to the enquiry form on the home page, where the thank-you message is shown.
+        return redirect()->to(route('home') . '#contact')->with('status', 'Thank you. Your message has been received. ITQAN will contact you soon.');
     }
 }

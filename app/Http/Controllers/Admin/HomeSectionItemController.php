@@ -20,6 +20,7 @@ class HomeSectionItemController extends Controller
 {
     public function store(HomeSectionItemRequest $request, HomeSection $section, HomePageAdminService $service): RedirectResponse
     {
+        $this->ensureCurrentDesign($section);
         $item = $service->createItem($section, $request->validated(), $request->file('image'));
 
         return $this->backToItem($item, 'Item added at the end of the list.');
@@ -27,6 +28,7 @@ class HomeSectionItemController extends Controller
 
     public function update(HomeSectionItemRequest $request, HomeSectionItem $item, HomePageAdminService $service): RedirectResponse
     {
+        $this->ensureCurrentDesign($item->section);
         $service->updateItem($item, $request->validated(), $request->file('image'));
 
         return $this->backToItem($item, 'Item saved.');
@@ -35,6 +37,7 @@ class HomeSectionItemController extends Controller
     public function destroy(HomeSectionItem $item, HomePageAdminService $service): RedirectResponse
     {
         $section = $item->section;
+        $this->ensureCurrentDesign($section);
         $type = $item->item_type;
         $service->deleteItem($item);
 
@@ -47,6 +50,7 @@ class HomeSectionItemController extends Controller
     /** Saves the order of one list after a drag and drop or a Move up / Move down. */
     public function reorder(ReorderHomeSectionItemsRequest $request, HomeSection $section, HomePageAdminService $service): JsonResponse|RedirectResponse
     {
+        $this->ensureCurrentDesign($section);
         $type = $request->validated('item_type');
         $saved = $service->reorderItems($section, $type, $request->validated('ids'));
 
@@ -60,6 +64,12 @@ class HomeSectionItemController extends Controller
             ->to(route('admin.home.sections.edit', $section) . '#items-' . $type)
             ->with('items_success', $saved ? 'Order saved.' : 'The list changed in the meantime. Please try again.')
             ->with('items_success_list', $type);
+    }
+
+    /** Items of the old design's sections are no longer edited here. */
+    private function ensureCurrentDesign(HomeSection $section): void
+    {
+        abort_unless(is_array(config('landing.sections.' . $section->section_key)), 404);
     }
 
     private function backToItem(HomeSectionItem $item, string $message): RedirectResponse

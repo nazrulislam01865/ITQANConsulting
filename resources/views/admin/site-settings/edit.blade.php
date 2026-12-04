@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Site Settings, Logo & Favicon')
+@section('title', 'Site settings & logo')
 
 @section('content')
 @php
@@ -9,8 +9,8 @@
 
 <div class="page-head">
   <div>
-    <h2>Brand, logo, favicon, and global content.</h2>
-    <p>Upload the frontend logo, browser tab favicon, and update global text used by the frontend header and footer.</p>
+    <h2>Site settings &amp; logo.</h2>
+    <p>The name, logo, favicon, pronunciation clip, contact details and header button used across the website.</p>
   </div>
 </div>
 
@@ -90,26 +90,22 @@
       <textarea id="description" name="description">{{ old('description', $settings->description ?? 'Practical consulting, technology, and delivery support for businesses in Bangladesh and beyond.') }}</textarea>
     </div>
     <div class="field">
-      <label for="primary_cta_text">Header CTA text</label>
+      <label for="primary_cta_text">Header button text</label>
       <input id="primary_cta_text" name="primary_cta_text" value="{{ old('primary_cta_text', $settings->primary_cta_text ?? 'Book a Consultation') }}">
     </div>
     <div class="field">
-      <label for="primary_cta_route">Header CTA route</label>
+      <label for="primary_cta_route">Header button goes to</label>
       <select id="primary_cta_route" name="primary_cta_route">
-        @foreach($routes as $route)
-          <option value="{{ $route }}" @selected(old('primary_cta_route', $settings->primary_cta_route ?? 'contact') === $route)>{{ $route }}</option>
+        @foreach($ctaTargets as $route => $targetLabel)
+          <option value="{{ $route }}" @selected(old('primary_cta_route', $settings->primary_cta_route ?? 'contact') === $route)>{{ $targetLabel }}</option>
         @endforeach
       </select>
-    </div>
-    <div class="field">
-      <label for="footer_bottom_left">Footer bottom left</label>
-      <input id="footer_bottom_left" name="footer_bottom_left" value="{{ old('footer_bottom_left', $settings->footer_bottom_left ?? 'Consulting | Software Development | ERP | Project Management | Business Automation | Training') }}">
     </div>
     <div class="field">
       <label for="copyright">Copyright</label>
       <input id="copyright" name="copyright" value="{{ old('copyright', $settings->copyright ?? '© 2026 ITQAN Consulting.') }}">
     </div>
   </div>
-  <div class="button-row"><button class="btn primary" type="submit">Save Site Settings</button></div>
+  <div class="button-row"><button class="btn primary" type="submit">Save settings</button></div>
 </form>
 @endsection

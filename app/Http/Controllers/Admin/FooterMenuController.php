@@ -9,41 +9,50 @@ use App\Services\Admin\FooterMenuService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 
+/**
+ * Footer links, in groups (Company, Services, Explore, Get in touch...).
+ * Links of the old website stay in the database but are not listed here.
+ */
 class FooterMenuController extends Controller
 {
     public function index(): View
     {
+        $items = FooterMenuItem::query()->currentSite()->ordered()->get();
+
         return view('admin.menus.footer', [
-            'items' => FooterMenuItem::query()->ordered()->get(),
-            'routes' => $this->editableRoutes(),
-            'groups' => ['pages' => 'Pages', 'services' => 'Services'],
+            'groups' => $items->groupBy('group_key'),
+            'groupOptions' => $items->pluck('group_title', 'group_key')->all(),
+            'newGroup' => FooterMenuItemRequest::NEW_GROUP,
         ]);
     }
 
     public function store(FooterMenuItemRequest $request, FooterMenuService $service): RedirectResponse
     {
-        $service->create($request->validated());
+        $item = $service->create($request->validated());
 
-        return back()->with('success', 'Footer menu item added.');
+        return $this->backTo($item, 'Link added at the end of its group.');
     }
 
     public function update(FooterMenuItemRequest $request, FooterMenuItem $menuItem, FooterMenuService $service): RedirectResponse
     {
         $service->update($menuItem, $request->validated());
 
-        return back()->with('success', 'Footer menu item updated.');
+        return $this->backTo($menuItem, 'Link saved.');
     }
 
     public function destroy(FooterMenuItem $menuItem, FooterMenuService $service): RedirectResponse
     {
+        $group = $menuItem->group_key;
         $service->delete($menuItem);
 
-        return back()->with('success', 'Footer menu item deleted.');
+        return redirect()->to(route('admin.footer-menu.index') . '#group-' . $group)->with('list_success', 'Link deleted.');
     }
 
-    /** @return array<int,string> */
-    private function editableRoutes(): array
+    private function backTo(FooterMenuItem $item, string $message): RedirectResponse
     {
-        return ['home', 'services', 'works', 'catalog', 'about', 'contact'];
+        return redirect()
+            ->to(route('admin.footer-menu.index') . '#link-' . $item->id)
+            ->with('list_success', $message)
+            ->with('highlight_item', $item->id);
     }
 }

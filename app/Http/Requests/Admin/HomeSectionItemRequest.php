@@ -19,20 +19,7 @@ class HomeSectionItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'item_type' => ['required', 'string', Rule::in(array_merge([
-                'chip',
-                'button',
-                'social_link',
-                'ticker',
-                'paragraph',
-                'card',
-                'service_card',
-                'step',
-                'problem',
-                'testimonial',
-                'value',
-                'work',
-            ], $this->landingItemTypes()))],
+            'item_type' => ['required', 'string', Rule::in($this->landingItemTypes())],
             'badge' => ['nullable', 'string', 'max:80'],
             'title' => ['nullable', 'string', 'max:300'],
             'text' => ['nullable', 'string', 'max:2000'],
@@ -46,7 +33,6 @@ class HomeSectionItemRequest extends FormRequest
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $this->maxUploadKb],
             // "Remove image" tick box. A new upload in the same save wins.
             'remove_image' => ['nullable', 'boolean'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

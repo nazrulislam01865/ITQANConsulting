@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Mail\Transport\E2aTransport;
 use App\Models\SiteSetting;
 use App\Services\Admin\AdminNavigationService;
+use App\Services\Frontend\ItqanFrontendContentService;
+use App\Services\Frontend\SiteLayoutService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -43,7 +45,29 @@ class AppServiceProvider extends ServiceProvider
         View::composer('admin.partials.sidebar', function ($view): void {
             $service = app(AdminNavigationService::class);
             $view->with('adminHomeSections', $service->homeSections());
-            $view->with('adminPageGroups', $service->pageGroups());
+            $view->with('adminUnreadMessages', $service->unreadMessages());
+        });
+
+        // Pages that use the site layout without a controller (the error pages)
+        // still get the header, footer and brand. If the database cannot be read,
+        // the defaults in config/itqan.php are used instead.
+        View::composer('frontend.layouts.site', function ($view): void {
+            if (array_key_exists('site', $view->getData())) {
+                return;
+            }
+
+            try {
+                $data = app(SiteLayoutService::class)->data();
+            } catch (Throwable) {
+                $data = (new SiteLayoutService(new class extends ItqanFrontendContentService {
+                    public function content(): array
+                    {
+                        return config('itqan');
+                    }
+                }))->data();
+            }
+
+            $view->with($data);
         });
 
         View::composer('admin.*', function ($view): void {
@@ -54,26 +78,13 @@ class AppServiceProvider extends ServiceProvider
 
     private function configureRateLimiting(): void
     {
-
-
         RateLimiter::for('contact-form', function (Request $request) {
             return Limit::perMinutes(5, 5)->by('contact-form:'.$request->ip())
                 ->response(function () {
-                    return back()
+                    // Back to the enquiry form on the home page, where the error is shown.
+                    return redirect()->to(route('home') . '#contact')
                         ->withInput()
                         ->withErrors(['message' => 'Too many contact messages. Please wait a few minutes and try again.']);
-                });
-        });
-
-        RateLimiter::for('work-order-form', function (Request $request) {
-            return Limit::perMinutes(10, 5)->by('work-order-form:'.$request->ip())
-                ->response(function () {
-                    return back()
-                        ->withInput()
-                        ->withErrors(
-                            ['project_summary' => 'Too many order requests were submitted. Please wait a few minutes and try again.'],
-                            'workOrder'
-                        );
                 });
         });
 

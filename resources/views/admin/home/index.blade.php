@@ -6,25 +6,16 @@
 <div class="page-head">
   <div>
     <h2>Home page sections.</h2>
-    <p>These sections build the new home page, in this order. Edit text, buttons, links and images here; no code needed.</p>
+    <p>The website is one long home page built from these sections, in this order. Edit text, buttons, links, images and items here.</p>
   </div>
+  <a class="btn" href="{{ route('home') }}" target="_blank" rel="noopener">View website ↗</a>
 </div>
 
-<div class="grid two">
-  @foreach($landingSections as $section)
-    @include('admin.home.partials.section-card', ['section' => $section])
-  @endforeach
-</div>
-
-@if($oldSections->isNotEmpty())
-  <div class="page-head admin-subhead">
-    <div>
-      <h2>Old design sections</h2>
-      <p>These belong to the previous home page design and are not shown on the new home page. They are kept so nothing is lost.</p>
-    </div>
-  </div>
+@if($sections->isEmpty())
+  <div class="empty-list-card">No home page sections yet. Run the database seeder to create them.</div>
+@else
   <div class="grid two">
-    @foreach($oldSections as $section)
+    @foreach($sections as $section)
       @include('admin.home.partials.section-card', ['section' => $section])
     @endforeach
   </div>

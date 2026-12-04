@@ -567,7 +567,7 @@ document.addEventListener('submit', function (event) {
   window.addEventListener('load', function () {
     var id = decodeURIComponent(window.location.hash.slice(1));
     var target = id && document.getElementById(id);
-    if (target && /^(item-|items-|story-|items$|stories$)/.test(id)) {
+    if (target && /^(item-|items-|story-|link-|group-|items$|stories$|links$)/.test(id)) {
       target.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   });

@@ -30,8 +30,6 @@ class HomeSectionRequest extends FormRequest
             'button_url' => ['nullable', 'string', 'max:255'],
             'settings' => ['nullable', 'array'],
             'settings.*' => ['nullable', 'string', 'max:2000'],
-            'founder_image' => $image,
-            'qr_image' => $image,
             'images' => ['nullable', 'array'],
             'images.*' => $image,
             // "Remove image" tick boxes, keyed like images[]. A new upload in the same save wins.
@@ -44,10 +42,7 @@ class HomeSectionRequest extends FormRequest
     /** @return array<string,string> */
     public function messages(): array
     {
-        $fields = [
-            'founder_image' => 'founder photo',
-            'qr_image' => 'QR code image',
-        ];
+        $fields = [];
 
         $section = $this->route('section');
         if ($section instanceof HomeSection) {

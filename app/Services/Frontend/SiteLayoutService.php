@@ -11,6 +11,16 @@ use Illuminate\Support\Facades\Route;
  */
 class SiteLayoutService
 {
+    /** Old page route names and the home page section that replaced each (same as the 301s in routes/web.php). */
+    private const OLD_PAGE_SECTIONS = [
+        'about' => '#about',
+        'services' => '#services',
+        'works' => '#work',
+        'catalog' => '#products',
+        'catalog.download' => '#about',
+        'contact' => '#contact',
+    ];
+
     public function __construct(private readonly ItqanFrontendContentService $contentService)
     {
     }
@@ -66,9 +76,13 @@ class SiteLayoutService
             return (string) $url;
         }
 
+        if ($route && isset(self::OLD_PAGE_SECTIONS[$route])) {
+            // The old separate pages are now sections of the home page.
+            return route('home') . self::OLD_PAGE_SECTIONS[$route];
+        }
+
         if ($route && Route::has($route)) {
-            // The old "contact" page is replaced by the contact section on the home page.
-            return $route === 'contact' ? route('home') . '#contact' : route($route);
+            return route($route);
         }
 
         return $fallback;

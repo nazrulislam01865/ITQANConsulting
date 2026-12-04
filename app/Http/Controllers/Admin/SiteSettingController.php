@@ -11,11 +11,18 @@ use Illuminate\Http\RedirectResponse;
 
 class SiteSettingController extends Controller
 {
+    /** Where the header button can go (saved as a route name; "contact" opens the enquiry form at /#contact). */
+    public const CTA_TARGETS = [
+        'contact' => 'Enquiry form on the home page (/#contact)',
+        'insights.index' => 'Insights page (/insights)',
+        'home' => 'Top of the home page',
+    ];
+
     public function edit(): View
     {
         return view('admin.site-settings.edit', [
             'settings' => SiteSetting::current(),
-            'routes' => $this->editableRoutes(),
+            'ctaTargets' => self::CTA_TARGETS,
         ]);
     }
 
@@ -33,12 +40,7 @@ class SiteSettingController extends Controller
             ],
         );
 
-        return back()->with('success', 'Site settings updated successfully.');
+        return redirect()->route('admin.site-settings.edit')->with('success', 'Site settings saved.');
     }
 
-    /** @return array<int,string> */
-    private function editableRoutes(): array
-    {
-        return ['home', 'services', 'works', 'catalog', 'about', 'contact'];
-    }
 }

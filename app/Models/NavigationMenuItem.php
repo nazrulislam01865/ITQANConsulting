@@ -23,6 +23,15 @@ class NavigationMenuItem extends Model
         ];
     }
 
+    /**
+     * Links of the current site. Old website links (switched off and saved only
+     * as a route name, or as plain text) are left in the table but not shown.
+     */
+    public function scopeCurrentSite(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $query) => $query->whereNotNull('url')->orWhere('is_active', true));
+    }
+
     public function scopeOrdered(Builder $query): Builder
     {
         return $query->orderBy('sort_order')->orderBy('id');

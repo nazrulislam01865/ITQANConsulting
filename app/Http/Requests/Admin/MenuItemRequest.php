@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/** One header menu link: a label and where it goes (/#services, /insights or https://...). */
 class MenuItemRequest extends FormRequest
 {
     public function authorize(): bool
@@ -16,10 +17,16 @@ class MenuItemRequest extends FormRequest
     {
         return [
             'label' => ['required', 'string', 'max:80'],
-            'route_name' => ['nullable', 'string', 'max:80', 'required_without:url'],
-            'url' => ['nullable', 'string', 'max:255', 'required_without:route_name'],
-            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'url' => ['required', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],
+        ];
+    }
+
+    /** @return array<string,string> */
+    public function messages(): array
+    {
+        return [
+            'url.required' => 'Please enter where the link goes, for example /#services, /insights or https://...',
         ];
     }
 }

@@ -6,30 +6,59 @@
 <div class="page-head">
   <div>
     <h2>Website control center.</h2>
-    <p>Manage the dynamic parts of the ITQAN frontend without touching the template design.</p>
+    <p>Edit the home page, publish insights, answer messages and keep the brand, menus and links up to date.</p>
   </div>
-  <a class="btn primary" href="{{ route('admin.home.index') }}">Edit Home Page</a>
+  <a class="btn" href="{{ route('home') }}" target="_blank" rel="noopener">View website ↗</a>
 </div>
 
+<h3 class="dashboard-group">Content</h3>
 <div class="grid three">
-  <div class="card"><div class="metric">{{ $homeSections }}</div><h3>Home Sections</h3><p>Every frontend home section is separated for admin editing.</p></div>
-  <div class="card"><div class="metric">{{ $pageSections }}</div><h3>Inner Page Sections</h3><p>About, Services, Works, Catalog, and Contact sections are editable separately.</p></div>
-  <div class="card"><div class="metric">{{ $headerMenuItems }}</div><h3>Header Menu</h3><p>Control the top navigation labels and links.</p></div>
-  <div class="card"><div class="metric">{{ $footerMenuItems }}</div><h3>Footer Menu</h3><p>Control footer page and service link groups separately.</p></div>
-  <a class="card" href="{{ route('admin.contact-submissions.index') }}">
-    <div class="metric">{{ $contactResponses }}</div>
-    <h3>Contact Responses</h3>
-    <p>{{ $unreadContactResponses }} unread message(s) from the public contact form.</p>
+  <a class="card dashboard-card" href="{{ route('admin.home.index') }}">
+    <div class="metric">{{ $homeSections }}</div>
+    <h3>Home page sections</h3>
+    <p>{{ $shownHomeSections }} shown on the website. Edit text, images and items, and drag items into order.</p>
   </a>
-  <a class="card" href="{{ route('admin.work-orders.index') }}">
-    <div class="metric">{{ $workOrders }}</div>
-    <h3>Work Orders</h3>
-    <p>{{ $newWorkOrders }} new request(s) submitted from the Works page.</p>
+  <a class="card dashboard-card" href="{{ route('admin.insights.index') }}">
+    <div class="metric">{{ $insights }}</div>
+    <h3>Insights stories</h3>
+    <p>{{ $visibleInsights }} visible on the Insights page.</p>
   </a>
-  <a class="card" href="{{ route('admin.map.dashboard') }}">
+  <a class="card dashboard-card" href="{{ route('admin.contact-submissions.index') }}">
+    <div class="metric">{{ $messages }}</div>
+    <h3>Contact messages</h3>
+    <p>{{ $unreadMessages }} unread from the enquiry form.</p>
+  </a>
+</div>
+
+<h3 class="dashboard-group">Site</h3>
+<div class="grid three">
+  <a class="card dashboard-card" href="{{ route('admin.site-settings.edit') }}">
+    <h3>Site settings &amp; logo</h3>
+    <p>Name, tagline, contact details, logo, favicon and the pronunciation clip.</p>
+  </a>
+  <a class="card dashboard-card" href="{{ route('admin.header-menu.index') }}">
+    <div class="metric">{{ $headerMenuItems }}</div>
+    <h3>Header menu</h3>
+    <p>Links shown in the top navigation.</p>
+  </a>
+  <a class="card dashboard-card" href="{{ route('admin.footer-menu.index') }}">
+    <div class="metric">{{ $footerMenuItems }}</div>
+    <h3>Footer menu</h3>
+    <p>Link groups shown in the footer.</p>
+  </a>
+  <a class="card dashboard-card" href="{{ route('admin.social-links.index') }}">
+    <div class="metric">{{ $socialLinks }}</div>
+    <h3>Social links</h3>
+    <p>Profiles shown in the footer.</p>
+  </a>
+</div>
+
+<h3 class="dashboard-group">Other tools</h3>
+<div class="grid three">
+  <a class="card dashboard-card" href="{{ route('admin.map.dashboard') }}">
     <div class="metric">{{ $guestMapPlaces }}</div>
-    <h3>Resort Guest Map</h3>
-    <p>{{ $guestMapPaths }} saved curved path connection(s). Manage places, vertices, pathways, and the illustrated map.</p>
+    <h3>Resort guest map</h3>
+    <p>{{ $guestMapPaths }} saved path connection(s). Manage places, vertices, pathways and the illustrated map.</p>
   </a>
 </div>
 @endsection

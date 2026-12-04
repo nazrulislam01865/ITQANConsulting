@@ -17,8 +17,6 @@ class HomePageAdminService
     public function updateSection(
         HomeSection $section,
         array $data,
-        ?UploadedFile $founderImage = null,
-        ?UploadedFile $qrImage = null,
         array $images = []
     ): HomeSection
     {
@@ -28,35 +26,6 @@ class HomePageAdminService
             foreach (($data['settings'] ?? []) as $key => $value) {
                 $settings[$key] = is_string($value) ? trim($value) : ($value ?? '');
             }
-        }
-
-        if ($section->section_key === 'home_hero') {
-            unset(
-                $settings['image'],
-                $settings['image_path'],
-                $settings['background_image'],
-                $settings['background_image_path'],
-                $settings['hero_image'],
-                $settings['hero_image_path'],
-                $settings['banner_image'],
-                $settings['banner_image_path']
-            );
-        }
-
-        if ($section->section_key === 'home_founder') {
-            $settings['image_path'] = $this->imageUploadService->replace(
-                $founderImage,
-                $settings['image_path'] ?? null,
-                'home/founder'
-            );
-        }
-
-        if ($section->section_key === 'home_cta') {
-            $settings['qr_image_path'] = $this->imageUploadService->replace(
-                $qrImage,
-                $settings['qr_image_path'] ?? null,
-                'home/digital-contact'
-            );
         }
 
         $settings = $this->storeLandingSectionImages($section, $settings, $images, (array) ($data['remove_images'] ?? []));
@@ -79,8 +48,8 @@ class HomePageAdminService
     /** @param array<string,mixed> $data */
     public function createItem(HomeSection $section, array $data, ?UploadedFile $image = null): HomeSectionItem
     {
-        $sortOrder = $this->requestedSortOrder($data)
-            ?? $this->nextItemSortOrder($section, $data['item_type'] ?? 'card');
+        // New items go to the end of their list; the order is changed by drag and drop.
+        $sortOrder = $this->nextItemSortOrder($section, $data['item_type']);
 
         return $section->items()->create($this->normalizeItem(
             $data,
@@ -92,8 +61,7 @@ class HomePageAdminService
     /** @param array<string,mixed> $data */
     public function updateItem(HomeSectionItem $item, array $data, ?UploadedFile $image = null): HomeSectionItem
     {
-        $sortOrder = $this->requestedSortOrder($data) ?? $item->sort_order;
-        $item->update($this->normalizeItem($data, $sortOrder, $image, $item));
+        $item->update($this->normalizeItem($data, $item->sort_order, $image, $item));
 
         return $item;
     }
@@ -145,26 +113,11 @@ class HomePageAdminService
             $settings = array_merge($existingItem->settings, $settings);
         }
 
-        $itemType = $data['item_type'] ?? 'card';
+        $itemType = $data['item_type'];
         $badge = $data['badge'] ?? null;
 
-        if ($itemType === 'social_link') {
-            $badge = $settings['platform'] ?? $badge;
-        }
-
-        if ($itemType === 'problem') {
-            $data['title'] = $settings['problem'] ?? ($data['title'] ?? null);
-            $data['text'] = $settings['summary'] ?? $settings['response'] ?? ($data['text'] ?? null);
-        }
-
-        $removeImage = ! empty($data['remove_image']);
-
-        if ($itemType !== 'work' && $this->isLandingItemType($itemType)) {
-            $settings = $this->storeImage($settings, 'image_path', $image, $removeImage, 'home/landing-items');
-        }
-
-        if ($itemType === 'work') {
-            $settings = $this->storeImage($settings, 'image_path', $image, $removeImage, 'home/work-cards');
+        if ($this->itemTypeHasImage($itemType)) {
+            $settings = $this->storeImage($settings, 'image_path', $image, ! empty($data['remove_image']), 'home/landing-items');
         }
 
         return [
@@ -240,10 +193,11 @@ class HomePageAdminService
         return $settings;
     }
 
-    private function isLandingItemType(string $itemType): bool
+    /** True when this item type has an image field in config/landing.php. */
+    private function itemTypeHasImage(string $itemType): bool
     {
         foreach (config('landing.sections', []) as $section) {
-            if (array_key_exists($itemType, $section['items'] ?? [])) {
+            if (isset($section['items'][$itemType]['fields']['image'])) {
                 return true;
             }
         }
@@ -251,25 +205,11 @@ class HomePageAdminService
         return false;
     }
 
-    /** @param array<string,mixed> $data */
-    private function requestedSortOrder(array $data): ?int
-    {
-        if (! array_key_exists('sort_order', $data) || $data['sort_order'] === null || $data['sort_order'] === '') {
-            return null;
-        }
-
-        return (int) $data['sort_order'];
-    }
-
     private function nextItemSortOrder(HomeSection $section, string $itemType): int
     {
         $maxSort = $section->items()
             ->where('item_type', $itemType)
             ->max('sort_order');
-
-        if ($maxSort === null) {
-            $maxSort = $section->items()->max('sort_order') ?? 0;
-        }
 
         return ((int) $maxSort) + 10;
     }

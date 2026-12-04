@@ -30,8 +30,9 @@ class NavigationMenuService
     {
         return [
             'label' => $data['label'],
-            'route_name' => $data['route_name'] ?: null,
-            'url' => $data['url'] ?: null,
+            // Links are plain addresses now (/#services, /insights, https://...).
+            'route_name' => null,
+            'url' => trim((string) $data['url']),
             'sort_order' => $sortOrder,
             'is_active' => (bool) ($data['is_active'] ?? false),
         ];
