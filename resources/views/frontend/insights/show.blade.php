@@ -1,0 +1,39 @@
+@extends('frontend.layouts.site')
+
+@section('title', $insight->title . ' | ' . ($site['name'] ?? 'ITQAN Consulting'))
+@section('description', $insight->excerpt ?? '')
+
+@push('styles')
+  <link rel="stylesheet" href="{{ asset('assets/css/site/insights.css') }}?v={{ config('landing.asset_version') }}">
+@endpush
+
+@section('content')
+  <section class="trends-intro article-intro">
+    <div class="wrap">
+      <a class="breadcrumb" href="{{ route('insights.index') }}">← All stories</a>
+      @include('frontend.insights.partials.meta', ['insight' => $insight])
+      <h1>{{ $insight->title }}</h1>
+      @if($insight->excerpt)
+        <p>{{ $insight->excerpt }}</p>
+      @endif
+    </div>
+  </section>
+
+  <article class="paper article-body">
+    <div class="wrap">
+      @if($insight->imageUrl())
+        <img src="{{ $insight->imageUrl() }}" alt="">
+      @endif
+
+      @foreach($insight->bodyBlocks() as $block)
+        @if($block['type'] === 'heading')
+          <h2>{{ $block['text'] }}</h2>
+        @else
+          <p>{{ $block['text'] }}</p>
+        @endif
+      @endforeach
+
+      <a class="button blue" href="{{ route('insights.index') }}">Browse more stories <span aria-hidden="true">↗</span></a>
+    </div>
+  </article>
+@endsection

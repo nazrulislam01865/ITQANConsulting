@@ -130,3 +130,43 @@
     toggleBackToTop();
   }
 })();
+
+// Insights: category filter and search ---------------------------------------
+(function () {
+  'use strict';
+
+  var root = document.querySelector('[data-insights]');
+  if (!root) return;
+
+  var filters = root.querySelectorAll('[data-insight-filter]');
+  var search = root.querySelector('[data-insight-search]');
+  var count = root.querySelector('[data-insight-count]');
+  var cards = root.querySelectorAll('[data-category]');
+  var category = 'all';
+
+  function update() {
+    var term = search ? search.value.trim().toLowerCase() : '';
+    var shown = 0;
+
+    cards.forEach(function (card) {
+      var visible = (category === 'all' || card.getAttribute('data-category') === category)
+        && (term === '' || card.getAttribute('data-search').indexOf(term) !== -1);
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    });
+
+    if (count) {
+      count.textContent = shown + ' ' + (shown === 1 ? count.dataset.singular : count.dataset.plural);
+    }
+  }
+
+  filters.forEach(function (button) {
+    button.addEventListener('click', function () {
+      category = button.getAttribute('data-insight-filter');
+      filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+      update();
+    });
+  });
+
+  if (search) search.addEventListener('input', update);
+})();

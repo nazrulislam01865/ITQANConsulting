@@ -18,11 +18,18 @@ class AdminNavigationService
                 return collect();
             }
 
-            return HomeSection::query()
+            $sections = HomeSection::query()
                 ->select(['id', 'section_key', 'admin_title', 'label', 'sort_order', 'is_active'])
                 ->withCount('items')
                 ->ordered()
                 ->get();
+
+            // Show only the new home page sections in the menu once they exist.
+            // Old design sections stay reachable from the Home Page overview.
+            $prefix = (string) config('landing.prefix', 'landing_');
+            $landing = $sections->filter(fn (HomeSection $section): bool => str_starts_with($section->section_key, $prefix));
+
+            return $landing->isNotEmpty() ? $landing->values() : $sections;
         } catch (Throwable) {
             return collect();
         }

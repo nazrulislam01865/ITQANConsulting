@@ -7,12 +7,14 @@ use App\Http\Controllers\Admin\HeaderMenuController;
 use App\Http\Controllers\Admin\HomePageController;
 use App\Http\Controllers\Admin\MapAdminController;
 use App\Http\Controllers\Admin\HomeSectionItemController;
+use App\Http\Controllers\Admin\InsightController as AdminInsightController;
 use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PageSectionItemController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\ContactSubmissionController as AdminContactSubmissionController;
 use App\Http\Controllers\Admin\WorkOrderController as AdminWorkOrderController;
+use App\Http\Controllers\Frontend\InsightController;
 use App\Http\Controllers\Frontend\PageController;
 use App\Http\Controllers\Frontend\ContactSubmissionController as FrontendContactSubmissionController;
 use App\Http\Controllers\Frontend\WorkOrderController as FrontendWorkOrderController;
@@ -22,6 +24,8 @@ use App\Http\Middleware\EnsureAdminAuthenticated;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/insights', [InsightController::class, 'index'])->name('insights.index');
+Route::get('/insights/{insight}', [InsightController::class, 'show'])->name('insights.show');
 Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::get('/services', [PageController::class, 'services'])->name('services');
 Route::get('/works', [PageController::class, 'works'])->name('works');
@@ -88,6 +92,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/work-orders/{workOrder}', [AdminWorkOrderController::class, 'show'])->name('work-orders.show');
         Route::put('/work-orders/{workOrder}', [AdminWorkOrderController::class, 'update'])->name('work-orders.update');
         Route::delete('/work-orders/{workOrder}', [AdminWorkOrderController::class, 'destroy'])->name('work-orders.destroy');
+
+        Route::resource('insights', AdminInsightController::class)->except('show');
 
         Route::get('/social-links', [SocialLinkController::class, 'index'])->name('social-links.index');
         Route::post('/social-links', [SocialLinkController::class, 'store'])->name('social-links.store');
