@@ -12,6 +12,7 @@ class SiteSetting extends Model
         'site_name',
         'mark_text',
         'logo_path',
+        'pronunciation_audio_path',
         'tagline',
         'email',
         'address',
@@ -29,11 +30,22 @@ class SiteSetting extends Model
 
     public function logoUrl(): ?string
     {
-        if (! $this->logo_path) {
+        return $this->publicUrl($this->logo_path);
+    }
+
+    /** The uploaded pronunciation clip, or null when none is saved (or its file is gone). */
+    public function pronunciationAudioUrl(): ?string
+    {
+        return $this->publicUrl($this->pronunciation_audio_path);
+    }
+
+    private function publicUrl(?string $storedPath): ?string
+    {
+        if (! $storedPath) {
             return null;
         }
 
-        $path = ltrim((string) $this->logo_path, '/');
+        $path = ltrim($storedPath, '/');
 
         if (Str::startsWith($path, ['http://', 'https://'])) {
             return $path;

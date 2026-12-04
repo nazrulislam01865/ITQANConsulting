@@ -1,6 +1,9 @@
 <header class="header">
   <div class="wrap nav">
-    @include('frontend.partials.site.brand')
+    <div class="brand-with-pronunciation">
+      @include('frontend.partials.site.brand')
+      @include('frontend.partials.site.pronunciation')
+    </div>
 
     <button class="menu" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
       Menu <span aria-hidden="true">☰</span>
@@ -13,7 +16,7 @@
     </nav>
 
     @if(!empty($site['primary_cta']['text']))
-      <a class="button light navcta" href="{{ $site['primary_cta']['href'] }}">{{ $site['primary_cta']['text'] }} <span aria-hidden="true">↗</span></a>
+      <a class="button light navcta" href="{{ $site['primary_cta']['href'] }}">@include('frontend.partials.site.icon-calendar'){{ $site['primary_cta']['text'] }} <span aria-hidden="true">↗</span></a>
     @endif
   </div>
 </header>

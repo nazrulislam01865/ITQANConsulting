@@ -25,6 +25,12 @@ class SiteLayoutService
         if (empty($site['logo_url']) && is_file(public_path('images/landing/logo.webp'))) {
             $site['logo_url'] = asset('images/landing/logo.webp');
         }
+
+        // Same for the "how to say ITQAN" clip next to the logo. No file means no button.
+        if (empty($site['pronunciation_audio_url']) && is_file(public_path('audio/itqan-consulting-english.mp3'))) {
+            $site['pronunciation_audio_url'] = asset('audio/itqan-consulting-english.mp3');
+        }
+
         $site['primary_cta']['href'] = $this->href(
             $site['primary_cta']['route'] ?? null,
             $site['primary_cta']['url'] ?? null,

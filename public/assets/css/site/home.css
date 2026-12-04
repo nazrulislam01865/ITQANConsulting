@@ -13,7 +13,15 @@
 }
 .hero-photo,
 .hero-shade { position: absolute; inset: 0; z-index: -1; }
-.hero-photo { object-position: center 45%; animation: photo-in 1.6s ease both; }
+.hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  animation: photo-in 1.6s ease both;
+}
+video.hero-photo { object-position: center 48%; }
 .hero-shade {
   background:
     linear-gradient(90deg, #050713 0%, #050713f0 13%, #050713af 46%, #00102825 100%),

@@ -53,6 +53,24 @@
       @endif
     </div>
     <div class="field">
+      <label for="pronunciation_audio">Pronunciation audio</label>
+      <input id="pronunciation_audio" name="pronunciation_audio" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/x-m4a">
+      <div class="help">Plays from the round button next to the logo ("Hear how to say ITQAN"). Supported: MP3, WAV, OGG, M4A. Maximum size: 5 MB. When empty, the clip in public/audio is used.</div>
+      @if($settings?->pronunciationAudioUrl())
+        <div class="media-preview-block">
+          <span>Current audio</span>
+          <audio controls preload="none" src="{{ $settings->pronunciationAudioUrl() }}"></audio>
+        </div>
+      @elseif(! empty($settings?->pronunciation_audio_path))
+        <div class="upload-warning">The saved audio file was not found. Please upload it again.</div>
+      @else
+        <div class="media-preview-block">
+          <span>Current audio (default)</span>
+          <audio controls preload="none" src="{{ asset('audio/itqan-consulting-english.mp3') }}"></audio>
+        </div>
+      @endif
+    </div>
+    <div class="field">
       <label for="tagline">Tagline</label>
       <input id="tagline" name="tagline" value="{{ old('tagline', $settings->tagline ?? 'Sincere Services. Lasting Results.') }}">
     </div>

@@ -196,6 +196,44 @@
   setMotion();
   if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', setMotion);
 
+  // "Hear how to say ITQAN" button next to the logo ------------------------
+  // One Audio object, created on the first click. Click again to stop.
+  var sayButton = document.querySelector('[data-pronunciation]');
+  if (sayButton && 'Audio' in window) {
+    var sayStatus = document.querySelector('[data-pronunciation-status]');
+    var sayAudio = null;
+
+    var showSayState = function () {
+      var playing = !!sayAudio && !sayAudio.paused && !sayAudio.ended;
+      sayButton.classList.toggle('is-playing', playing);
+      sayButton.setAttribute('aria-pressed', String(playing));
+      sayButton.setAttribute('aria-label', playing ? 'Stop pronunciation' : 'Hear how to say ITQAN');
+    };
+
+    sayButton.hidden = false;
+    sayButton.addEventListener('click', function () {
+      if (sayStatus) sayStatus.textContent = '';
+      if (!sayAudio) {
+        sayAudio = new Audio(sayButton.getAttribute('data-pronunciation'));
+        ['play', 'pause', 'ended'].forEach(function (name) {
+          sayAudio.addEventListener(name, showSayState);
+        });
+      }
+      if (!sayAudio.paused) {
+        sayAudio.pause();
+        return;
+      }
+      sayAudio.currentTime = 0;
+      var started = sayAudio.play();
+      if (started && started.catch) {
+        started.catch(function (error) {
+          if (error.name === 'AbortError' || !sayStatus) return;
+          sayStatus.textContent = 'Audio could not play. ITQAN is pronounced it-kahn.';
+        });
+      }
+    });
+  }
+
   // Back to top button -----------------------------------------------------
   var backToTop = document.querySelector('[data-back-to-top]');
   if (backToTop) {

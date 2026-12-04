@@ -53,6 +53,7 @@ class ItqanFrontendContentService
             'name' => $site->site_name,
             'mark' => $site->mark_text ?: 'IC',
             'logo_url' => $site->logoUrl(),
+            'pronunciation_audio_url' => $site->pronunciationAudioUrl(),
             'tagline' => $site->tagline ?: '',
             'email' => $site->email ?: '',
             'address' => $site->address ?: '',

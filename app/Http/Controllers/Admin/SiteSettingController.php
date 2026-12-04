@@ -21,8 +21,13 @@ class SiteSettingController extends Controller
 
     public function update(SiteSettingsRequest $request, SiteSettingsService $service): RedirectResponse
     {
-        $data = $request->safe()->except('logo', 'favicon');
-        $service->update($data, $request->file('logo'), $request->file('favicon'));
+        $data = $request->safe()->except('logo', 'favicon', 'pronunciation_audio');
+        $service->update(
+            $data,
+            $request->file('logo'),
+            $request->file('favicon'),
+            $request->file('pronunciation_audio'),
+        );
 
         return back()->with('success', 'Site settings updated successfully.');
     }

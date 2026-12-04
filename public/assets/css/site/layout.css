@@ -22,7 +22,47 @@
 .nav nav a { color: #d7dce5; font-size: .87rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .nav nav .nav-icon { flex: 0 0 auto; color: var(--sky); }
 .nav nav a:hover { color: var(--sky); }
-.navcta { white-space: nowrap; }
+.navcta { white-space: nowrap; gap: 6px; }
+.navcta .nav-icon { flex: none; }
+
+/* Logo plus the round "hear how to say ITQAN" button (pronunciation.blade.php) */
+.brand-with-pronunciation { position: relative; display: flex; align-items: center; gap: 6px; flex: none; }
+.pronunciation-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  border: 1px solid #69d4ff60;
+  border-radius: 50%;
+  background: #10243a;
+  color: var(--sky);
+  font-size: .62rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.pronunciation-button:hover,
+.pronunciation-button.is-playing { border-color: var(--sky); background: #173954; }
+.pronunciation-button:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.pronunciation-button[hidden],
+.pronunciation-button .pronunciation-stop,
+.pronunciation-button.is-playing .pronunciation-play,
+.pronunciation-status:empty { display: none; }
+.pronunciation-button.is-playing .pronunciation-stop { display: inline; }
+.pronunciation-status {
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 0;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: .79rem;
+}
 
 .brand {
   flex: none;
@@ -141,4 +181,8 @@
 
 @media (max-width: 600px) {
   .footer-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 360px) {
+  .brand-with-pronunciation .brand img { width: 112px; }
 }
