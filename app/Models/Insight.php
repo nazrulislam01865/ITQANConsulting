@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MediaUrl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -49,7 +50,7 @@ class Insight extends Model
 
     public function imageUrl(): ?string
     {
-        return $this->image_path ? asset('storage/' . ltrim($this->image_path, '/')) : null;
+        return MediaUrl::for($this->image_path);
     }
 
     /**

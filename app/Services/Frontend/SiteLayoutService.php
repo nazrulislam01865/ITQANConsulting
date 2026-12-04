@@ -20,6 +20,11 @@ class SiteLayoutService
         $content = $this->contentService->content();
 
         $site = $content['site'];
+
+        // Use the logo shipped with the redesign until one is uploaded in Site Settings.
+        if (empty($site['logo_url']) && is_file(public_path('images/landing/logo.webp'))) {
+            $site['logo_url'] = asset('images/landing/logo.webp');
+        }
         $site['primary_cta']['href'] = $this->href(
             $site['primary_cta']['route'] ?? null,
             $site['primary_cta']['url'] ?? null,

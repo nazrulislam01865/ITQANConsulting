@@ -21,7 +21,10 @@ class LandingPageSeeder extends Seeder
         foreach ($this->sections() as $key => $section) {
             $order += 10;
 
-            if (HomeSection::query()->where('section_key', $key)->exists()) {
+            $existing = HomeSection::query()->where('section_key', $key)->first();
+
+            if ($existing) {
+                $this->fillBlanks($existing, $section);
                 continue;
             }
 
@@ -45,6 +48,63 @@ class LandingPageSeeder extends Seeder
 
         $this->seedHeaderMenu();
         $this->seedFooterMenu();
+    }
+
+    /**
+     * For a section that already exists, only fill settings that are still
+     * empty (for example default images added later). Text edited in /admin
+     * is never changed.
+     *
+     * @param array<string,mixed> $section
+     */
+    private function fillBlanks(HomeSection $existing, array $section): void
+    {
+        $existing->settings = $this->mergeBlankSettings($existing->settings ?: [], $section['settings'] ?? []);
+
+        // An earlier version seeded a wrong company LinkedIn address.
+        if (($existing->settings['linkedin_url'] ?? null) === 'https://www.linkedin.com/company/itqan-consulting/') {
+            $existing->settings = array_merge($existing->settings, ['linkedin_url' => $section['settings']['linkedin_url'] ?? null]);
+        }
+
+        $existing->save();
+
+        foreach ($section['items'] ?? [] as $item) {
+            if (empty($item['settings'])) {
+                continue;
+            }
+
+            $match = $existing->items()
+                ->where('item_type', $item['item_type'])
+                ->where('title', $item['title'] ?? null)
+                ->first();
+
+            if ($match) {
+                // First version used "Read the case study" as a plain link; it is now the fold-out title.
+                if ($match->item_type === 'project' && $match->button_text === 'Read the case study') {
+                    $match->button_text = $item['button_text'] ?? null;
+                    $match->button_url = $item['button_url'] ?? null;
+                }
+
+                $match->settings = $this->mergeBlankSettings($match->settings ?: [], $item['settings']);
+                $match->save();
+            }
+        }
+    }
+
+    /**
+     * @param array<string,mixed> $current
+     * @param array<string,mixed> $defaults
+     * @return array<string,mixed>
+     */
+    private function mergeBlankSettings(array $current, array $defaults): array
+    {
+        foreach ($defaults as $key => $value) {
+            if (! isset($current[$key]) || $current[$key] === '' || $current[$key] === null) {
+                $current[$key] = $value;
+            }
+        }
+
+        return $current;
     }
 
     /**
@@ -140,6 +200,8 @@ class LandingPageSeeder extends Seeder
                 'title' => 'When business<br>feels messy,<br>we help make it <em>clear.</em>',
                 'lead' => 'Get the right people, processes, and systems working together.',
                 'settings' => [
+                    'image' => 'images/landing/hero-laptop-poster.jpg',
+                    'video' => '/images/landing/hero-laptop-work.mp4',
                     'note_label' => 'THE FIRST STEP',
                     'note_title' => 'Find where work gets stuck',
                     'note_url' => '#clarity',
@@ -160,7 +222,7 @@ class LandingPageSeeder extends Seeder
                 'title' => 'Good work needs<br>a clear way forward.',
                 'lead' => 'From sorting out a process to building software or supporting a delivery team, start with the work that needs attention.',
                 'items' => [
-                    $this->service('◎', 'Consulting & Business Clarity', 'Map how work happens and leave with clear roles, requirements, and a plan.', 'We interview the people who do the work, trace decisions and handoffs, and agree which problems need attention first.', "Current and proposed workflow maps\nRequirements and decision notes\nSOPs and responsibility matrix\nA prioritized improvement plan"),
+                    $this->service('◎', 'Consulting & Business Clarity', 'Map how work happens and leave with clear roles, requirements, and a plan.', 'We interview the people who do the work, trace decisions and handoffs, and agree which problems need attention first.', "Current and proposed workflow maps\nRequirements and decision notes\nSOPs and responsibility matrix\nA prioritized improvement plan", 'images/landing/office.jpg'),
                     $this->service('↗', 'Project & Product Support', 'Bring priorities, risks, and decisions into view so your team can deliver with fewer surprises.', 'We assess delivery health and help the team set priorities, manage dependencies, and make decisions on schedule.', "Roadmap and backlog\nDelivery plan and status reporting\nRisk and dependency review\nProject audit or recovery plan"),
                     $this->service('◇', 'Software & Web Development', 'Design and build websites, portals, and custom tools around the people who use them.', 'We map user journeys, agree on essential features, prototype key screens, and build and test the solution.', "Website, web application, or portal\nUX flows and interface designs\nTest and launch plan\nDocumentation and handover"),
                     $this->service('⌘', 'ERP & Automation', 'Connect records, approvals, and reports so teams spend less time chasing updates.', 'We map how data moves between teams, define requirements for controls and reporting, and plan a rollout that fits the business.', "ERP scope and module map\nAutomation and approval workflows\nReporting requirements\nRollout and adoption support"),
@@ -181,6 +243,7 @@ class LandingPageSeeder extends Seeder
                         'button_text' => 'Register interest ↗',
                         'button_url' => '#contact',
                         'settings' => [
+                            'image_path' => 'images/landing/product-pmwaypoint.webp',
                             'site_url' => 'https://pmwaypoint.com/',
                             'details_title' => 'Explore the features',
                             'features' => "Courses\nDaily challenges\nExam practice\nInterview practice\nCommunity",
@@ -209,10 +272,10 @@ class LandingPageSeeder extends Seeder
                 'label' => 'SELECTED WORK',
                 'title' => 'A few problems<br>we helped solve.',
                 'items' => [
-                    $this->project('FLEET OPERATIONS', 'Fleetman PLUS', 'Fleet records and follow-up needed a clearer daily routine.'),
-                    $this->project('BUSINESS OPERATIONS · WHITE-LABEL PROJECT', 'Inquiry & Order Management System', 'Give sales, operations, and finance one place to follow a customer enquiry through to payment.'),
-                    $this->project('E-COMMERCE · WHITE-LABEL PROJECT', 'Custom sportswear store', 'Team buyers needed a clear way to explore products, compare options, and ask for pricing.'),
-                    $this->project('MOBILE APP · FARM OPERATIONS', 'Farm Activity App', 'Farm teams can see their assigned work and record what happened in the field.'),
+                    $this->project('FLEET OPERATIONS', 'Fleetman PLUS', 'Fleet records and follow-up needed a clearer daily routine.', 'images/landing/portfolio-fleetman.webp', "ITQAN’s contribution | ITQAN studied the fleet operation, documented requirements, organized the modules, and guided the development team through delivery.\nThe result | Vehicles, drivers, trips, fuel, and document alerts can be managed from one place. The client reported less manual follow-up and better daily control."),
+                    $this->project('BUSINESS OPERATIONS · WHITE-LABEL PROJECT', 'Inquiry & Order Management System', 'Give sales, operations, and finance one place to follow a customer enquiry through to payment.', 'images/landing/portfolio-order-system.webp', "Start with the enquiry | Capture what the customer asked for, track quotes and follow-ups, and convert confirmed enquiries into orders.\nTrack production and shipment | Follow artwork revisions, production, quality checks, and shipping. Use QR-based tracking and keep the current order status visible.\nClose the loop | Follow billing and payment alongside the order history so teams can see what is still outstanding.", "New order\nArtwork\nProduction\nQuality check\nShipment\nBilling\nPayment", 'Discuss a similar system ↗'),
+                    $this->project('E-COMMERCE · WHITE-LABEL PROJECT', 'Custom sportswear store', 'Team buyers needed a clear way to explore products, compare options, and ask for pricing.', 'images/landing/portfolio-sportswear.webp', "ITQAN’s contribution | ITQAN planned the product information, page flow, quote-request journey, and functional requirements for a confidential client.\nThe result | The project defined a buying journey for configurable sportswear, including the details needed to request a team order quote."),
+                    $this->project('MOBILE APP · FARM OPERATIONS', 'Farm Activity App', 'Farm teams can see their assigned work and record what happened in the field.', 'images/landing/portfolio-farming.webp', "What the app covers | The Bengali interface brings daily tasks, field boundaries, voice-to-text reporting, and location-stamped photos into one mobile workflow."),
                 ],
             ],
 
@@ -222,14 +285,14 @@ class LandingPageSeeder extends Seeder
                 'lead' => 'From studying for an exam to recording work in a field, see how features across our projects support everyday tasks.',
                 'settings' => ['all_label' => 'All'],
                 'items' => [
-                    $this->capability('pmwaypoint.com', 'Exam preparation', 'AI exam review', 'After a PMP practice exam, learners can review explanations, see which topics need work, and get suggestions on what to practise next.'),
-                    $this->capability('pmwaypoint.com', 'Career tools', 'AI résumé assistant', 'Learners can import a résumé and get suggestions to clarify their experience, describe outcomes, and update sections in their own words.'),
-                    $this->capability('pmwaypoint.com', 'Community', 'AI-assisted feed moderation', 'AI helps flag posts that may contain spam or break community rules, giving moderators a starting point for review.'),
-                    $this->capability('Order management', 'White-label', 'Task templates by phase', 'Reusable templates give teams a checklist for each relevant phase, from artwork and production through quality checks and shipment.'),
-                    $this->capability('Order management', 'White-label', 'Supplier RFQ submissions', 'Suppliers can respond to requests for quotation in their own module, so the order team can review quotes in one place.'),
-                    $this->capability('Fleetman PLUS', null, 'Location-stamped photos', 'Fleet teams can capture photos with location information, helping supervisors check where a record was created.'),
-                    $this->capability('Farm Activity App', null, 'Voice task logging', 'Farm workers can speak in Bangla to create a written task log on their phones. This makes logging easier for workers who find typing or writing difficult.'),
-                    $this->capability('Farm Activity App', null, 'Geofenced photo capture', 'Define a field boundary and check where each work photo was taken. Captures inside the field show as locked, while captures outside show as unlocked.'),
+                    $this->capability('pmwaypoint.com', 'Exam preparation', 'AI exam review', 'After a PMP practice exam, learners can review explanations, see which topics need work, and get suggestions on what to practise next.', 'images/landing/testimonial-planning.jpg'),
+                    $this->capability('pmwaypoint.com', 'Career tools', 'AI résumé assistant', 'Learners can import a résumé and get suggestions to clarify their experience, describe outcomes, and update sections in their own words.', 'images/landing/office.jpg'),
+                    $this->capability('pmwaypoint.com', 'Community', 'AI-assisted feed moderation', 'AI helps flag posts that may contain spam or break community rules, giving moderators a starting point for review.', 'images/landing/team.jpg'),
+                    $this->capability('Order management', 'White-label', 'Task templates by phase', 'Reusable templates give teams a checklist for each relevant phase, from artwork and production through quality checks and shipment.', 'images/landing/testimonial-collaboration.jpg'),
+                    $this->capability('Order management', 'White-label', 'Supplier RFQ submissions', 'Suppliers can respond to requests for quotation in their own module, so the order team can review quotes in one place.', 'images/landing/hero-laptop-poster.jpg'),
+                    $this->capability('Fleetman PLUS', null, 'Location-stamped photos', 'Fleet teams can capture photos with location information, helping supervisors check where a record was created.', 'images/landing/fleet.jpg'),
+                    $this->capability('Farm Activity App', null, 'Voice task logging', 'Farm workers can speak in Bangla to create a written task log on their phones. This makes logging easier for workers who find typing or writing difficult.', 'images/landing/agro.jpg'),
+                    $this->capability('Farm Activity App', null, 'Geofenced photo capture', 'Define a field boundary and check where each work photo was taken. Captures inside the field show as locked, while captures outside show as unlocked.', 'images/landing/agro.jpg'),
                 ],
             ],
 
@@ -243,7 +306,11 @@ class LandingPageSeeder extends Seeder
                 ],
                 'items' => array_merge(
                     array_map(
-                        fn (string $name): array => ['item_type' => 'logo', 'title' => $name],
+                        fn (string $name): array => [
+                            'item_type' => 'logo',
+                            'title' => $name,
+                            'settings' => ['image_path' => 'images/landing/tech/' . strtolower(str_replace(['.', ' '], '', $name)) . '.png'],
+                        ],
                         ['HTML5', 'CSS3', 'Python', 'Docker', 'Git', 'Linux', 'Figma', 'React', 'WordPress', 'Claude', 'Node.js', 'JavaScript', 'Drupal', 'ChatGPT', 'Java', 'PostgreSQL', 'Laravel', 'Flutter', 'Cloudflare', 'Android']
                     ),
                     [
@@ -263,6 +330,7 @@ class LandingPageSeeder extends Seeder
             'landing_process' => [
                 'label' => 'HOW WE WORK',
                 'title' => 'First we<br>understand.<br>Then we build.',
+                'settings' => ['image' => 'images/landing/office.jpg'],
                 'items' => [
                     ['item_type' => 'step', 'badge' => '01', 'title' => 'Listen', 'text' => 'Hear what’s getting in the way from the people closest to the work.'],
                     ['item_type' => 'step', 'badge' => '02', 'title' => 'Map', 'text' => 'Trace how work moves, who handles it, and where information gets lost.'],
@@ -276,10 +344,10 @@ class LandingPageSeeder extends Seeder
                 'label' => 'TESTIMONIALS',
                 'title' => 'What clients and<br>mentees say.',
                 'items' => [
-                    $this->testimonial('FLEET MANAGEMENT', 'It reduced manual follow-up and gave us better control over daily fleet operations.', 'Ashis Saraf', 'Creative Traders', 'Fleet operations'),
-                    $this->testimonial('ORDER MANAGEMENT', 'It improved order tracking, reduced manual coordination, and helped our team work with better visibility.', 'Xi KIKI', 'Business Development Manager', 'Order coordination'),
-                    $this->testimonial('ACCOUNTING SOFTWARE', 'Transaction entry, balances, and reports are now easier to manage and understand.', 'Md. Rafiqul Islam', 'GM, Accounts, Bashumoti Agro', 'Accounting & reporting'),
-                    $this->testimonial('PROJECT MANAGEMENT COACHING', 'His guidance was practical, sincere, and career-shaping.', 'Razit Nihal', 'Project Management Mentee', 'Project coaching'),
+                    $this->testimonial('FLEET MANAGEMENT', 'It reduced manual follow-up and gave us better control over daily fleet operations.', 'Ashis Saraf', 'Creative Traders', 'Fleet operations', 'images/landing/fleet.jpg'),
+                    $this->testimonial('ORDER MANAGEMENT', 'It improved order tracking, reduced manual coordination, and helped our team work with better visibility.', 'Xi KIKI', 'Business Development Manager', 'Order coordination', 'images/landing/testimonial-collaboration.jpg'),
+                    $this->testimonial('ACCOUNTING SOFTWARE', 'Transaction entry, balances, and reports are now easier to manage and understand.', 'Md. Rafiqul Islam', 'GM, Accounts, Bashumoti Agro', 'Accounting & reporting', 'images/landing/testimonial-planning.jpg'),
+                    $this->testimonial('PROJECT MANAGEMENT COACHING', 'His guidance was practical, sincere, and career-shaping.', 'Razit Nihal', 'Project Management Mentee', 'Project coaching', 'images/landing/team.jpg'),
                 ],
             ],
 
@@ -290,6 +358,7 @@ class LandingPageSeeder extends Seeder
                 'button_text' => 'Download ITQAN catalog',
                 'settings' => [
                     'button_note' => 'Coming soon',
+                    'image' => 'images/landing/testimonial-collaboration.jpg',
                     'image_caption' => 'Sincere Services. Lasting Results.',
                     'stats_title' => 'ITQAN in numbers',
                     'principles_title' => 'What you can expect from us',
@@ -312,6 +381,7 @@ class LandingPageSeeder extends Seeder
                 'settings' => [
                     'button_note' => 'Coming soon',
                     'profile_url' => '/starpmaminul',
+                    'linkedin_url' => 'https://www.linkedin.com/in/starpmaminul/',
                 ],
                 'items' => [
                     ['item_type' => 'stat', 'title' => '15+', 'text' => 'Years in technology delivery'],
@@ -338,7 +408,7 @@ class LandingPageSeeder extends Seeder
                 'settings' => [
                     'location' => 'Dhaka, Bangladesh',
                     'linkedin_text' => 'ITQAN on LinkedIn ↗',
-                    'linkedin_url' => 'https://www.linkedin.com/company/itqan-consulting/',
+                    'linkedin_url' => 'https://www.linkedin.com/company/itqanconsulting-bd/',
                     'form_title' => 'Send an enquiry',
                     'topics' => "Consulting\nSoftware & websites\nERP & automation\nProduct enquiry\nOther",
                 ],
@@ -347,14 +417,14 @@ class LandingPageSeeder extends Seeder
     }
 
     /** @return array<string,mixed> */
-    private function service(string $icon, string $title, string $text, string $details, string $points): array
+    private function service(string $icon, string $title, string $text, string $details, string $points, ?string $image = null): array
     {
         return [
             'item_type' => 'service',
             'badge' => $icon,
             'title' => $title,
             'text' => $text,
-            'settings' => [
+            'settings' => array_filter(['image_path' => $image]) + [
                 'details_title' => 'What’s included',
                 'details_text' => $details,
                 'details_points' => $points,
@@ -377,20 +447,26 @@ class LandingPageSeeder extends Seeder
     }
 
     /** @return array<string,mixed> */
-    private function project(string $category, string $title, string $text): array
+    private function project(string $category, string $title, string $text, string $image, string $blocks, string $steps = '', ?string $link = null): array
     {
         return [
             'item_type' => 'project',
             'badge' => $category,
             'title' => $title,
             'text' => $text,
-            'button_text' => 'Read the case study',
-            'button_url' => '#contact',
+            'button_text' => $link,
+            'button_url' => $link ? '#contact' : null,
+            'settings' => [
+                'image_path' => $image,
+                'details_title' => 'Read the case study',
+                'details_blocks' => $blocks,
+                'steps' => $steps,
+            ],
         ];
     }
 
     /** @return array<string,mixed> */
-    private function capability(string $project, ?string $area, string $title, string $text): array
+    private function capability(string $project, ?string $area, string $title, string $text, string $image): array
     {
         return [
             'item_type' => 'capability',
@@ -398,11 +474,12 @@ class LandingPageSeeder extends Seeder
             'subtitle' => $area,
             'title' => $title,
             'text' => $text,
+            'settings' => ['image_path' => $image],
         ];
     }
 
     /** @return array<string,mixed> */
-    private function testimonial(string $category, string $quote, string $name, string $role, string $shortLabel): array
+    private function testimonial(string $category, string $quote, string $name, string $role, string $shortLabel, string $image): array
     {
         return [
             'item_type' => 'testimonial',
@@ -413,6 +490,7 @@ class LandingPageSeeder extends Seeder
             'settings' => [
                 'short_label' => $shortLabel,
                 'image_note' => 'Illustrative photo',
+                'image_path' => $image,
             ],
         ];
     }

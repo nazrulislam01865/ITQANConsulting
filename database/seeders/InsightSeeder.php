@@ -14,7 +14,7 @@ class InsightSeeder extends Seeder
     public function run(): void
     {
         foreach ($this->stories() as $index => $story) {
-            Insight::query()->firstOrCreate(
+            $insight = Insight::query()->firstOrCreate(
                 ['slug' => $story['slug']],
                 array_merge($story, [
                     'is_featured' => $index === 0,
@@ -22,6 +22,11 @@ class InsightSeeder extends Seeder
                     'published_on' => now()->subDays($index)->toDateString(),
                 ])
             );
+
+            // Stories created before default images existed get the image now.
+            if (! $insight->image_path) {
+                $insight->update(['image_path' => $story['image_path']]);
+            }
         }
     }
 
@@ -31,6 +36,7 @@ class InsightSeeder extends Seeder
         return [
             [
                 'slug' => 'ai-in-daily-project-work',
+                'image_path' => 'images/landing/hero-laptop-poster.jpg',
                 'title' => 'Where AI fits in daily project work',
                 'category' => 'Trends',
                 'topic' => 'AI & automation',
@@ -40,6 +46,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'pm-waypoint-product-preview',
+                'image_path' => 'images/landing/product-circlimark.webp',
                 'title' => 'A first look at PM Waypoint',
                 'category' => 'News',
                 'topic' => 'Product updates',
@@ -49,6 +56,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'order-tracking-handoffs',
+                'image_path' => 'images/landing/portfolio-order-system.webp',
                 'title' => 'Make order handoffs easier to follow',
                 'category' => 'Articles',
                 'topic' => 'Software delivery',
@@ -58,6 +66,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'before-investing-in-erp',
+                'image_path' => 'images/landing/testimonial-planning.jpg',
                 'title' => 'Three questions to ask before choosing an ERP',
                 'category' => 'Articles',
                 'topic' => 'ERP & operations',
@@ -67,6 +76,7 @@ class InsightSeeder extends Seeder
             ],
             [
                 'slug' => 'field-work-mobile',
+                'image_path' => 'images/landing/portfolio-farming.webp',
                 'title' => 'Design for the people doing field work',
                 'category' => 'Trends',
                 'topic' => 'Mobile operations',

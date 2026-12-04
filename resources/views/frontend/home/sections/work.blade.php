@@ -5,21 +5,35 @@
     <div class="work-track" id="work-track">
       @foreach($section['items']['project'] ?? [] as $item)
         <article class="project">
-          <div class="project-image">
-            @if($item['image_url'])
-              <img src="{{ $item['image_url'] }}" alt="{{ $item['title'] }}" loading="lazy">
-            @else
-              <span class="project-placeholder" aria-hidden="true">{{ $item['title'] }}</span>
-            @endif
-          </div>
+          @include('frontend.partials.site.laptop', ['image' => $item['image_url'], 'alt' => $item['title']])
+
           @if($item['badge'])
             <p class="project-category">{{ $item['badge'] }}</p>
           @endif
           <div class="project-copy">
             <h3>{{ $item['title'] }}</h3>
             <p>{{ $item['text'] }}</p>
-            @if($item['button'])
-              <a href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
+
+            @if(!empty($item['settings']['details_blocks']) || !empty($item['settings']['steps']))
+              <details class="inline-detail">
+                <summary>{{ $item['settings']['details_title'] ?: 'Read the case study' }}</summary>
+                @if(!empty($item['settings']['steps']))
+                  <ol class="flow">
+                    @foreach($item['settings']['steps'] as $step)
+                      <li>{{ $step }}</li>
+                    @endforeach
+                  </ol>
+                @endif
+                @foreach($item['settings']['details_blocks'] ?? [] as $block)
+                  <h4>{{ $block['heading'] }}</h4>
+                  <p>{{ $block['text'] }}</p>
+                @endforeach
+                @if($item['button'])
+                  <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
+                @endif
+              </details>
+            @elseif($item['button'])
+              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
             @endif
           </div>
         </article>

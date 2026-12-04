@@ -5,13 +5,20 @@
         @if(!empty($section['label']))
           <p class="eyebrow"><i></i>{{ $section['label'] }}</p>
         @endif
-        <h3>
-          @if(!empty($section['settings']['profile_url']))
-            <a href="{{ $section['settings']['profile_url'] }}">{!! $section['title'] !!}</a>
-          @else
-            {!! $section['title'] !!}
+        <div class="about-founder-name">
+          <h3>
+            @if(!empty($section['settings']['profile_url']))
+              <a href="{{ $section['settings']['profile_url'] }}">{!! $section['title'] !!}</a>
+            @else
+              {!! $section['title'] !!}
+            @endif
+          </h3>
+          @if(!empty($section['settings']['linkedin_url']))
+            <a class="about-founder-link" href="{{ $section['settings']['linkedin_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ strip_tags($section['title']) }} on LinkedIn (opens in a new tab)">
+              @include('frontend.partials.site.icon-linkedin')
+            </a>
           @endif
-        </h3>
+        </div>
         @foreach($section['paragraphs'] as $paragraph)
           <p>{{ $paragraph }}</p>
         @endforeach

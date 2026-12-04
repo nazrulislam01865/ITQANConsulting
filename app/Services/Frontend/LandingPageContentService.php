@@ -4,6 +4,7 @@ namespace App\Services\Frontend;
 
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
+use App\Support\MediaUrl;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -172,18 +173,6 @@ class LandingPageContentService
 
     private function storageUrl(?string $path): ?string
     {
-        if (! $path) {
-            return null;
-        }
-
-        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            return $path;
-        }
-
-        if (str_starts_with($path, 'images/')) {
-            return asset($path);
-        }
-
-        return asset('storage/' . ltrim($path, '/'));
+        return MediaUrl::for($path);
     }
 }

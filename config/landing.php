@@ -30,7 +30,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-04-1',
+    'asset_version' => '2026-12-04-2',
 
     'sections' => [
         'landing_hero' => [
@@ -40,7 +40,8 @@ return [
                 'label' => ['label' => 'Small label above the headline', 'type' => 'text'],
                 'title' => ['label' => 'Headline', 'type' => 'html', 'help' => 'Use <br> for a new line and <em>word</em> for the blue word.'],
                 'lead' => ['label' => 'Text under the headline', 'type' => 'textarea'],
-                'settings.image' => ['label' => 'Background photo', 'type' => 'image'],
+                'settings.image' => ['label' => 'Background photo (also shown while the video loads)', 'type' => 'image'],
+                'settings.video' => ['label' => 'Background video link (MP4, optional)', 'type' => 'url', 'help' => 'For example /images/landing/hero-laptop-work.mp4. Leave empty to show only the photo.'],
                 'settings.note_label' => ['label' => 'Corner card small label', 'type' => 'text'],
                 'settings.note_title' => ['label' => 'Corner card text', 'type' => 'text'],
                 'settings.note_url' => ['label' => 'Corner card link', 'type' => 'url'],
@@ -152,8 +153,11 @@ return [
                         'badge' => ['label' => 'Category', 'type' => 'text'],
                         'title' => ['label' => 'Project name', 'type' => 'text'],
                         'text' => ['label' => 'Short description', 'type' => 'textarea'],
-                        'image' => ['label' => 'Project image (16:10)', 'type' => 'image'],
-                        'button_text' => ['label' => 'Link text', 'type' => 'text'],
+                        'image' => ['label' => 'Screenshot (shown inside a laptop, 16:10)', 'type' => 'image'],
+                        'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
+                        'settings.steps' => ['label' => 'Workflow chips (optional, one per line)', 'type' => 'lines'],
+                        'settings.details_blocks' => ['label' => 'Fold-out blocks: "Heading | text", one per line', 'type' => 'pairs'],
+                        'button_text' => ['label' => 'Link inside the fold-out (optional)', 'type' => 'text'],
                         'button_url' => ['label' => 'Link', 'type' => 'url'],
                     ],
                 ],
@@ -308,6 +312,7 @@ return [
                 'button_url' => ['label' => 'Download link (leave empty to show it as not ready)', 'type' => 'url'],
                 'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
                 'settings.profile_url' => ['label' => 'Profile link on the name (optional)', 'type' => 'url'],
+                'settings.linkedin_url' => ['label' => 'Founder LinkedIn link (optional)', 'type' => 'url'],
             ],
             'items' => [
                 'stat' => [

@@ -122,6 +122,41 @@
     });
   }
 
+  // Reduced motion and the hero video ---------------------------------------
+  // Like the prototype: the video file loads only when the hero is visible,
+  // and everything pauses when the visitor's system asks for less motion.
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var heroVideo = document.querySelector('[data-hero-video]');
+  var heroVisible = false;
+
+  function updateHeroVideo() {
+    if (!heroVideo) return;
+    var paused = reduceMotion.matches || document.hidden || !heroVisible;
+    if (paused) {
+      heroVideo.pause();
+      return;
+    }
+    if (!heroVideo.getAttribute('src')) heroVideo.setAttribute('src', heroVideo.getAttribute('data-src'));
+    var playing = heroVideo.play();
+    if (playing && playing.catch) playing.catch(function () {});
+  }
+
+  function setMotion() {
+    document.documentElement.classList.toggle('motion-off', reduceMotion.matches);
+    updateHeroVideo();
+  }
+
+  if (heroVideo && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries[0].isIntersecting;
+      updateHeroVideo();
+    }).observe(heroVideo);
+    document.addEventListener('visibilitychange', updateHeroVideo);
+  }
+
+  setMotion();
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', setMotion);
+
   // Back to top button -----------------------------------------------------
   var backToTop = document.querySelector('[data-back-to-top]');
   if (backToTop) {

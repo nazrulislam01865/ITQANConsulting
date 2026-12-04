@@ -144,6 +144,8 @@
 .flow li { padding: 8px 14px; border-radius: 100px; background: #d7effa; color: #004872; font-size: .85rem; font-weight: 700; }
 
 .laptop-scene {
+  --laptop-light: #69d4ff;
+  --laptop-delay: 0s;
   display: grid;
   place-items: center;
   min-width: 0;
@@ -151,6 +153,8 @@
   border-radius: 16px;
   background: radial-gradient(ellipse at 54% 45%, #194363, #0b1426 70%);
 }
+.project:nth-child(even) .laptop-scene { --laptop-light: #a2a8ff; --laptop-delay: -3s; }
+.work .laptop-scene { border-radius: 0; }
 .laptop { width: min(100%, 540px); filter: drop-shadow(0 9px 12px #0009); }
 .laptop-lid {
   position: relative;
@@ -173,6 +177,22 @@
 .laptop-screen img { object-fit: contain; }
 .laptop-placeholder { color: var(--sky); font: 700 clamp(1rem, 2.5vw, 1.6rem) var(--headline); }
 .laptop-glint { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* A small light that runs around the screen edge, as in the prototype. */
+.laptop-glint::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 39px;
+  height: 2px;
+  border-radius: 100%;
+  background: linear-gradient(90deg, transparent, var(--laptop-light));
+  filter: drop-shadow(0 0 4px var(--laptop-light)) drop-shadow(0 0 7px var(--laptop-light));
+  offset-path: inset(0 round 11px 11px 3px 3px);
+  offset-anchor: 50% 50%;
+  animation: laptop-glint 8s linear var(--laptop-delay) infinite;
+}
+@keyframes laptop-glint { to { offset-distance: 100%; } }
 .laptop-base {
   display: flex;
   justify-content: center;
@@ -307,11 +327,37 @@
   gap: 4px;
   border: 1px solid #9ac7eb36;
   border-radius: clamp(7px, 1.3vw, 17px);
-  background: linear-gradient(145deg, #adcee51b, transparent 75%), #10243a;
+  background: linear-gradient(145deg, #adcee51b, transparent 75%), var(--tile, #10243a);
   color: #edf6ff;
   box-shadow: inset 0 1px 0 #ffffff1a;
 }
 .tech-logo img { width: 45%; height: auto; aspect-ratio: 1; object-fit: contain; }
+/* Faded first and last rows, and two logos recoloured to show on the dark tiles (same as the prototype). */
+.tech-logo:nth-child(-n+5) { opacity: .54; }
+.tech-logo:nth-child(n+16) { opacity: .66; }
+.tech-logo:nth-child(14) img { filter: brightness(0) invert(1); }
+.tech-logo:nth-child(10) img { filter: invert(64%) sepia(45%) saturate(788%) hue-rotate(330deg) brightness(101%); }
+/* Tile colours, repeating every 20 logos. */
+.tech-logo:nth-child(20n+1) { --tile: #341d24; }
+.tech-logo:nth-child(20n+2) { --tile: #172843; }
+.tech-logo:nth-child(20n+3) { --tile: #1b2d40; }
+.tech-logo:nth-child(20n+4) { --tile: #112d4a; }
+.tech-logo:nth-child(20n+5) { --tile: #3a252b; }
+.tech-logo:nth-child(20n+6) { --tile: #2e283a; }
+.tech-logo:nth-child(20n+7) { --tile: #30304a; }
+.tech-logo:nth-child(20n+8) { --tile: #163749; }
+.tech-logo:nth-child(20n+9) { --tile: #153b55; }
+.tech-logo:nth-child(20n+10) { --tile: #4a2f3b; }
+.tech-logo:nth-child(20n+11) { --tile: #233a38; }
+.tech-logo:nth-child(20n+12) { --tile: #493e28; }
+.tech-logo:nth-child(20n+13) { --tile: #17415a; }
+.tech-logo:nth-child(20n+14) { --tile: #1c4844; }
+.tech-logo:nth-child(20n+15) { --tile: #253750; }
+.tech-logo:nth-child(20n+16) { --tile: #153850; }
+.tech-logo:nth-child(20n+17) { --tile: #422930; }
+.tech-logo:nth-child(20n+18) { --tile: #143545; }
+.tech-logo:nth-child(20n+19) { --tile: #442f2b; }
+.tech-logo:nth-child(20n+20) { --tile: #254031; }
 .tech-logo span { font-size: clamp(.42rem, .85vw, .74rem); font-weight: 600; line-height: 1.1; text-align: center; }
 
 .tech-layout { display: grid; grid-template-columns: 1.16fr 1fr; gap: 16px; }
@@ -564,6 +610,20 @@ a.about-download-button:hover { background: #c7e8ff; }
 }
 .about-lead .eyebrow { margin-bottom: 18px; color: var(--sky); }
 .about-lead h3 a:hover { color: var(--sky); }
+.about-founder-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.about-founder-link {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #c6daed77;
+  border-radius: 50%;
+  color: var(--white);
+  transition: color .2s, background .2s, border-color .2s;
+}
+.about-founder-link:hover { border-color: var(--sky); background: #17334a; color: var(--sky); }
+.about-founder-link svg { width: 16px; height: 16px; fill: currentColor; }
 .about-lead-bio > p:not(.eyebrow) { max-width: 61ch; margin-top: 10px; color: #d2deea; }
 .about-lead .about-download { margin-top: 24px; }
 .about-experience { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; text-align: center; }
@@ -609,6 +669,12 @@ a.about-download-button:hover { background: #c7e8ff; }
 .form-status { margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: .9rem; }
 .form-status.success { background: #dff5e8; color: #14532d; }
 .form-status.error { background: #fde8e8; color: #7f1d1d; }
+
+/* Motion off: the visitor's system asks for less motion ------------------- */
+.motion-off .ticker-track,
+.motion-off .laptop-glint::after { animation-play-state: paused; }
+.motion-off .hero-photo,
+.motion-off .hero-copy { animation: none; }
 
 /* Responsive ------------------------------------------------------------- */
 @media (max-width: 1030px) {

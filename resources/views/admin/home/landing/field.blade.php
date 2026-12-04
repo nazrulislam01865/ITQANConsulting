@@ -19,7 +19,7 @@
   @if($type === 'image')
     @php($imagePath = $isSetting ? ($model?->settings[$settingName] ?? null) : ($model?->settings['image_path'] ?? null))
     @if($imagePath)
-      <div class="image-preview"><img src="{{ asset('storage/' . $imagePath) }}" alt="Current image"></div>
+      <div class="image-preview"><img src="{{ \App\Support\MediaUrl::for($imagePath) }}" alt="Current image"></div>
     @endif
     <input type="file" name="{{ $imageInput }}" accept="image/jpeg,image/png,image/webp">
     <small>JPG, PNG or WEBP. Leave empty to keep the current image.</small>

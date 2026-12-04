@@ -1,5 +1,10 @@
 <section class="hero">
-  @if(!empty($section['settings']['image']))
+  @if(!empty($section['settings']['video']))
+    {{-- The video file is only loaded by site.js when the hero is on screen and motion is allowed. --}}
+    <video class="hero-photo" data-hero-video data-src="{{ $section['settings']['video'] }}"
+           @if(!empty($section['settings']['image'])) poster="{{ $section['settings']['image'] }}" @endif
+           muted loop playsinline preload="none" aria-hidden="true"></video>
+  @elseif(!empty($section['settings']['image']))
     <img class="hero-photo" src="{{ $section['settings']['image'] }}" alt="" fetchpriority="high">
   @endif
   <div class="hero-shade"></div>
