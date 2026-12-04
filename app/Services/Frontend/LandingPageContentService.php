@@ -1,0 +1,189 @@
+<?php
+
+namespace App\Services\Frontend;
+
+use App\Models\HomeSection;
+use App\Models\HomeSectionItem;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
+/**
+ * Prepares the redesigned home page content for the Blade views.
+ *
+ * Content comes from home_sections / home_section_items rows whose
+ * section_key starts with "landing_". Field types are read from
+ * config/landing.php so "lines" and "pairs" fields arrive in the views
+ * as ready-to-loop arrays and images arrive as full URLs.
+ */
+class LandingPageContentService
+{
+    /** @return array<string,array<string,mixed>> Active sections keyed by short name (hero, services, ...). */
+    public function sections(): array
+    {
+        if (! Schema::hasTable('home_sections') || ! Schema::hasTable('home_section_items')) {
+            return [];
+        }
+
+        $prefix = (string) config('landing.prefix', 'landing_');
+
+        return HomeSection::query()
+            ->where('section_key', 'like', $prefix . '%')
+            ->where('is_active', true)
+            ->with('activeItems')
+            ->ordered()
+            ->get()
+            ->mapWithKeys(fn (HomeSection $section): array => [
+                substr($section->section_key, strlen($prefix)) => $this->section($section),
+            ])
+            ->all();
+    }
+
+    /** @return array<string,mixed> */
+    private function section(HomeSection $section): array
+    {
+        $definition = config('landing.sections.' . $section->section_key, []);
+        $fields = $definition['fields'] ?? [];
+        $settings = $this->settings($section->settings ?: [], $fields);
+
+        $items = [];
+        foreach ($section->activeItems as $item) {
+            $itemFields = $definition['items'][$item->item_type]['fields'] ?? [];
+            $items[$item->item_type][] = $this->item($item, $itemFields);
+        }
+
+        return [
+            'key' => $section->section_key,
+            'anchor' => $definition['anchor'] ?? null,
+            'label' => $section->label,
+            'title' => $section->title,
+            'lead' => $section->lead,
+            'description' => $section->description,
+            'paragraphs' => $this->lines((string) $section->description),
+            'button' => $this->button($section->button_text, $section->button_route, $section->button_url),
+            'settings' => $settings,
+            'items' => $items,
+            'filters' => $this->filters($items),
+        ];
+    }
+
+    /** @param array<string,mixed> $fields */
+    private function item(HomeSectionItem $item, array $fields): array
+    {
+        $rawSettings = is_array($item->settings) ? $item->settings : [];
+        $settings = $this->settings($rawSettings, $fields);
+
+        return [
+            'id' => $item->id,
+            'badge' => $item->badge,
+            'title' => $item->title,
+            'text' => $item->text,
+            'subtitle' => $item->subtitle,
+            'slug' => Str::slug((string) ($item->badge ?: $item->title)),
+            'button' => $this->button($item->button_text, $item->button_route, $item->button_url, $item->button_class),
+            'settings' => $settings,
+            'image_url' => $this->storageUrl($rawSettings['image_path'] ?? null),
+        ];
+    }
+
+    /**
+     * Turns stored settings into view-ready values using the field types.
+     *
+     * @param array<string,mixed> $settings
+     * @param array<string,mixed> $fields
+     * @return array<string,mixed>
+     */
+    private function settings(array $settings, array $fields): array
+    {
+        foreach ($fields as $key => $field) {
+            if (! str_starts_with($key, 'settings.')) {
+                continue;
+            }
+
+            $name = substr($key, strlen('settings.'));
+            $value = $settings[$name] ?? null;
+
+            $settings[$name] = match ($field['type'] ?? 'text') {
+                'lines' => $this->lines((string) $value),
+                'pairs' => $this->pairs((string) $value),
+                'image' => $this->storageUrl(is_string($value) ? $value : null),
+                default => $value,
+            };
+        }
+
+        return $settings;
+    }
+
+    /** @return array{text:string,url:string,class:string}|null */
+    private function button(?string $text, ?string $route, ?string $url, ?string $class = null): ?array
+    {
+        $text = trim((string) $text);
+
+        if ($text === '') {
+            return null;
+        }
+
+        $href = trim((string) $url);
+        if ($href === '' && $route && Route::has($route)) {
+            $href = route($route);
+        }
+
+        return [
+            'text' => $text,
+            'url' => $href,
+            'class' => $class ?: 'blue',
+        ];
+    }
+
+    /**
+     * Distinct item badges, used as filter buttons (featured capabilities).
+     *
+     * @param array<string,array<int,array<string,mixed>>> $items
+     * @return array<int,array{slug:string,label:string}>
+     */
+    private function filters(array $items): array
+    {
+        return collect($items['capability'] ?? [])
+            ->filter(fn (array $item): bool => filled($item['badge']))
+            ->map(fn (array $item): array => ['slug' => $item['slug'], 'label' => $item['badge']])
+            ->unique('slug')
+            ->values()
+            ->all();
+    }
+
+    /** @return array<int,string> */
+    private function lines(string $value): array
+    {
+        return array_values(array_filter(
+            array_map('trim', preg_split('/\r\n|\r|\n/', $value) ?: []),
+            fn (string $line): bool => $line !== ''
+        ));
+    }
+
+    /** @return array<int,array{heading:string,text:string}> */
+    private function pairs(string $value): array
+    {
+        return array_map(function (string $line): array {
+            [$heading, $text] = array_pad(array_map('trim', explode('|', $line, 2)), 2, '');
+
+            return ['heading' => $heading, 'text' => $text];
+        }, $this->lines($value));
+    }
+
+    private function storageUrl(?string $path): ?string
+    {
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        if (str_starts_with($path, 'images/')) {
+            return asset($path);
+        }
+
+        return asset('storage/' . ltrim($path, '/'));
+    }
+}

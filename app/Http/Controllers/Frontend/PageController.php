@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Services\Frontend\ItqanFrontendContentService;
+use App\Services\Frontend\LandingPageContentService;
+use App\Services\Frontend\SiteLayoutService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
@@ -13,9 +15,11 @@ class PageController extends Controller
     {
     }
 
-    public function home(): View
+    public function home(SiteLayoutService $layout, LandingPageContentService $landing): View
     {
-        return $this->render('home');
+        return view('frontend.home.index', array_merge($layout->data(), [
+            'sections' => $landing->sections(),
+        ]));
     }
 
     public function about(): View
