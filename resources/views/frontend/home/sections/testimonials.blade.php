@@ -5,9 +5,9 @@
 
     @if($quotes)
       <div class="story-layout" data-stories>
-        <div class="quote-track">
+        <div class="quote-track" tabindex="0" role="region" aria-label="Testimonials" data-story-track>
           @foreach($quotes as $index => $item)
-            <figure class="quote" id="story-{{ $item['id'] }}" data-story="{{ $item['id'] }}" @if($index !== 0) hidden @endif>
+            <figure class="quote" id="story-{{ $item['id'] }}" data-story="{{ $item['id'] }}">
               <div class="story-media">
                 @if($item['image_url'])
                   <img src="{{ $item['image_url'] }}" alt="" loading="lazy">

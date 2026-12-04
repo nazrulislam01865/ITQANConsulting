@@ -63,12 +63,51 @@
     setupPicker(root, 'data-clarity-option', 'data-clarity-answer');
   });
 
+  // Testimonials: one sliding track, like the prototype. Choosing a story
+  // scrolls the track to it; scrolling the track updates the chosen button.
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   document.querySelectorAll('[data-stories]').forEach(function (root) {
-    var picker = setupPicker(root, 'data-story-choice', 'data-story');
+    var track = root.querySelector('[data-story-track]');
+    var stories = Array.prototype.slice.call(root.querySelectorAll('[data-story]'));
+    var choices = Array.prototype.slice.call(root.querySelectorAll('[data-story-choice]'));
+    if (!track || !stories.length) return;
+
+    function current() {
+      return Math.round(track.scrollLeft / track.clientWidth);
+    }
+
+    function show(index) {
+      var next = (index + stories.length) % stories.length;
+      markChoice(next);
+      track.scrollTo({ left: next * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    }
+
+    function updateChoices() {
+      markChoice(current());
+    }
+
+    function markChoice(active) {
+      choices.forEach(function (button, index) {
+        button.setAttribute('aria-pressed', String(index === active));
+      });
+    }
+
+    track.addEventListener('scroll', updateChoices, { passive: true });
+    track.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(current() + (event.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    choices.forEach(function (button, index) {
+      button.addEventListener('click', function () { show(index); });
+    });
+
     var prev = root.querySelector('[data-story-prev]');
     var next = root.querySelector('[data-story-next]');
-    if (prev) prev.addEventListener('click', function () { picker.step(-1); });
-    if (next) next.addEventListener('click', function () { picker.step(1); });
+    if (prev) prev.addEventListener('click', function () { show(current() - 1); });
+    if (next) next.addEventListener('click', function () { show(current() + 1); });
   });
 
   // Carousels: arrow buttons scroll a track by one card -------------------

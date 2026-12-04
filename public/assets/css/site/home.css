@@ -433,8 +433,17 @@
 
 /* Testimonials ----------------------------------------------------------- */
 .story-layout { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr); align-items: start; gap: 16px; }
-.quote-track { overflow: hidden; border: 1px solid #315068; border-radius: 27px; background: #0c1928; }
-.quote { margin: 0; }
+.quote-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border: 1px solid #315068;
+  border-radius: 27px;
+  background: #0c1928;
+}
+.quote-track::-webkit-scrollbar { display: none; }
+.quote { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
 .story-media {
   position: relative;
   overflow: hidden;
