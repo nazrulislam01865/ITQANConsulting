@@ -48,6 +48,7 @@ class SiteSettingsRequest extends FormRequest
             ],
             // "Remove" tick boxes. A new upload in the same save wins.
             'remove_logo' => ['nullable', 'boolean'],
+            'remove_favicon' => ['nullable', 'boolean'],
             'remove_pronunciation_audio' => ['nullable', 'boolean'],
             'tagline' => ['nullable', 'string', 'max:160'],
             'email' => ['nullable', 'email', 'max:190'],

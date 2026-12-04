@@ -14,7 +14,7 @@ class SiteSettingsService
 
     /**
      * @param  array<string,mixed>  $data
-     * @param  array{logo?:bool,pronunciation_audio?:bool}  $remove  "Remove" tick boxes; a new upload wins.
+     * @param  array{logo?:bool,favicon?:bool,pronunciation_audio?:bool}  $remove  "Remove" tick boxes; a new upload wins.
      */
     public function update(
         array $data,
@@ -41,6 +41,9 @@ class SiteSettingsService
 
         if ($favicon) {
             Favicon::store($favicon);
+        } elseif (! empty($remove['favicon'])) {
+            // Back to the shipped ITQAN icon in public/icons.
+            Favicon::restoreDefault();
         }
 
         $settings->save();

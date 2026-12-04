@@ -28,7 +28,7 @@ class SiteSettingController extends Controller
 
     public function update(SiteSettingsRequest $request, SiteSettingsService $service): RedirectResponse
     {
-        $data = $request->safe()->except('logo', 'favicon', 'pronunciation_audio', 'remove_logo', 'remove_pronunciation_audio');
+        $data = $request->safe()->except('logo', 'favicon', 'pronunciation_audio', 'remove_logo', 'remove_favicon', 'remove_pronunciation_audio');
         $service->update(
             $data,
             $request->file('logo'),
@@ -36,6 +36,7 @@ class SiteSettingController extends Controller
             $request->file('pronunciation_audio'),
             [
                 'logo' => $request->boolean('remove_logo'),
+                'favicon' => $request->boolean('remove_favicon'),
                 'pronunciation_audio' => $request->boolean('remove_pronunciation_audio'),
             ],
         );
