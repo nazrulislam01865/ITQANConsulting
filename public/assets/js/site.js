@@ -1,0 +1,132 @@
+/*
+ * ITQAN site: small interactive parts of the public pages.
+ * Each block only runs when its section is on the page.
+ */
+(function () {
+  'use strict';
+
+  document.documentElement.classList.add('js');
+
+  // Mobile menu ------------------------------------------------------------
+  var menuButton = document.querySelector('[data-menu-toggle]');
+  var menu = document.querySelector('[data-menu]');
+
+  function setMenu(open) {
+    menuButton.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('open', open);
+  }
+
+  if (menuButton && menu) {
+    menuButton.addEventListener('click', function () {
+      setMenu(menuButton.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        menuButton.focus();
+      }
+    });
+  }
+
+  // Pick-one groups (clarity check, testimonials) --------------------------
+  // Buttons with aria-pressed show the matching panel and hide the others.
+  function setupPicker(root, buttonAttr, panelAttr) {
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[' + buttonAttr + ']'));
+    var panels = Array.prototype.slice.call(root.querySelectorAll('[' + panelAttr + ']'));
+
+    function show(id) {
+      buttons.forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.getAttribute(buttonAttr) === id));
+      });
+      panels.forEach(function (panel) {
+        panel.hidden = panel.getAttribute(panelAttr) !== id;
+      });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () { show(button.getAttribute(buttonAttr)); });
+    });
+
+    return {
+      step: function (direction) {
+        var current = buttons.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+        var next = (current + direction + buttons.length) % buttons.length;
+        show(buttons[next].getAttribute(buttonAttr));
+      }
+    };
+  }
+
+  document.querySelectorAll('[data-clarity]').forEach(function (root) {
+    setupPicker(root, 'data-clarity-option', 'data-clarity-answer');
+  });
+
+  document.querySelectorAll('[data-stories]').forEach(function (root) {
+    var picker = setupPicker(root, 'data-story-choice', 'data-story');
+    var prev = root.querySelector('[data-story-prev]');
+    var next = root.querySelector('[data-story-next]');
+    if (prev) prev.addEventListener('click', function () { picker.step(-1); });
+    if (next) next.addEventListener('click', function () { picker.step(1); });
+  });
+
+  // Carousels: arrow buttons scroll a track by one card -------------------
+  function scrollTrack(id, direction) {
+    var track = document.getElementById(id);
+    if (!track) return;
+    var card = track.querySelector(':scope > :not([hidden])');
+    var step = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+    track.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('[data-carousel-prev]').forEach(function (button) {
+    button.addEventListener('click', function () { scrollTrack(button.getAttribute('data-carousel-prev'), -1); });
+  });
+  document.querySelectorAll('[data-carousel-next]').forEach(function (button) {
+    button.addEventListener('click', function () { scrollTrack(button.getAttribute('data-carousel-next'), 1); });
+  });
+
+  // Capability filters -----------------------------------------------------
+  document.querySelectorAll('[data-capabilities]').forEach(function (root) {
+    var filters = root.querySelectorAll('[data-capability-filter]');
+    var cards = root.querySelectorAll('[data-capability]');
+
+    filters.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var value = button.getAttribute('data-capability-filter');
+        filters.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+        cards.forEach(function (card) {
+          card.hidden = value !== 'all' && card.getAttribute('data-capability') !== value;
+        });
+        var track = root.querySelector('.capability-grid');
+        if (track) track.scrollTo({ left: 0 });
+      });
+    });
+  });
+
+  // Scroll reveal for sections --------------------------------------------
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('main > section .wrap').forEach(function (el) {
+      el.classList.add('reveal');
+      observer.observe(el);
+    });
+  }
+
+  // Back to top button -----------------------------------------------------
+  var backToTop = document.querySelector('[data-back-to-top]');
+  if (backToTop) {
+    var toggleBackToTop = function () { backToTop.hidden = window.scrollY < 700; };
+    window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    toggleBackToTop();
+  }
+})();
