@@ -8,7 +8,7 @@
 
     <nav id="site-navigation" aria-label="Main navigation" data-menu>
       @foreach($navigation as $link)
-        <a href="{{ $link['href'] }}">{{ $link['label'] }}</a>
+        <a href="{{ $link['href'] }}">@include('frontend.partials.site.nav-icon', ['href' => $link['href']]){{ $link['label'] }}</a>
       @endforeach
     </nav>
 

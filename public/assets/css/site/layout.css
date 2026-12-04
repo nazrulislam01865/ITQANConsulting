@@ -19,7 +19,8 @@
   gap: 24px;
 }
 .nav nav { display: flex; align-items: center; gap: clamp(10px, 1.5vw, 22px); }
-.nav nav a { color: #d7dce5; font-size: .87rem; font-weight: 600; white-space: nowrap; }
+.nav nav a { color: #d7dce5; font-size: .87rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.nav nav .nav-icon { flex: 0 0 auto; color: var(--sky); }
 .nav nav a:hover { color: var(--sky); }
 .navcta { white-space: nowrap; }
 
