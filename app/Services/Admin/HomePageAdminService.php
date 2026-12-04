@@ -17,7 +17,8 @@ class HomePageAdminService
         HomeSection $section,
         array $data,
         ?UploadedFile $founderImage = null,
-        ?UploadedFile $qrImage = null
+        ?UploadedFile $qrImage = null,
+        array $images = []
     ): HomeSection
     {
         $settings = $section->settings ?: [];
@@ -56,6 +57,8 @@ class HomePageAdminService
                 'home/digital-contact'
             );
         }
+
+        $settings = $this->storeLandingSectionImages($section, $settings, $images);
 
         $section->fill([
             'label' => $data['label'] ?? null,
@@ -124,6 +127,14 @@ class HomePageAdminService
             $data['text'] = $settings['summary'] ?? $settings['response'] ?? ($data['text'] ?? null);
         }
 
+        if ($itemType !== 'work' && $this->isLandingItemType($itemType)) {
+            $settings['image_path'] = $this->imageUploadService->replace(
+                $image,
+                $settings['image_path'] ?? null,
+                'home/landing-items'
+            );
+        }
+
         if ($itemType === 'work') {
             $settings['image_path'] = $this->imageUploadService->replace(
                 $image,
@@ -148,6 +159,46 @@ class HomePageAdminService
         ];
     }
 
+
+    /**
+     * Saves uploaded images for "landing_" sections. Each image field in
+     * config/landing.php (type "image") keeps its file path in settings.
+     *
+     * @param array<string,mixed> $settings
+     * @param array<string,UploadedFile|null> $images
+     * @return array<string,mixed>
+     */
+    private function storeLandingSectionImages(HomeSection $section, array $settings, array $images): array
+    {
+        $fields = config('landing.sections.' . $section->section_key . '.fields', []);
+
+        foreach ($fields as $key => $field) {
+            if (($field['type'] ?? null) !== 'image' || ! str_starts_with($key, 'settings.')) {
+                continue;
+            }
+
+            $name = substr($key, strlen('settings.'));
+            $file = $images[$name] ?? null;
+            $settings[$name] = $this->imageUploadService->replace(
+                $file instanceof UploadedFile ? $file : null,
+                is_string($settings[$name] ?? null) && $settings[$name] !== '' ? $settings[$name] : null,
+                'home/landing'
+            );
+        }
+
+        return $settings;
+    }
+
+    private function isLandingItemType(string $itemType): bool
+    {
+        foreach (config('landing.sections', []) as $section) {
+            if (array_key_exists($itemType, $section['items'] ?? [])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /** @param array<string,mixed> $data */
     private function requestedSortOrder(array $data): ?int

@@ -6,21 +6,27 @@
 <div class="page-head">
   <div>
     <h2>Home page sections.</h2>
-    <p>Each frontend home section is controlled separately. The frontend design classes stay untouched.</p>
+    <p>These sections build the new home page, in this order. Edit text, buttons, links and images here; no code needed.</p>
   </div>
 </div>
 
 <div class="grid two">
-  @foreach($sections as $section)
-    <article class="card section-card">
-      <div>
-        <div class="section-key">{{ $section->section_key }}</div>
-        <h3>{{ $section->admin_title }}</h3>
-        <p>{{ $section->label ?: 'No label set' }} • {{ $section->items_count }} item(s)</p>
-        <div style="margin-top:12px"><span class="pill {{ $section->is_active ? '' : 'off' }}">{{ $section->is_active ? 'Active' : 'Hidden' }}</span></div>
-      </div>
-      <a class="btn primary" href="{{ route('admin.home.sections.edit', $section) }}">Edit</a>
-    </article>
+  @foreach($landingSections as $section)
+    @include('admin.home.partials.section-card', ['section' => $section])
   @endforeach
 </div>
+
+@if($oldSections->isNotEmpty())
+  <div class="page-head admin-subhead">
+    <div>
+      <h2>Old design sections</h2>
+      <p>These belong to the previous home page design and are not shown on the new home page. They are kept so nothing is lost.</p>
+    </div>
+  </div>
+  <div class="grid two">
+    @foreach($oldSections as $section)
+      @include('admin.home.partials.section-card', ['section' => $section])
+    @endforeach
+  </div>
+@endif
 @endsection

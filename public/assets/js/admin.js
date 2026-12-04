@@ -175,3 +175,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.classList.remove('admin-nav-hydrating');
 
 });
+
+// Ask before submitting forms marked with data-confirm="Question?" (used by the new home page items).
+document.addEventListener('submit', function (event) {
+  var form = event.target;
+  if (form instanceof HTMLFormElement && form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+    event.preventDefault();
+  }
+});

@@ -13,8 +13,16 @@ class HomePageController extends Controller
 {
     public function index(): View
     {
+        $prefix = (string) config('landing.prefix', 'landing_');
+        [$landingSections, $oldSections] = HomeSection::query()
+            ->withCount('items')
+            ->ordered()
+            ->get()
+            ->partition(fn (HomeSection $section): bool => str_starts_with($section->section_key, $prefix));
+
         return view('admin.home.index', [
-            'sections' => HomeSection::query()->withCount('items')->ordered()->get(),
+            'landingSections' => $landingSections,
+            'oldSections' => $oldSections,
         ]);
     }
 
@@ -25,6 +33,8 @@ class HomePageController extends Controller
         return view('admin.home.edit-section', [
             'section' => $section,
             'routes' => $this->editableRoutes(),
+            // Field list for new home page sections; null for old design sections.
+            'definition' => config('landing.sections.' . $section->section_key),
         ]);
     }
 
@@ -34,7 +44,8 @@ class HomePageController extends Controller
             $section,
             $request->validated(),
             $request->file('founder_image'),
-            $request->file('qr_image')
+            $request->file('qr_image'),
+            $request->file('images', [])
         );
 
         return back()->with('success', 'Home section updated successfully.');
