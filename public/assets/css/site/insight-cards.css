@@ -1,0 +1,25 @@
+/* ==========================================================================
+   ITQAN site: story cards and their meta line
+   Shared by /insights, the story pages and the home page "Latest insights".
+   Views: resources/views/frontend/insights/partials/{card,meta}.blade.php
+   ========================================================================== */
+
+.trends-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; font-size: .78rem; line-height: 1.45; }
+.trends-meta > span:first-child { display: inline-block; padding: 2px 8px; border-radius: 20px; background: #d9eefb; color: #0b4565; font-weight: 700; }
+.reading-time { opacity: .83; }
+
+.trends-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.trends-card { overflow: hidden; border: 1px solid #d4dfe7; border-radius: 18px; background: #fbfaf7; color: #122841; }
+.trends-card-media { display: block; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 60% 30%, #1d4a6e, #10243a 70%); }
+.trends-card > div { padding: 18px; }
+.trends-card h3 { margin: 11px 0; font-size: clamp(1.35rem, 2.25vw, 2rem); line-height: 1.1; }
+.trends-card a:hover { text-decoration: underline; }
+.trends-card p:last-child { color: #465b6c; font-size: .93rem; }
+
+@media (max-width: 860px) {
+  .trends-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .trends-grid { grid-template-columns: 1fr; }
+}

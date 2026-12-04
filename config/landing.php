@@ -30,7 +30,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-04-6',
+    'asset_version' => '2026-12-04-7',
 
     'sections' => [
         'landing_hero' => [
@@ -340,6 +340,21 @@ return [
                     ],
                 ],
             ],
+        ],
+
+        // Shows the newest published stories from Admin > Insights. Hidden on the page when there are none.
+        'landing_insights' => [
+            'admin_title' => 'Latest insights',
+            'anchor' => 'insights',
+            'fields' => [
+                'label' => ['label' => 'Small label', 'type' => 'text'],
+                'title' => ['label' => 'Headline', 'type' => 'html'],
+                'lead' => ['label' => 'Intro text', 'type' => 'textarea'],
+                'button_text' => ['label' => 'Button text', 'type' => 'text'],
+                'button_url' => ['label' => 'Button link', 'type' => 'url'],
+                'settings.count' => ['label' => 'How many stories to show', 'type' => 'select', 'options' => ['3' => '3 stories', '6' => '6 stories']],
+            ],
+            'items' => [],
         ],
 
         'landing_contact' => [

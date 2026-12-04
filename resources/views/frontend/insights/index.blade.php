@@ -4,6 +4,7 @@
 @section('description', 'Practical articles and lessons from our work in software delivery, AI, and business operations.')
 
 @push('styles')
+  <link rel="stylesheet" href="{{ asset('assets/css/site/insight-cards.css') }}?v={{ config('landing.asset_version') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/site/insights.css') }}?v={{ config('landing.asset_version') }}">
 @endpush
 
@@ -56,18 +57,7 @@
 
         <div class="trends-grid">
           @foreach($insights as $insight)
-            <article class="trends-card" data-category="{{ $insight->category }}" data-search="{{ strtolower($insight->title . ' ' . $insight->topic . ' ' . $insight->excerpt) }}">
-              <a class="trends-card-media" href="{{ route('insights.show', $insight) }}" aria-label="{{ $insight->title }}">
-                @if($insight->imageUrl())
-                  <img src="{{ $insight->imageUrl() }}" alt="" loading="lazy">
-                @endif
-              </a>
-              <div>
-                @include('frontend.insights.partials.meta', ['insight' => $insight])
-                <h3><a href="{{ route('insights.show', $insight) }}">{{ $insight->title }}</a></h3>
-                <p>{{ $insight->excerpt }}</p>
-              </div>
-            </article>
+            @include('frontend.insights.partials.card', ['insight' => $insight])
           @endforeach
         </div>
       @endif

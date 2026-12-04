@@ -4,6 +4,8 @@ namespace App\Services\Frontend;
 
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
+use App\Models\Insight;
+use Illuminate\Database\Eloquent\Collection;
 use App\Support\MediaUrl;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
@@ -53,7 +55,7 @@ class LandingPageContentService
             $items[$item->item_type][] = $this->item($item, $itemFields);
         }
 
-        return [
+        $data = [
             'key' => $section->section_key,
             'anchor' => $definition['anchor'] ?? null,
             'label' => $section->label,
@@ -66,6 +68,28 @@ class LandingPageContentService
             'items' => $items,
             'filters' => $this->filters($items),
         ];
+
+        // "Latest insights" lists stories from the Insights admin, not section items.
+        if ($section->section_key === config('landing.prefix', 'landing_') . 'insights') {
+            $data['stories'] = $this->latestInsights((int) ($settings['count'] ?? 3));
+        }
+
+        return $data;
+    }
+
+    /** Newest published stories, newest first. */
+    private function latestInsights(int $count): Collection
+    {
+        if (! Schema::hasTable('insights')) {
+            return new Collection();
+        }
+
+        return Insight::query()
+            ->where('is_active', true)
+            ->orderByDesc('published_on')
+            ->orderByDesc('id')
+            ->limit(in_array($count, [3, 6], true) ? $count : 3)
+            ->get();
     }
 
     /** @param array<string,mixed> $fields */

@@ -28,7 +28,7 @@
   @elseif($type === 'select')
     <select name="{{ $name }}">
       @foreach($field['options'] ?? [] as $optionValue => $optionLabel)
-        <option value="{{ $optionValue }}" @selected($value === $optionValue)>{{ $optionLabel }}</option>
+        <option value="{{ $optionValue }}" @selected((string) $value === (string) $optionValue)>{{ $optionLabel }}</option>
       @endforeach
     </select>
   @else

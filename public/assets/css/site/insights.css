@@ -1,6 +1,7 @@
 /* ==========================================================================
    ITQAN site: Insights list and story pages
    Views: resources/views/frontend/insights/*.blade.php
+   Story cards and the meta line live in insight-cards.css.
    ========================================================================== */
 
 .trends-intro {
@@ -26,10 +27,6 @@
 .trends-feature .button { margin-top: 20px; }
 .trends-feature-media { min-height: 300px; background: radial-gradient(ellipse at 60% 30%, #1d4a6e, #10243a 70%); }
 
-.trends-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; font-size: .78rem; line-height: 1.45; }
-.trends-meta > span:first-child { display: inline-block; padding: 2px 8px; border-radius: 20px; background: #d9eefb; color: #0b4565; font-weight: 700; }
-.reading-time { opacity: .83; }
-
 .trends-feed,
 .article-body { padding: clamp(35px, 6vw, 80px) 0; }
 .trends-feed h2 { font-size: clamp(2.25rem, 4.5vw, 4rem); }
@@ -42,14 +39,6 @@
 .trends-tools input { min-width: 225px; padding: 9px 11px; border: 1px solid #879bae; border-radius: 9px; background: white; color: #10243a; font: inherit; }
 .trends-results { margin: 15px 0; color: #506174; font-size: .86rem; }
 
-.trends-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.trends-card { overflow: hidden; border: 1px solid #d4dfe7; border-radius: 18px; background: #fbfaf7; color: #122841; }
-.trends-card-media { display: block; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 60% 30%, #1d4a6e, #10243a 70%); }
-.trends-card > div { padding: 18px; }
-.trends-card h3 { margin: 11px 0; font-size: clamp(1.35rem, 2.25vw, 2rem); line-height: 1.1; }
-.trends-card a:hover { text-decoration: underline; }
-.trends-card p:last-child { color: #465b6c; font-size: .93rem; }
-
 .article-intro h1 { max-width: 16ch; }
 .article-intro .trends-meta { margin: 22px 0 12px; }
 .breadcrumb { color: var(--muted); font-size: .82rem; }
@@ -60,12 +49,7 @@
 .article-body p { margin-bottom: 12px; color: #24354a; }
 .article-body .button { margin-top: 24px; }
 
-@media (max-width: 860px) {
-  .trends-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 600px) {
-  .trends-grid,
   .trends-feature { grid-template-columns: 1fr; }
   .trends-feature-media { min-height: 200px; }
   .trends-tools input { width: 100%; min-width: 0; }

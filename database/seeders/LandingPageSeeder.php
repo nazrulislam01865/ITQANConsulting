@@ -413,6 +413,20 @@ class LandingPageSeeder extends Seeder
                     'topics' => "Consulting\nSoftware & websites\nERP & automation\nProduct enquiry\nOther",
                 ],
             ],
+
+            // Added after the first release, so it is listed last here but placed
+            // right after Testimonials (1090) and before About (1100) on the page.
+            'landing_insights' => [
+                'sort_order' => 1095,
+                'label' => 'INSIGHTS',
+                'title' => 'Notes from real<br>project work.',
+                'lead' => 'Short lessons from our work in software delivery, AI, and business operations.',
+                'button_text' => 'View all insights',
+                'button_url' => '/insights',
+                'settings' => [
+                    'count' => '3',
+                ],
+            ],
         ];
     }
 

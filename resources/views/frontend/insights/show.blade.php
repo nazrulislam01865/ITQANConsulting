@@ -4,6 +4,7 @@
 @section('description', $insight->excerpt ?? '')
 
 @push('styles')
+  <link rel="stylesheet" href="{{ asset('assets/css/site/insight-cards.css') }}?v={{ config('landing.asset_version') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/site/insights.css') }}?v={{ config('landing.asset_version') }}">
 @endpush
 
