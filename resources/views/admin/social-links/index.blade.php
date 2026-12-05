@@ -32,7 +32,7 @@
         <div class="social-upload-inline">
           <span class="social-admin-icon-placeholder">Auto</span>
           <input name="icon_image" type="file" accept="image/png,image/jpeg,image/webp">
-          <span class="help">Optional. If empty, the system uses the link favicon or platform fallback.</span>
+          <span class="help">Optional. If empty, known platforms (LinkedIn, WhatsApp, Facebook...) use a built-in white icon; others use the link's favicon.</span>
         </div>
       </div>
       <label class="check-row"><input type="checkbox" name="is_active" value="1" checked> Active</label>

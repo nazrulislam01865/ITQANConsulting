@@ -42,6 +42,12 @@ class SocialLink extends Model
             return $uploaded;
         }
 
+        // Known platforms (LinkedIn, WhatsApp...) use the built-in white icon, so they
+        // match the round footer buttons instead of showing the site's coloured favicon.
+        if ($this->hasBuiltInIcon()) {
+            return $this->platformIconDataUri();
+        }
+
         if ($favicon = $this->faviconUrl()) {
             return $favicon;
         }
@@ -53,6 +59,10 @@ class SocialLink extends Model
     {
         if (filled($this->icon_image_path)) {
             return 'Uploaded image';
+        }
+
+        if ($this->hasBuiltInIcon()) {
+            return 'Built-in icon';
         }
 
         if ($this->faviconUrl()) {
@@ -75,6 +85,11 @@ class SocialLink extends Model
         }
 
         return 'https://www.google.com/s2/favicons?sz=64&domain_url=' . rawurlencode($url);
+    }
+
+    public function hasBuiltInIcon(): bool
+    {
+        return ! str_contains($this->platformIconDataUri(), '<circle cx="12" cy="12" r="7"/>');
     }
 
     public function platformIconDataUri(): string
