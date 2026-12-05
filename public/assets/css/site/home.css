@@ -530,6 +530,9 @@ video.hero-photo { object-position: center 48%; }
 
 /* Latest insights (cards come from insight-cards.css) ------------------- */
 .home-insights-more { margin-top: 32px; }
+/* The insights button on its own, just above Contact (insights-button.blade.php) */
+.home-insights-cta { padding-block: clamp(28px, 4vw, 48px); }
+.paper + .home-insights-cta { padding-top: 0; }
 
 /* About and numbers ------------------------------------------------------ */
 .about-section { padding-block: clamp(48px, 6vw, 88px); }

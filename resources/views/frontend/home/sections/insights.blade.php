@@ -12,7 +12,8 @@
         @endforeach
       </div>
 
-      @if(!empty($section['button']))
+      {{-- Normally the button shows just above Contact (insights-button.blade.php). It stays here only when Contact is hidden. --}}
+      @if(!empty($section['button']) && !isset($sections['contact']))
         <a class="button blue home-insights-more" href="{{ $section['button']['url'] ?: route('insights.index') }}">
           {{ $section['button']['text'] }} <span aria-hidden="true">↗</span>
         </a>
