@@ -189,10 +189,12 @@ video.hero-photo { object-position: center 48%; }
   text-decoration-color: #69d4ff55;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
-  transition: color var(--speed) var(--ease-out), text-decoration-color var(--speed) var(--ease-out);
+  /* Soft glow so the product link stands out on the dark card */
+  text-shadow: 0 0 18px #69d4ff99, 0 0 4px #69d4ff55;
+  transition: color var(--speed) var(--ease-out), text-decoration-color var(--speed) var(--ease-out), text-shadow var(--speed) var(--ease-out);
 }
 .product-name .textlink:hover,
-.product-name .textlink:focus-visible { color: #fff; text-decoration-color: var(--sky); }
+.product-name .textlink:focus-visible { color: #fff; text-decoration-color: var(--sky); text-shadow: 0 0 18px #69d4ffcc, 0 0 6px #69d4ff99; }
 .product-site-link span {
   display: inline-grid;
   place-items: center;
@@ -202,9 +204,11 @@ video.hero-photo { object-position: center 48%; }
   background: #69d4ff26;
   color: var(--sky);
   font-size: .7em;
-  transition: transform var(--speed) var(--ease-out), background-color var(--speed) var(--ease-out);
+  text-shadow: none;
+  box-shadow: 0 0 14px #69d4ff55;
+  transition: transform var(--speed) var(--ease-out), background-color var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out);
 }
-.product-site-link:hover span { transform: translate(2px, -2px); background: #69d4ff40; }
+.product-site-link:hover span { transform: translate(2px, -2px); background: #69d4ff40; box-shadow: 0 0 20px #69d4ffaa; }
 .products-home .project-copy > .textlink { margin-top: 14px; }
 .flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
 .flow li { padding: 8px 14px; border-radius: 100px; background: #d7effa; color: #004872; font-size: .85rem; font-weight: 700; }
