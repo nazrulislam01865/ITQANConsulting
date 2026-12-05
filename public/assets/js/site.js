@@ -31,6 +31,59 @@
     });
   }
 
+  // "More" dropdown in the top menu --------------------------------------
+  // A disclosure button: Enter or Space opens it, Arrow keys move between the
+  // links, Escape or Tab away closes it. In the phone menu the links are
+  // simply listed, so this only matters on wider screens.
+  var more = document.querySelector('[data-nav-more]');
+  if (more) {
+    var moreToggle = more.querySelector('[data-nav-more-toggle]');
+    var moreLinks = Array.prototype.slice.call(more.querySelectorAll('[data-nav-more-list] a'));
+
+    var setMore = function (open) {
+      moreToggle.setAttribute('aria-expanded', String(open));
+      more.classList.toggle('open', open);
+    };
+    var isMoreOpen = function () { return moreToggle.getAttribute('aria-expanded') === 'true'; };
+
+    moreToggle.addEventListener('click', function () { setMore(!isMoreOpen()); });
+
+    moreToggle.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown' && moreLinks.length) {
+        event.preventDefault();
+        event.stopPropagation();
+        setMore(true);
+        moreLinks[0].focus();
+      }
+    });
+
+    more.addEventListener('keydown', function (event) {
+      var index = moreLinks.indexOf(document.activeElement);
+      if (event.key === 'Escape' && isMoreOpen()) {
+        event.stopPropagation();
+        setMore(false);
+        moreToggle.focus();
+      } else if (index !== -1 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+        event.preventDefault();
+        var step = event.key === 'ArrowDown' ? 1 : -1;
+        moreLinks[(index + step + moreLinks.length) % moreLinks.length].focus();
+      } else if (index !== -1 && (event.key === 'Home' || event.key === 'End')) {
+        event.preventDefault();
+        moreLinks[event.key === 'Home' ? 0 : moreLinks.length - 1].focus();
+      }
+    });
+
+    more.addEventListener('focusout', function (event) {
+      if (!more.contains(event.relatedTarget)) setMore(false);
+    });
+    document.addEventListener('click', function (event) {
+      if (isMoreOpen() && !more.contains(event.target)) setMore(false);
+    });
+    more.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setMore(false);
+    });
+  }
+
   // Pick-one groups (clarity check, testimonials) --------------------------
   // Buttons with aria-pressed show the matching panel and hide the others.
   function setupPicker(root, buttonAttr, panelAttr) {

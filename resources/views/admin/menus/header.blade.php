@@ -6,7 +6,7 @@
 <div class="page-head">
   <div>
     <h2>Header menu.</h2>
-    <p>Links in the top navigation of the website, left to right. Use /#section for a part of the home page (for example /#services), /insights, or a full https:// address.</p>
+    <p>Links in the top navigation of the website, left to right. The first five show in the bar and the rest go under "More". Use /#section for a part of the home page (for example /#services), /insights, or a full https:// address.</p>
   </div>
 </div>
 
