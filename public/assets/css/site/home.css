@@ -750,6 +750,12 @@ a.about-download-button:hover { background: #c7e8ff; }
 
 @media (max-width: 620px) {
   .capability-grid { grid-auto-columns: 88%; }
+  /* Platforms & technologies: one card per row, icon on the left */
+  .tech-tiles { grid-template-columns: 1fr; }
+  .tech-tiles > div { display: grid; grid-template-columns: 29px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; padding: 12px; }
+  .tech-tiles > div > span { grid-row: span 2; margin-bottom: 0; }
+  .tech-tiles strong { font-size: .92rem; }
+  .tech-tiles small { font-size: .78rem; }
 }
 
 @media (max-width: 500px) {
@@ -763,5 +769,4 @@ a.about-download-button:hover { background: #c7e8ff; }
   .service h3 { font-size: 1.65rem; }
   .work-track { grid-auto-columns: 88%; }
   .enquiry-fields { grid-template-columns: 1fr; }
-  .tech-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
