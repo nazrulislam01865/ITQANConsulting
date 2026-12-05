@@ -77,27 +77,63 @@
       return Math.round(track.scrollLeft / track.clientWidth);
     }
 
+    // While a button-driven scroll is running, the track passes over other
+    // stories; ignore those until it reaches the chosen one.
+    var target = null;
+
+    function position() {
+      return target !== null ? target : current();
+    }
+
     function show(index) {
       var next = (index + stories.length) % stories.length;
+      target = next;
       markChoice(next);
       track.scrollTo({ left: next * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     }
 
     function updateChoices() {
-      markChoice(current());
+      var now = current();
+      if (target !== null) {
+        if (now !== target) return;
+        target = null;
+      }
+      markChoice(now);
     }
+
+    var choiceRow = root.querySelector('.story-choices');
+    var lastActive = 0;
 
     function markChoice(active) {
       choices.forEach(function (button, index) {
         button.setAttribute('aria-pressed', String(index === active));
       });
+      if (active !== lastActive) revealChoice(active);
+      lastActive = active;
+    }
+
+    // On phones the choices are one swipeable row: keep the chosen one in view
+    // (scrolls the row only, never the page).
+    function revealChoice(index) {
+      var button = choices[index];
+      if (!choiceRow || !button || choiceRow.scrollWidth <= choiceRow.clientWidth) return;
+      var rowBox = choiceRow.getBoundingClientRect();
+      var box = button.getBoundingClientRect();
+      if (box.left >= rowBox.left && box.right <= rowBox.right) return;
+      choiceRow.scrollTo({
+        left: choiceRow.scrollLeft + box.left - rowBox.left - 18,
+        behavior: reduceMotion.matches ? 'auto' : 'smooth'
+      });
     }
 
     track.addEventListener('scroll', updateChoices, { passive: true });
+    ['pointerdown', 'wheel', 'touchstart'].forEach(function (name) {
+      track.addEventListener(name, function () { target = null; }, { passive: true });
+    });
     track.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
-        show(current() + (event.key === 'ArrowRight' ? 1 : -1));
+        show(position() + (event.key === 'ArrowRight' ? 1 : -1));
       }
     });
     choices.forEach(function (button, index) {
@@ -106,8 +142,8 @@
 
     var prev = root.querySelector('[data-story-prev]');
     var next = root.querySelector('[data-story-next]');
-    if (prev) prev.addEventListener('click', function () { show(current() - 1); });
-    if (next) next.addEventListener('click', function () { show(current() + 1); });
+    if (prev) prev.addEventListener('click', function () { show(position() - 1); });
+    if (next) next.addEventListener('click', function () { show(position() + 1); });
   });
 
   // Carousels: arrow buttons scroll a track by one card -------------------

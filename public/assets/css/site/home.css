@@ -742,10 +742,23 @@ a.about-download-button:hover { background: #c7e8ff; }
   .tech-logo-wall { max-width: 470px; margin: 23px 0 0 auto; gap: 7px; mask-image: linear-gradient(112deg, #0005, #000 32%); }
   .process-visual { min-height: 350px; }
   .work-track { grid-auto-columns: 76%; }
-  .story-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .story-choice { grid-template-columns: 44px minmax(0, 1fr); gap: 7px; }
-  .story-thumb { height: 38px; }
+  /* Testimonial picker: one swipeable row of cards instead of a cramped grid */
+  .story-choices {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    margin-inline: -18px;
+    padding: 2px 18px 6px;
+    scroll-padding-inline: 18px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .story-choices::-webkit-scrollbar { display: none; }
+  .story-choice { flex: 0 0 min(72%, 260px); grid-template-columns: 48px minmax(0, 1fr); gap: 10px; min-height: 64px; scroll-snap-align: start; }
+  .story-thumb { height: 44px; }
   .story-arrow { display: none; }
+  .quote-controls { justify-content: flex-end; }
 }
 
 @media (max-width: 620px) {
