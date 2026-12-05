@@ -111,19 +111,54 @@
   });
 
   // Carousels: arrow buttons scroll a track by one card -------------------
-  function scrollTrack(id, direction) {
-    var track = document.getElementById(id);
-    if (!track) return;
-    var card = track.querySelector(':scope > :not([hidden])');
-    var step = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
-    track.scrollBy({ left: direction * step, behavior: 'smooth' });
+  // Previous is switched off on the first card and Next on the last one
+  // (aria-disabled, so the button keeps keyboard focus).
+  function trackGap(track) {
+    var gap = parseFloat(getComputedStyle(track).columnGap);
+    return isNaN(gap) ? 16 : gap;
   }
 
-  document.querySelectorAll('[data-carousel-prev]').forEach(function (button) {
-    button.addEventListener('click', function () { scrollTrack(button.getAttribute('data-carousel-prev'), -1); });
+  function scrollTrack(track, direction) {
+    var card = track.querySelector(':scope > :not([hidden])');
+    var step = card ? card.getBoundingClientRect().width + trackGap(track) : track.clientWidth * 0.8;
+    track.scrollBy({ left: direction * step, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }
+
+  function setDisabled(button, off) {
+    if (!button) return;
+    button.setAttribute('aria-disabled', String(off));
+  }
+
+  var carouselIds = [];
+  document.querySelectorAll('[data-carousel-prev], [data-carousel-next]').forEach(function (button) {
+    var id = button.getAttribute('data-carousel-prev') || button.getAttribute('data-carousel-next');
+    if (carouselIds.indexOf(id) === -1) carouselIds.push(id);
   });
-  document.querySelectorAll('[data-carousel-next]').forEach(function (button) {
-    button.addEventListener('click', function () { scrollTrack(button.getAttribute('data-carousel-next'), 1); });
+
+  carouselIds.forEach(function (id) {
+    var track = document.getElementById(id);
+    if (!track) return;
+    var prev = document.querySelector('[data-carousel-prev="' + id + '"]');
+    var next = document.querySelector('[data-carousel-next="' + id + '"]');
+
+    function update() {
+      var max = track.scrollWidth - track.clientWidth;
+      setDisabled(prev, track.scrollLeft <= 2);
+      setDisabled(next, track.scrollLeft >= max - 2);
+    }
+
+    [[prev, -1], [next, 1]].forEach(function (pair) {
+      if (!pair[0]) return;
+      pair[0].addEventListener('click', function () {
+        if (pair[0].getAttribute('aria-disabled') === 'true') return;
+        scrollTrack(track, pair[1]);
+      });
+    });
+
+    track.addEventListener('scroll', update, { passive: true });
+    track.addEventListener('carousel:update', update);
+    window.addEventListener('resize', update);
+    update();
   });
 
   // Capability filters -----------------------------------------------------
@@ -139,7 +174,10 @@
           card.hidden = value !== 'all' && card.getAttribute('data-capability') !== value;
         });
         var track = root.querySelector('.capability-grid');
-        if (track) track.scrollTo({ left: 0 });
+        if (track) {
+          track.scrollTo({ left: 0 });
+          track.dispatchEvent(new Event('carousel:update'));
+        }
       });
     });
   });

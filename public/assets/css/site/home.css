@@ -270,6 +270,9 @@ video.hero-photo { object-position: center 48%; }
 .project-image img { transition: transform .5s; }
 .project:hover .project-image img { transform: scale(1.045); }
 .project-placeholder { padding: 20px; color: var(--sky); font: 700 1.4rem var(--headline); text-align: center; }
+/* The last card lines up with the right edge, so the slider never ends on empty space. */
+.work-track > :last-child,
+.capability-grid > :last-child { scroll-snap-align: end; }
 .project-category { margin: 13px 24px 0; color: var(--link-dark); font-size: .63rem; font-weight: 700; letter-spacing: .09em; }
 
 /* Featured capabilities -------------------------------------------------- */

@@ -138,7 +138,11 @@ em { color: var(--sky); font-style: normal; }
   color: var(--navy);
   font-size: 1.2rem;
 }
+.carousel-controls button { transition: background-color .2s ease, color .2s ease, opacity .2s ease; }
 .carousel-controls button:hover { background: var(--navy); color: white; }
+/* First or last card reached (site.js sets aria-disabled) */
+.carousel-controls button[aria-disabled="true"],
+.capability-controls button[aria-disabled="true"] { opacity: .35; cursor: default; pointer-events: none; }
 
 /* Fold-out details (FAQ style) -------------------------------------------- */
 details { padding: 16px 0; border-bottom: 1px solid #08111f30; }
