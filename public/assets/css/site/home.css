@@ -499,6 +499,13 @@ video.hero-photo { object-position: center 48%; }
   background: #0f1f30;
   color: var(--white);
   text-align: left;
+  transition: transform .22s cubic-bezier(.2, .8, .2, 1), background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+/* Pressing a story button eases it in a little; releasing eases it back out. */
+.story-choice:active {
+  transform: scale(.97);
+  box-shadow: inset 0 2px 8px #0006;
+  transition-duration: .12s;
 }
 .story-thumb { display: block; height: 48px; overflow: hidden; border-radius: 8px; background: #1e4460; }
 .story-choice strong,
@@ -516,8 +523,10 @@ video.hero-photo { object-position: center 48%; }
   border-radius: 50%;
   background: transparent;
   color: var(--white);
+  transition: transform .2s ease, background-color .2s ease;
 }
 .quote-controls button:hover { background: #17334a; }
+.quote-controls button:active { transform: scale(.92); }
 
 /* Latest insights (cards come from insight-cards.css) ------------------- */
 .home-insights-more { margin-top: 32px; }
