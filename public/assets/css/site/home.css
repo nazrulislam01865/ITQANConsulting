@@ -137,7 +137,8 @@ video.hero-photo { object-position: center 48%; }
   margin: 0;
   padding: 22px 24px 24px;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* No overscroll-behavior here: once the panel reaches its end (or has nothing
+     to scroll), the wheel or swipe carries on scrolling the page. */
   border: 0;
   border-radius: inherit;
   background: #fbfaf7;
