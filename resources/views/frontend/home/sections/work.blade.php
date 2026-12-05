@@ -15,7 +15,7 @@
             <p>{{ $item['text'] }}</p>
 
             @if(!empty($item['settings']['details_blocks']) || !empty($item['settings']['steps']))
-              <details class="inline-detail">
+              <details class="inline-detail card-detail">
                 <summary>{{ $item['settings']['details_title'] ?: 'Read the case study' }}</summary>
                 @if(!empty($item['settings']['steps']))
                   <ol class="flow">

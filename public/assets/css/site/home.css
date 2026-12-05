@@ -126,6 +126,37 @@ video.hero-photo { object-position: center 48%; }
 .dark .inline-detail p { color: #d7e3ef; }
 .dark .inline-detail summary { color: var(--sky); }
 
+/* Card details (services, selected work): the details open as a panel that
+   slides up over the same card, so the card and the cards next to it keep
+   their size. site.js plays the closing animation. */
+.service,
+.project { position: relative; }
+.card-detail[open] {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 22px 24px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: inherit;
+  background: #fbfaf7;
+  color: var(--navy);
+  animation: card-detail-in .38s var(--ease-out) both;
+}
+.card-detail.is-closing { animation: card-detail-out .26s var(--ease-in-out) both; }
+.feature .card-detail[open] { background: #0d1d2f; color: var(--white); }
+.card-detail[open] summary { position: sticky; top: -22px; margin: -22px -24px 6px; padding: 18px 24px 12px; background: inherit; font-size: .95rem; }
+.card-detail[open] summary::after { content: "×"; font-size: 1.5rem; line-height: .8; }
+.card-detail[open] p,
+.card-detail[open] ul { color: var(--text-soft); font-size: .9rem; }
+.feature .card-detail[open] p,
+.feature .card-detail[open] ul { color: #d7e3ef; }
+.card-detail[open] .flow { margin-top: 4px; }
+@keyframes card-detail-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes card-detail-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(14px); } }
+
 /* Products --------------------------------------------------------------- */
 .products-home,
 .testimonials-home { background: radial-gradient(ellipse at 93% 15%, #133451, transparent 58%), var(--navy); }

@@ -84,6 +84,69 @@
     });
   }
 
+  // Fold-out details ------------------------------------------------------
+  // Card details (services, selected work) open as a panel over the card;
+  // here they get a closing animation and close with Escape. Other details
+  // (FAQ, AI uses, product features) open and close with a smooth height change.
+  var motionOk = function () { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+  document.querySelectorAll('details').forEach(function (details) {
+    var summary = details.querySelector('summary');
+    if (!summary) return;
+    var isCard = details.classList.contains('card-detail');
+    var running = null;
+    var shutting = false;
+
+    function closeCard() {
+      if (!motionOk()) { details.open = false; return; }
+      details.classList.add('is-closing');
+      details.addEventListener('animationend', function done(event) {
+        if (event.target !== details) return;
+        details.removeEventListener('animationend', done);
+        details.classList.remove('is-closing');
+        details.open = false;
+      });
+    }
+
+    function animateHeight(open) {
+      var start = details.offsetHeight;
+      if (running) running.cancel();
+      shutting = !open;
+      // Measure the end height, then keep the details open while it animates.
+      details.open = open;
+      var end = details.offsetHeight;
+      details.open = true;
+      details.style.overflow = 'hidden';
+      running = details.animate({ height: [start + 'px', end + 'px'] }, { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      running.onfinish = function () {
+        running = null;
+        shutting = false;
+        details.style.overflow = '';
+        details.open = open;
+      };
+    }
+
+    summary.addEventListener('click', function (event) {
+      if (isCard) {
+        if (details.open) { event.preventDefault(); closeCard(); }
+        return;
+      }
+      if (!motionOk()) return;
+      event.preventDefault();
+      animateHeight(!details.open || shutting);
+    });
+
+    if (isCard) {
+      details.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && details.open) {
+          event.stopPropagation();
+          closeCard();
+          summary.focus();
+        }
+      });
+    }
+  });
+
   // Pick-one groups (clarity check, testimonials) --------------------------
   // Buttons with aria-pressed show the matching panel and hide the others.
   function setupPicker(root, buttonAttr, panelAttr) {

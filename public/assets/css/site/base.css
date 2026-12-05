@@ -16,6 +16,10 @@
   --link-dark: #005e8b;
   --headline: "Space Grotesk", Arial, sans-serif;
   --body: Inter, Arial, sans-serif;
+  /* Motion: one set of easings so every hover, press and panel feels the same */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --speed: .3s;
 }
 
 *,

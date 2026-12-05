@@ -17,7 +17,7 @@
           </div>
 
           @if(!empty($item['settings']['details_text']) || !empty($item['settings']['details_points']))
-            <details class="inline-detail">
+            <details class="inline-detail card-detail">
               <summary>{{ $item['settings']['details_title'] ?: 'What’s included' }}</summary>
               @if(!empty($item['settings']['details_text']))
                 <p>{{ $item['settings']['details_text'] }}</p>
