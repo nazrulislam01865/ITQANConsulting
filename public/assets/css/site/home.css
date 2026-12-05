@@ -391,7 +391,8 @@ video.hero-photo { object-position: center 48%; }
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(5px, 1vw, 14px);
-  mask-image: linear-gradient(115deg, transparent 0%, #000 39%);
+  /* Gentle fade on the far left only, every logo stays readable */
+  mask-image: linear-gradient(115deg, #0008 0%, #000 30%);
 }
 .tech-logo {
   min-width: 0;
@@ -407,11 +408,13 @@ video.hero-photo { object-position: center 48%; }
   box-shadow: inset 0 1px 0 #ffffff1a;
 }
 .tech-logo img { width: 45%; height: auto; aspect-ratio: 1; object-fit: contain; }
-/* Faded first and last rows, and two logos recoloured to show on the dark tiles (same as the prototype). */
-.tech-logo:nth-child(-n+5) { opacity: .54; }
-.tech-logo:nth-child(n+16) { opacity: .66; }
-.tech-logo:nth-child(14) img { filter: brightness(0) invert(1); }
-.tech-logo:nth-child(10) img { filter: invert(64%) sepia(45%) saturate(788%) hue-rotate(330deg) brightness(101%); }
+/* Logos fade in one after another when the section comes into view
+   (--i is set per logo in technology.blade.php). */
+.js .reveal .tech-logo { opacity: 0; transform: scale(.92); }
+.js .reveal.visible .tech-logo { animation: logo-in .5s var(--ease-out) calc(var(--i, 0) * 35ms) both; }
+@keyframes logo-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.tech-logo { transition: border-color var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out); }
+.tech-logo:hover { border-color: #69d4ff88; box-shadow: inset 0 1px 0 #ffffff1a, 0 0 18px #69d4ff33; }
 /* Tile colours, repeating every 20 logos. */
 .tech-logo:nth-child(20n+1) { --tile: #341d24; }
 .tech-logo:nth-child(20n+2) { --tile: #172843; }
@@ -799,7 +802,7 @@ a.about-download-button:hover { background: #c7e8ff; }
   .about-faq,
   .contact-grid { grid-template-columns: 1fr; }
   .tech-intro { display: block; }
-  .tech-logo-wall { max-width: 470px; margin: 23px 0 0 auto; gap: 7px; mask-image: linear-gradient(112deg, #0005, #000 32%); }
+  .tech-logo-wall { max-width: 470px; margin: 23px 0 0 auto; gap: 7px; }
   .process-visual { min-height: 350px; }
   .work-track { grid-auto-columns: 76%; }
   /* Testimonial picker: one swipeable row of cards instead of a cramped grid */

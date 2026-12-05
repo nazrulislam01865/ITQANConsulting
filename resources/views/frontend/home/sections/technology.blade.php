@@ -13,10 +13,10 @@
 
       @if(!empty($section['items']['logo']))
         <div class="tech-logo-wall" aria-label="Technologies we use">
-          @foreach($section['items']['logo'] as $item)
-            <div class="tech-logo">
+          @foreach($section['items']['logo'] as $index => $item)
+            <div class="tech-logo" style="--i: {{ $index }}">
               @if($item['image_url'])
-                <img src="{{ $item['image_url'] }}" alt="" loading="lazy">
+                <img src="{{ $item['image_url'] }}" alt="" width="48" height="48" loading="lazy" decoding="async">
               @endif
               <span>{{ $item['title'] }}</span>
             </div>
