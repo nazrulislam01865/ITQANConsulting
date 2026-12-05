@@ -48,6 +48,19 @@
         <option value="{{ $optionValue }}" @selected((string) $value === (string) $optionValue)>{{ $optionLabel }}</option>
       @endforeach
     </select>
+  @elseif($type === 'icon')
+    {{-- Icon name from config/icons.php (Lucide); the browser suggests the names. --}}
+    <div class="icon-field">
+      <span class="icon-field-preview" aria-hidden="true">{{ \App\Support\Icon::badge($value, 20) }}</span>
+      <input name="{{ $name }}" value="{{ $value }}" list="admin-icon-names" autocomplete="off" placeholder="e.g. arrow-up-right">
+    </div>
+    @once
+      <datalist id="admin-icon-names">
+        @foreach(\App\Support\Icon::names() as $iconName)
+          <option value="{{ $iconName }}"></option>
+        @endforeach
+      </datalist>
+    @endonce
   @elseif($type !== 'image')
     <input name="{{ $name }}" value="{{ $value }}" @if($type === 'url') placeholder="https://... or #contact" @endif>
   @endif

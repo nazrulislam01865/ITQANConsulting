@@ -29,8 +29,8 @@
     </div>
 
     <div class="capability-controls">
-      <button type="button" aria-label="Previous" data-carousel-prev="capability-track">←</button>
-      <button type="button" aria-label="Next" data-carousel-next="capability-track">→</button>
+      <button type="button" aria-label="Previous" data-carousel-prev="capability-track">{{ \App\Support\Icon::svg('arrow-left') }}</button>
+      <button type="button" aria-label="Next" data-carousel-next="capability-track">{{ \App\Support\Icon::svg('arrow-right') }}</button>
     </div>
   </div>
 </section>

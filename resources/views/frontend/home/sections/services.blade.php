@@ -10,7 +10,7 @@
           @endif
           <div class="service-body">
             @if($item['badge'])
-              <span class="service-icon" aria-hidden="true">{{ $item['badge'] }}</span>
+              <span class="service-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 20) }}</span>
             @endif
             <h3>{{ $item['title'] }}</h3>
             <p>{{ $item['text'] }}</p>

@@ -29,11 +29,11 @@
                   <p>{{ $block['text'] }}</p>
                 @endforeach
                 @if($item['button'])
-                  <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
+                  <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ \App\Support\Icon::text($item['button']['text']) }}</a>
                 @endif
               </details>
             @elseif($item['button'])
-              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
+              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ \App\Support\Icon::text($item['button']['text']) }}</a>
             @endif
           </div>
         </article>

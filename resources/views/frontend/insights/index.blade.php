@@ -22,7 +22,7 @@
             @include('frontend.insights.partials.meta', ['insight' => $featured])
             <h2>{{ $featured->title }}</h2>
             <p>{{ $featured->excerpt }}</p>
-            <a class="button blue" href="{{ route('insights.show', $featured) }}">Read the story <span aria-hidden="true">↗</span></a>
+            <a class="button blue" href="{{ route('insights.show', $featured) }}">Read the story {{ \App\Support\Icon::svg('arrow-up-right', 16) }}</a>
           </div>
           <div class="trends-feature-media">
             @if($featured->imageUrl())

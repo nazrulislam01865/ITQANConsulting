@@ -685,3 +685,7 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
   .link-row .check-row{margin:0}
 }
 @media (max-width:1000px){.link-row{scroll-margin-top:104px}}
+
+/* Icon box (config/landing.php type "icon"): the current icon beside the name */
+.icon-field{display:flex;align-items:center;gap:10px}
+.icon-field-preview{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(24,184,255,.1);color:#69d4ff;font-weight:700}

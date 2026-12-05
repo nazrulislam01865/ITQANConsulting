@@ -60,7 +60,7 @@ return [
                         'button_text' => ['label' => 'Button text', 'type' => 'text'],
                         'button_url' => ['label' => 'Button link', 'type' => 'url'],
                         'button_class' => ['label' => 'Button style', 'type' => 'select', 'options' => $buttonStyles],
-                        'badge' => ['label' => 'Arrow or icon after the text', 'type' => 'text'],
+                        'badge' => ['label' => 'Icon after the text', 'type' => 'icon', 'help' => 'Pick an icon name from the list as you type (line icons from lucide.dev). Anything else is shown as typed.'],
                     ],
                 ],
                 'ticker' => [
@@ -84,7 +84,7 @@ return [
                 'service' => [
                     'label' => 'Service card',
                     'fields' => [
-                        'badge' => ['label' => 'Icon', 'type' => 'text', 'help' => 'Type an icon name: code, phone, devices, cart, database, chart, workflow, plug, server, cloud, globe, shield, layers or bot. Anything else is shown as typed, for example one symbol.'],
+                        'badge' => ['label' => 'Icon', 'type' => 'icon', 'help' => 'Pick an icon name from the list as you type (line icons from lucide.dev). Anything else is shown as typed.'],
                         'title' => ['label' => 'Service name', 'type' => 'text'],
                         'text' => ['label' => 'Short description', 'type' => 'textarea'],
                         'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
@@ -215,7 +215,7 @@ return [
                 'platform' => [
                     'label' => 'Platform tile',
                     'fields' => [
-                        'badge' => ['label' => 'Icon (one symbol)', 'type' => 'text'],
+                        'badge' => ['label' => 'Icon', 'type' => 'icon', 'help' => 'Pick an icon name from the list as you type (line icons from lucide.dev). Anything else is shown as typed.'],
                         'title' => ['label' => 'Name', 'type' => 'text'],
                         'text' => ['label' => 'Short line', 'type' => 'text'],
                     ],
@@ -300,7 +300,7 @@ return [
                 'principle' => [
                     'label' => 'Promise',
                     'fields' => [
-                        'badge' => ['label' => 'Icon (one symbol)', 'type' => 'text'],
+                        'badge' => ['label' => 'Icon', 'type' => 'icon', 'help' => 'Pick an icon name from the list as you type (line icons from lucide.dev). Anything else is shown as typed.'],
                         'title' => ['label' => 'Title', 'type' => 'text'],
                         'text' => ['label' => 'Text', 'type' => 'textarea'],
                     ],

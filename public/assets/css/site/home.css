@@ -148,7 +148,7 @@ video.hero-photo { object-position: center 48%; }
 .card-detail.is-closing { animation: card-detail-out .26s var(--ease-in-out) both; }
 .feature .card-detail[open] { background: #0d1d2f; color: var(--white); }
 .card-detail[open] summary { position: sticky; top: -22px; margin: -22px -24px 6px; padding: 18px 24px 12px; background: inherit; font-size: .95rem; }
-.card-detail[open] summary::after { font-size: 1.5rem; line-height: .8; }
+.card-detail[open] summary::after { width: 24px; height: 24px; margin-top: -2px; }
 .card-detail[open] p,
 .card-detail[open] ul { color: var(--text-soft); font-size: .9rem; }
 .feature .card-detail[open] p,

@@ -4,8 +4,8 @@
 @if(!empty($site['pronunciation_audio_url']))
   <button class="pronunciation-button" type="button" data-pronunciation="{{ $site['pronunciation_audio_url'] }}"
           aria-label="Hear how to say ITQAN" aria-pressed="false" title="Hear how to say ITQAN" hidden>
-    <span class="pronunciation-play" aria-hidden="true">▶</span>
-    <span class="pronunciation-stop" aria-hidden="true">■</span>
+    <span class="pronunciation-play" aria-hidden="true">{{ \App\Support\Icon::svg('volume-2', 15) }}</span>
+    <span class="pronunciation-stop" aria-hidden="true">{{ \App\Support\Icon::svg('square', 13) }}</span>
   </button>
   <span class="pronunciation-status" role="status" data-pronunciation-status></span>
 @endif

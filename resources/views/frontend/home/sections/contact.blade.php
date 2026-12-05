@@ -12,7 +12,7 @@
         <p class="contact-location">{{ $section['settings']['location'] }}</p>
       @endif
       @if(!empty($section['settings']['linkedin_url']))
-        <a class="textlink" href="{{ $section['settings']['linkedin_url'] }}" target="_blank" rel="noopener">{{ $section['settings']['linkedin_text'] ?: 'LinkedIn' }}</a>
+        <a class="textlink" href="{{ $section['settings']['linkedin_url'] }}" target="_blank" rel="noopener">{{ \App\Support\Icon::text($section['settings']['linkedin_text'] ?: 'LinkedIn') }}</a>
       @endif
     </div>
 

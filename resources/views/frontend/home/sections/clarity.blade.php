@@ -8,7 +8,7 @@
         <div class="situations" role="group" aria-label="{{ strip_tags($section['title']) }}">
           @foreach($situations as $index => $item)
             <button type="button" aria-pressed="{{ $index === 0 ? 'true' : 'false' }}" aria-controls="clarity-answer-{{ $item['id'] }}" data-clarity-option="{{ $item['id'] }}">
-              <span>{{ $item['title'] }}</span><span aria-hidden="true">↗</span>
+              <span>{{ $item['title'] }}</span>{{ \App\Support\Icon::svg('arrow-up-right', 16) }}
             </button>
           @endforeach
         </div>
@@ -28,7 +28,7 @@
               </div>
             @endif
             @if($item['button'])
-              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
+              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ \App\Support\Icon::text($item['button']['text']) }}</a>
             @endif
           </div>
         @endforeach

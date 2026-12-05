@@ -30,7 +30,7 @@
 
     @if(!empty($section['settings']['note_title']))
       <a class="hero-note" href="{{ $section['settings']['note_url'] ?: '#clarity' }}">
-        <span class="note-icon" aria-hidden="true">↘</span>
+        <span class="note-icon">{{ \App\Support\Icon::svg('arrow-down-right') }}</span>
         <span>
           <small>{{ $section['settings']['note_label'] }}</small>
           <strong>{{ $section['settings']['note_title'] }}</strong>
@@ -47,7 +47,7 @@
       @foreach([1, 2] as $copy)
         <span>
           @foreach($section['items']['ticker'] as $item)
-            {{ $item['title'] }}<b>✦</b>
+            {{ $item['title'] }}<b>{{ \App\Support\Icon::svg('sparkle', 14) }}</b>
           @endforeach
         </span>
       @endforeach

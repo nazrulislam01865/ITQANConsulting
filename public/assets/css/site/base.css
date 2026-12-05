@@ -102,6 +102,13 @@ em { color: var(--sky); font-style: normal; }
 .button.blue { background: var(--blue); color: var(--ink); }
 .button.outline { border: 1px solid #ffffff80; background: #08111f55; color: white; }
 
+/* Line icons (AppSupportIcon, Lucide): one stroke width, sized by the attributes */
+.icon { flex: none; display: inline-block; vertical-align: -.2em; }
+.button-icon { display: inline-grid; place-items: center; }
+.carousel-controls button,
+.capability-controls button,
+.quote-controls button { display: inline-grid; place-items: center; }
+
 .textlink { width: fit-content; color: var(--sky); font-size: .88rem; font-weight: 700; }
 .textlink { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .textlink:hover { text-decoration-color: currentColor; }
@@ -170,7 +177,19 @@ summary {
   cursor: pointer;
 }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; color: var(--link-dark); font: 600 1.25rem var(--headline); line-height: 1.2; transition: transform var(--speed) var(--ease-out); }
+/* Lucide "plus" drawn in the text colour; it turns into a cross when open */
+summary::after {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background-color: currentColor;
+  color: var(--link-dark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: transform var(--speed) var(--ease-out);
+}
 /* The plus turns into a cross when open */
 details[open]:not(.is-shutting) summary::after { transform: rotate(45deg); }
 details p { margin-top: 8px; color: var(--text-soft); font-size: .91rem; }

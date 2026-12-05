@@ -87,7 +87,8 @@
 .pronunciation-button .pronunciation-stop,
 .pronunciation-button.is-playing .pronunciation-play,
 .pronunciation-status:empty { display: none; }
-.pronunciation-button.is-playing .pronunciation-stop { display: inline; }
+.pronunciation-button .pronunciation-play,
+.pronunciation-button.is-playing .pronunciation-stop { display: grid; }
 .pronunciation-status {
   position: absolute;
   top: calc(100% + 9px);
@@ -214,7 +215,7 @@
 
 @media (max-width: 1100px) {
   .nav { gap: 12px; }
-  .menu { display: block; order: 3; }
+  .menu { display: inline-flex; align-items: center; gap: 7px; order: 3; }
   .navcta { margin-left: auto; }
   /* Phone and tablet menu: one link per row; the "More" links are listed too. */
   .nav nav {

@@ -40,13 +40,13 @@
                   <small>{{ $item['settings']['short_label'] ?? '' }}</small>
                   <strong>{{ $item['title'] }}</strong>
                 </span>
-                <span class="story-arrow" aria-hidden="true">↗</span>
+                <span class="story-arrow">{{ \App\Support\Icon::svg('arrow-up-right') }}</span>
               </button>
             @endforeach
           </div>
           <div class="quote-controls">
-            <button type="button" aria-label="Previous testimonial" data-story-prev>←</button>
-            <button type="button" aria-label="Next testimonial" data-story-next>→</button>
+            <button type="button" aria-label="Previous testimonial" data-story-prev>{{ \App\Support\Icon::svg('arrow-left') }}</button>
+            <button type="button" aria-label="Next testimonial" data-story-next>{{ \App\Support\Icon::svg('arrow-right') }}</button>
           </div>
         </div>
       </div>

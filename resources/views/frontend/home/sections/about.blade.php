@@ -45,7 +45,7 @@
         <div class="about-principle-grid">
           @foreach($section['items']['principle'] as $item)
             <article>
-              <span class="about-principle-icon" aria-hidden="true">{{ $item['badge'] }}</span>
+              <span class="about-principle-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 20) }}</span>
               <h4>{{ $item['title'] }}</h4>
               <p>{{ $item['text'] }}</p>
             </article>

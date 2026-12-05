@@ -11,7 +11,7 @@
 @section('content')
   <section class="trends-intro article-intro">
     <div class="wrap">
-      <a class="breadcrumb" href="{{ route('insights.index') }}">← All stories</a>
+      <a class="breadcrumb" href="{{ route('insights.index') }}">{{ \App\Support\Icon::svg('arrow-left', 16) }} All stories</a>
       @include('frontend.insights.partials.meta', ['insight' => $insight])
       <h1>{{ $insight->title }}</h1>
       @if($insight->excerpt)
@@ -34,7 +34,7 @@
         @endif
       @endforeach
 
-      <a class="button blue" href="{{ route('insights.index') }}">Browse more stories <span aria-hidden="true">↗</span></a>
+      <a class="button blue" href="{{ route('insights.index') }}">Browse more stories {{ \App\Support\Icon::svg('arrow-up-right', 16) }}</a>
     </div>
   </article>
 @endsection

@@ -13,8 +13,8 @@
   @endif
   @if(!empty($carousel))
     <div class="carousel-controls">
-      <button type="button" aria-label="Previous" data-carousel-prev="{{ $carousel }}">←</button>
-      <button type="button" aria-label="Next" data-carousel-next="{{ $carousel }}">→</button>
+      <button type="button" aria-label="Previous" data-carousel-prev="{{ $carousel }}">{{ \App\Support\Icon::svg('arrow-left') }}</button>
+      <button type="button" aria-label="Next" data-carousel-next="{{ $carousel }}">{{ \App\Support\Icon::svg('arrow-right') }}</button>
     </div>
   @endif
 </div>

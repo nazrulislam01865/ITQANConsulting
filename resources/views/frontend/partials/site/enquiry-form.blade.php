@@ -52,5 +52,5 @@
     @endpush
   @endif
 
-  <button class="button blue" type="submit">{{ $section['button']['text'] ?? 'Send enquiry' }}</button>
+  <button class="button blue" type="submit">{{ \App\Support\Icon::text($section['button']['text'] ?? 'Send enquiry') }}</button>
 </form>

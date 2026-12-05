@@ -12,7 +12,7 @@
             {{-- When the product has a website, its name shows as a plain text link, not a big heading. --}}
             @if(!empty($item['settings']['site_url']))
               <h3 class="product-name">
-                <a class="textlink product-site-link" href="{{ $item['settings']['site_url'] }}" target="_blank" rel="noopener">{{ $item['title'] }} <span aria-hidden="true">↗</span></a>
+                <a class="textlink product-site-link" href="{{ $item['settings']['site_url'] }}" target="_blank" rel="noopener">{{ $item['title'] }} {{ \App\Support\Icon::svg('arrow-up-right', 16) }}</a>
               </h3>
             @else
               <h3>{{ $item['title'] }}</h3>
@@ -39,7 +39,7 @@
             @endif
 
             @if($item['button'])
-              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ $item['button']['text'] }}</a>
+              <a class="textlink" href="{{ $item['button']['url'] ?: '#contact' }}">{{ \App\Support\Icon::text($item['button']['text']) }}</a>
             @endif
           </div>
         </article>
