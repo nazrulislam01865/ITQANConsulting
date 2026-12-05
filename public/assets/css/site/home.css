@@ -756,6 +756,13 @@ a.about-download-button:hover { background: #c7e8ff; }
   .tech-tiles > div > span { grid-row: span 2; margin-bottom: 0; }
   .tech-tiles strong { font-size: .92rem; }
   .tech-tiles small { font-size: .78rem; }
+  /* ITQAN in numbers: one card per row, number on the left */
+  .about-stats-grid { grid-template-columns: 1fr; gap: 8px; }
+  .about-stat { grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-items: center; padding: 14px 16px; }
+  .about-stat dd:first-of-type { grid-row: 1 / span 2; grid-column: 1; font-size: 2.3rem; }
+  .about-stat dt { grid-row: 1; grid-column: 2; }
+  .about-stat .about-stat-note { grid-row: 2; grid-column: 2; }
+  .about-stat:not(:has(.about-stat-note)) dt { grid-row: 1 / span 2; }
 }
 
 @media (max-width: 500px) {
