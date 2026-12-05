@@ -37,7 +37,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-05-2',
+    'asset_version' => '2026-12-05-3',
 
     'sections' => [
         'landing_hero' => [
