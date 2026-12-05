@@ -274,9 +274,21 @@
 
   // Back to top button -----------------------------------------------------
   var backToTop = document.querySelector('[data-back-to-top]');
+  // Shows after the visitor scrolls down, and hides while the footer's own
+  // "Back to top" link is on screen so there are not two at once.
   if (backToTop) {
-    var toggleBackToTop = function () { backToTop.hidden = window.scrollY < 700; };
+    var footerTopLink = document.querySelector('[data-footer-top]');
+    var footerLinkVisible = false;
+    var toggleBackToTop = function () {
+      backToTop.hidden = window.scrollY < 700 || footerLinkVisible;
+    };
     window.addEventListener('scroll', toggleBackToTop, { passive: true });
+    if (footerTopLink && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        footerLinkVisible = entries[0].isIntersecting;
+        toggleBackToTop();
+      }).observe(footerTopLink);
+    }
     toggleBackToTop();
   }
 })();
