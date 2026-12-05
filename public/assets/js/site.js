@@ -158,6 +158,23 @@
     });
 
     if (isCard) {
+      // Only one case study open at a time, and an open one closes by itself
+      // once its card scrolls out of view, so it is closed when you come back.
+      details.addEventListener('toggle', function () {
+        if (!details.open) return;
+        document.querySelectorAll('details.card-detail[open]').forEach(function (other) {
+          if (other !== details) other.open = false;
+        });
+      });
+      if ('IntersectionObserver' in window) {
+        var card = details.closest('article') || details.parentElement;
+        new IntersectionObserver(function (entries) {
+          if (!entries[0].isIntersecting && details.open) {
+            details.classList.remove('is-closing');
+            details.open = false;
+          }
+        }).observe(card);
+      }
       details.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && details.open) {
           event.stopPropagation();
