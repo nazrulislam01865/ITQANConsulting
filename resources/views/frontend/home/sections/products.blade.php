@@ -9,13 +9,14 @@
             @if($item['badge'])
               <p class="eyebrow">{{ $item['badge'] }}</p>
             @endif
-            <h3>
-              @if(!empty($item['settings']['site_url']))
-                <a class="product-site-link" href="{{ $item['settings']['site_url'] }}" target="_blank" rel="noopener">{{ $item['title'] }} <span aria-hidden="true">↗</span></a>
-              @else
-                {{ $item['title'] }}
-              @endif
-            </h3>
+            {{-- When the product has a website, its name shows as a plain text link, not a big heading. --}}
+            @if(!empty($item['settings']['site_url']))
+              <h3 class="product-name">
+                <a class="textlink product-site-link" href="{{ $item['settings']['site_url'] }}" target="_blank" rel="noopener">{{ $item['title'] }} <span aria-hidden="true">↗</span></a>
+              </h3>
+            @else
+              <h3>{{ $item['title'] }}</h3>
+            @endif
             <p>{{ $item['text'] }}</p>
 
             @include('frontend.partials.site.laptop', ['image' => $item['image_url'], 'alt' => $item['title'] . ' preview'])
