@@ -32,7 +32,14 @@
           <div class="tech-tiles">
             @foreach($section['items']['platform'] as $item)
               <div>
-                <span aria-hidden="true">{{ $item['badge'] }}</span>
+                @php($platformIcon = config('platform-icons.' . strtolower(trim((string) ($item['badge'] ?? '')))))
+                <span aria-hidden="true">
+                  @if(is_array($platformIcon))
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">{!! $platformIcon['svg'] !!}</svg>
+                  @else
+                    {{ $item['badge'] }}
+                  @endif
+                </span>
                 <strong>{{ $item['title'] }}</strong>
                 <small>{{ $item['text'] }}</small>
               </div>

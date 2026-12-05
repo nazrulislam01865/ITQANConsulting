@@ -316,12 +316,12 @@ class LandingPageSeeder extends Seeder
                         ['HTML5', 'CSS3', 'Python', 'Docker', 'Git', 'Linux', 'Figma', 'React', 'WordPress', 'Claude', 'Node.js', 'JavaScript', 'Drupal', 'ChatGPT', 'Java', 'PostgreSQL', 'Laravel', 'Flutter', 'Cloudflare', 'Android']
                     ),
                     [
-                        ['item_type' => 'platform', 'badge' => '</>', 'title' => 'Web apps', 'text' => 'HTML, CSS, JavaScript'],
-                        ['item_type' => 'platform', 'badge' => '▯', 'title' => 'Mobile apps', 'text' => 'Android and iOS'],
-                        ['item_type' => 'platform', 'badge' => '↗', 'title' => 'E-commerce', 'text' => 'Catalogs, quotes and orders'],
-                        ['item_type' => 'platform', 'badge' => '⌘', 'title' => 'ERP & data', 'text' => 'Business systems and reporting'],
-                        ['item_type' => 'platform', 'badge' => '⇄', 'title' => 'Integrations', 'text' => 'APIs and workflow automation'],
-                        ['item_type' => 'platform', 'badge' => '◇', 'title' => 'Hosting', 'text' => 'Linux and cloud deployment'],
+                        ['item_type' => 'platform', 'badge' => 'code', 'title' => 'Web apps', 'text' => 'HTML, CSS, JavaScript'],
+                        ['item_type' => 'platform', 'badge' => 'phone', 'title' => 'Mobile apps', 'text' => 'Android and iOS'],
+                        ['item_type' => 'platform', 'badge' => 'cart', 'title' => 'E-commerce', 'text' => 'Catalogs, quotes and orders'],
+                        ['item_type' => 'platform', 'badge' => 'database', 'title' => 'ERP & data', 'text' => 'Business systems and reporting'],
+                        ['item_type' => 'platform', 'badge' => 'workflow', 'title' => 'Integrations', 'text' => 'APIs and workflow automation'],
+                        ['item_type' => 'platform', 'badge' => 'server', 'title' => 'Hosting', 'text' => 'Linux and cloud deployment'],
                         ['item_type' => 'ai_use', 'title' => 'Business analysis', 'text' => 'Turn workshop notes into draft requirements, group recurring issues, and flag questions for the next conversation. Analysts check the draft with the people doing the work, so teams can align on scope sooner.'],
                         ['item_type' => 'ai_use', 'title' => 'Project management', 'text' => 'Summarise progress, surface possible dependencies, and prepare action lists. Delivery leads confirm owners, dates, and risks before updates go out, leaving more time to work through blockers.'],
                         ['item_type' => 'ai_use', 'title' => 'Software development', 'text' => 'Explore implementation options, draft repetitive code, and suggest test cases or edge cases. Developers review the changes and verify them through testing before release.'],

@@ -84,7 +84,7 @@ return [
                 'service' => [
                     'label' => 'Service card',
                     'fields' => [
-                        'badge' => ['label' => 'Icon (one symbol)', 'type' => 'text'],
+                        'badge' => ['label' => 'Icon', 'type' => 'text', 'help' => 'Type an icon name: code, phone, devices, cart, database, chart, workflow, plug, server, cloud, globe, shield, layers or bot. Anything else is shown as typed, for example one symbol.'],
                         'title' => ['label' => 'Service name', 'type' => 'text'],
                         'text' => ['label' => 'Short description', 'type' => 'textarea'],
                         'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
