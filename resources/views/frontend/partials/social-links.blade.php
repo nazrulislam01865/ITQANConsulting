@@ -26,6 +26,8 @@
 @endisset
 
 @foreach($socialLinks as $social)
+  {{-- A link still set to # in admin has no real page yet, so it is not shown. --}}
+  @continue(in_array(trim((string) ($social['url'] ?? '')), ['', '#'], true))
   @php
     $href = $social['url'] ?? '#';
     $isExternal = \Illuminate\Support\Str::startsWith($href, ['http://', 'https://']);
