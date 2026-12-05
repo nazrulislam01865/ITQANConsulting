@@ -49,7 +49,6 @@ video.hero-photo { object-position: center 48%; }
   border-radius: 17px;
   background: #08111f99;
   backdrop-filter: blur(12px);
-  transition: background .25s;
 }
 .hero-note:hover { background: #08111f; }
 .note-icon {
@@ -87,9 +86,9 @@ video.hero-photo { object-position: center 48%; }
   flex-direction: column;
   padding: 24px 25px 23px;
   border-radius: 26px;
-  transition: box-shadow .25s;
+  transition: box-shadow var(--speed) var(--ease-out), transform var(--speed) var(--ease-out);
 }
-.service:hover { box-shadow: 0 14px 35px #08111f18; }
+.service:hover { box-shadow: 0 14px 35px #08111f18; transform: translateY(-3px); }
 .service p { max-width: 320px; margin-top: 11px; font-size: .91rem; }
 .service-icon {
   display: grid;
@@ -148,7 +147,7 @@ video.hero-photo { object-position: center 48%; }
 .card-detail.is-closing { animation: card-detail-out .26s var(--ease-in-out) both; }
 .feature .card-detail[open] { background: #0d1d2f; color: var(--white); }
 .card-detail[open] summary { position: sticky; top: -22px; margin: -22px -24px 6px; padding: 18px 24px 12px; background: inherit; font-size: .95rem; }
-.card-detail[open] summary::after { content: "×"; font-size: 1.5rem; line-height: .8; }
+.card-detail[open] summary::after { font-size: 1.5rem; line-height: .8; }
 .card-detail[open] p,
 .card-detail[open] ul { color: var(--text-soft); font-size: .9rem; }
 .feature .card-detail[open] p,
@@ -289,6 +288,7 @@ video.hero-photo { object-position: center 48%; }
 }
 .situations button:hover { border-color: var(--sky); }
 .situations button[aria-pressed="true"] { background: var(--sky); color: var(--ink); }
+.js .response:not([hidden]) { animation: fade-up .45s var(--ease-out) both; }
 .response {
   display: flex;
   flex-direction: column;
@@ -353,6 +353,7 @@ video.hero-photo { object-position: center 48%; }
   padding-bottom: 10px;
   scroll-snap-type: x mandatory;
 }
+.js .capability-card { animation: fade-up .45s var(--ease-out) both; }
 .capability-card { min-width: 0; overflow: hidden; border: 1px solid #36516b; border-radius: 20px; background: #0f1e30; scroll-snap-align: start; }
 .capability-visual { aspect-ratio: 16 / 10; overflow: hidden; background: radial-gradient(ellipse at 75% 9%, #1d4a6e, #0b2434 75%); }
 .capability-visual img { transition: transform .55s ease; }

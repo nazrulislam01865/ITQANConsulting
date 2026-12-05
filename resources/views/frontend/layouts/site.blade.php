@@ -25,7 +25,7 @@
 
   @include('frontend.partials.site.footer')
 
-  <a class="back-to-top" href="#top" aria-label="Back to top" data-back-to-top hidden>↑</a>
+  <a class="back-to-top" href="#top" aria-label="Back to top" data-back-to-top>↑</a>
 
   <script src="{{ asset('assets/js/site.js') }}?v={{ config('landing.asset_version') }}" defer></script>
   @stack('scripts')

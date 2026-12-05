@@ -191,6 +191,19 @@
   font-weight: 700;
 }
 .back-to-top:hover { background: #c7f1ff; }
+/* Fades and lifts in after scrolling down (site.js adds .is-visible) */
+.back-to-top {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px) scale(.9);
+  transition: opacity var(--speed) var(--ease-out), transform var(--speed) var(--ease-out), background-color var(--speed) var(--ease-out), visibility 0s linear var(--speed);
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity var(--speed) var(--ease-out), transform var(--speed) var(--ease-out), background-color var(--speed) var(--ease-out), visibility 0s;
+}
 
 /* Five links, More and the button fit in one row down to about 1100px.
    Below 1180px the link icons go; below 1100px the links move into the Menu
@@ -217,7 +230,8 @@
     border-bottom: 1px solid #ffffff40;
     background: var(--ink);
   }
-  .nav nav.open { display: flex; }
+  .nav nav.open { display: flex; animation: menu-in .32s var(--ease-out) both; }
+  .nav nav.open.closing { animation: menu-out .22s var(--ease-in-out) both; }
   .nav nav a:not(.button) { padding: 12px 2px; border-bottom: 1px solid #ffffff14; font-size: .95rem; }
   .nav-more-toggle { display: none; }
   .nav-more-list {
@@ -250,6 +264,9 @@
   .navcta { display: none; }
   .nav-menu-cta { display: inline-flex; align-self: flex-start; margin-top: 18px; }
 }
+
+@keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes menu-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-10px); } }
 
 @media (max-width: 960px) {
   .footer-columns { grid-template-columns: repeat(4, minmax(0, 1fr)); }

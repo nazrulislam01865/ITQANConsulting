@@ -11,9 +11,28 @@
   var menuButton = document.querySelector('[data-menu-toggle]');
   var menu = document.querySelector('[data-menu]');
 
+  // The panel slides in; on close it plays a short exit before it hides.
   function setMenu(open) {
     menuButton.setAttribute('aria-expanded', String(open));
-    menu.classList.toggle('open', open);
+    if (open) {
+      menu.classList.remove('closing');
+      menu.classList.add('open');
+      return;
+    }
+    if (!menu.classList.contains('open')) return;
+    var animated = getComputedStyle(menu).position === 'absolute' && !reduceMotionNow();
+    if (!animated) { menu.classList.remove('open'); return; }
+    menu.classList.add('closing');
+    menu.addEventListener('animationend', function done(event) {
+      if (event.target !== menu) return;
+      menu.removeEventListener('animationend', done);
+      if (menuButton.getAttribute('aria-expanded') === 'false') menu.classList.remove('open');
+      menu.classList.remove('closing');
+    });
+  }
+
+  function reduceMotionNow() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   if (menuButton && menu) {
@@ -112,6 +131,7 @@
       var start = details.offsetHeight;
       if (running) running.cancel();
       shutting = !open;
+      details.classList.toggle('is-shutting', !open);
       // Measure the end height, then keep the details open while it animates.
       details.open = open;
       var end = details.offsetHeight;
@@ -121,6 +141,7 @@
       running.onfinish = function () {
         running = null;
         shutting = false;
+        details.classList.remove('is-shutting');
         details.style.overflow = '';
         details.open = open;
       };
@@ -432,7 +453,7 @@
     var footerTopLink = document.querySelector('[data-footer-top]');
     var footerLinkVisible = false;
     var toggleBackToTop = function () {
-      backToTop.hidden = window.scrollY < 700 || footerLinkVisible;
+      backToTop.classList.toggle('is-visible', window.scrollY >= 700 && !footerLinkVisible);
     };
     window.addEventListener('scroll', toggleBackToTop, { passive: true });
     if (footerTopLink && 'IntersectionObserver' in window) {
