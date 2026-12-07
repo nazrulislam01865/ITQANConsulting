@@ -117,7 +117,14 @@ class HomePageAdminService
         $badge = $data['badge'] ?? null;
 
         if ($this->itemTypeHasImage($itemType)) {
-            $settings = $this->storeImage($settings, 'image_path', $image, ! empty($data['remove_image']), 'home/landing-items');
+            $remove = ! empty($data['remove_image']);
+            $settings = $this->storeImage($settings, 'image_path', $image, $remove, 'home/landing-items');
+
+            // Remove takes away the picture shipped with the site as well, so the
+            // placeholder shows. A new upload simply sits on top of it.
+            if ($remove && ! $image) {
+                $settings['default_image_path'] = null;
+            }
         }
 
         return [
@@ -157,6 +164,11 @@ class HomePageAdminService
 
             $name = substr($key, strlen('settings.'));
             $file = $images[$name] ?? null;
+
+            // Never saved: leave it out so the site keeps showing the field's default.
+            if (! array_key_exists($name, $settings) && ! $file instanceof UploadedFile && empty($remove[$name])) {
+                continue;
+            }
             $settings = $this->storeImage(
                 $settings,
                 $name,
@@ -172,9 +184,9 @@ class HomePageAdminService
     /**
      * Upload, keep or clear one uploaded image kept in a settings array.
      *
-     * The setting holds only an admin upload. Clearing it ("Restore default"
-     * or "Remove") stores null, so the site shows the field's default again
-     * (config/landing.php 'default', or the item's settings.default_image_path).
+     * Remove stores null, and the site then shows the placeholder image
+     * (MediaUrl::PLACEHOLDER). Pictures shipped with the site (images/...)
+     * are never deleted from disk.
      * A new upload always wins over the remove request.
      *
      * @param array<string,mixed> $settings

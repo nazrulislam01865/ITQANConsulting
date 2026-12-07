@@ -107,9 +107,11 @@ class LandingPageContentService
             'slug' => Str::slug((string) ($item->badge ?: $item->title)),
             'button' => $this->button($item->button_text, $item->button_route, $item->button_url, $item->button_class),
             'settings' => $settings,
-            // Admin upload, else the item's seeded default.
+            // Admin upload, else the picture shipped with the site, else the placeholder
+            // (item types whose picture is optional show nothing instead).
             'image_url' => $this->storageUrl($rawSettings['image_path'] ?? null)
-                ?? $this->storageUrl($rawSettings['default_image_path'] ?? null),
+                ?? $this->storageUrl($rawSettings['default_image_path'] ?? null)
+                ?? (isset($fields['image']) && ($fields['image']['placeholder'] ?? true) ? MediaUrl::placeholder() : null),
         ];
     }
 
@@ -133,8 +135,10 @@ class LandingPageContentService
             $settings[$name] = match ($field['type'] ?? 'text') {
                 'lines' => $this->lines((string) $value),
                 'pairs' => $this->pairs((string) $value),
-                // Admin upload, else the field's prototype default from config/landing.php.
-                'image' => $this->storageUrl(is_string($value) ? $value : null) ?? $this->storageUrl($field['default'] ?? null),
+                // The image set in the admin. A field never saved shows its default from
+                // config/landing.php; a removed image (saved as empty) shows the placeholder.
+                'image' => $this->storageUrl(is_string($value) ? $value : null)
+                    ?? (array_key_exists($name, $settings) ? MediaUrl::placeholder() : ($this->storageUrl($field['default'] ?? null) ?? MediaUrl::placeholder())),
                 default => $value,
             };
         }

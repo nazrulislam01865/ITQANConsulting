@@ -102,7 +102,7 @@ em { color: var(--sky); font-style: normal; }
 .button.blue { background: var(--blue); color: var(--ink); }
 .button.outline { border: 1px solid #ffffff80; background: #08111f55; color: white; }
 
-/* Line icons (AppSupportIcon, Lucide): one stroke width, sized by the attributes */
+/* Line icons (App\Support\Icon, Lucide): one stroke width, sized by the attributes */
 .icon { flex: none; display: inline-block; vertical-align: -.2em; }
 .button-icon { display: inline-grid; place-items: center; }
 .carousel-controls button,

@@ -73,8 +73,9 @@ class InsightController extends Controller
         $data = $request->safe()->except('image', 'remove_image');
 
         if (! $request->hasFile('image') && $request->boolean('remove_image')) {
-            // Clears the upload; the story shows its default image (if it has one) again.
+            // Removes the picture (an upload or the one shipped with the site); the story then shows the placeholder.
             $data['image_path'] = $this->imageUploadService->remove($insight?->image_path);
+            $data['default_image_path'] = null;
         } else {
             $data['image_path'] = $this->imageUploadService->replace(
                 $request->file('image'),

@@ -4,7 +4,7 @@
 | The site's icon set: Lucide line icons (lucide.dev), v1.88.0, ISC licence.
 | Licence text: licenses/lucide-icons-LICENSE.txt
 |
-| Drawn by AppSupportIcon with one stroke width everywhere. In the admin, an
+| Drawn by App\Support\Icon with one stroke width everywhere. In the admin, an
 | Icon box takes one of these names (the box suggests them as you type).
 | To add an icon, copy the inside of its <svg> from lucide.dev under its name.
 */

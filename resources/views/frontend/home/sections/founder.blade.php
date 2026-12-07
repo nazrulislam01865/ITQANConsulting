@@ -1,4 +1,4 @@
-<section class="paper founder-section" id="founder">
+<section class="dark founder-section" id="founder">
   <div class="wrap">
     <div class="founder-card">
       <div class="founder-bio">

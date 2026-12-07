@@ -17,9 +17,14 @@
 <div class="field {{ $wide ? 'full' : '' }}">
   @if($type === 'image')
     @php
-      // Upload in settings[<name>] (sections) or settings.image_path (items); the default is kept apart.
-      $uploadPath = $isSetting ? ($model?->settings[$settingName] ?? null) : ($model?->settings['image_path'] ?? null);
-      $defaultPath = $isSetting ? ($field['default'] ?? null) : ($model?->settings['default_image_path'] ?? null);
+      // The picture in use: an upload, or the one shipped with the site. Sections keep it in
+      // settings[<name>] (never saved = the config default); items in settings.image_path,
+      // else settings.default_image_path. Removing it leaves the placeholder.
+      $modelSettings = is_array($model?->settings) ? $model->settings : [];
+      $uploadPath = $isSetting
+          ? (array_key_exists($settingName, $modelSettings) ? $modelSettings[$settingName] : ($field['default'] ?? null))
+          : (($modelSettings['image_path'] ?? null) ?: ($modelSettings['default_image_path'] ?? null));
+      $usesPlaceholder = $field['placeholder'] ?? true;
       $plainName = \App\Support\AdminUpload::plainName($field['label']);
       if ($model instanceof \App\Models\HomeSection) {
           $plainName = \App\Support\AdminUpload::plainTitle(config('landing.sections.' . $model->section_key . '.admin_title', $model->admin_title)) . ' ' . $plainName;
@@ -33,7 +38,8 @@
       'errorKey' => str_replace(['[', ']'], ['.', ''], $imageInput),
       'removeInput' => $removeInput,
       'uploadedUrl' => \App\Support\MediaUrl::for(is_string($uploadPath) ? $uploadPath : null),
-      'defaultUrl' => \App\Support\MediaUrl::for(is_string($defaultPath) ? $defaultPath : null),
+      'placeholderUrl' => $usesPlaceholder ? \App\Support\MediaUrl::placeholder() : null,
+      'help' => $field['size'] ?? null,
       'previewClass' => $settingName === null && ($model?->item_type ?? null) === 'logo' ? 'is-logo' : null,
     ])
   @else

@@ -12,6 +12,7 @@
     $removeInput  hidden input sent as 1 to clear the upload ("Restore default" / "Remove")
     $uploadedUrl  URL of the current admin upload (null when none)
     $defaultUrl   URL of the shipped default (null when the field has none)
+    $placeholderUrl  image the website shows when nothing is set; Remove then leads back to it
     $missing      true when an upload is saved but its file is gone
     $kind         "image" (default) or "audio"
     $types        allowed extensions, e.g. ['jpg','jpeg','png','webp']
@@ -27,11 +28,12 @@
   $maxKb = $maxKb ?? \App\Support\AdminUpload::MAX_KB;
   $uploadedUrl = $uploadedUrl ?? null;
   $defaultUrl = $defaultUrl ?? null;
+  $placeholderUrl = $placeholderUrl ?? null;
   $removeInput = $removeInput ?? null;
   $shownUrl = $uploadedUrl ?: $defaultUrl;
   $canClear = $removeInput && ($uploadedUrl || ! empty($missing));
   $clearLabel = $defaultUrl ? 'Restore default' : 'Remove';
-  $pendingText = $defaultUrl ? 'The default will be restored when you save.' : 'The file will be removed when you save.';
+  $pendingText = $defaultUrl ? 'The default will be restored when you save.' : ($placeholderUrl ? 'The image will be removed when you save, and the placeholder will show.' : 'The file will be removed when you save.');
   $typeLabel = strtoupper(implode(', ', array_diff($types, ['jpeg'])));
   $typeSentence = $typeSentence ?? ($kind === 'audio' ? 'an MP3, WAV, OGG or M4A file' : 'a JPG, PNG or WEBP image');
   $serverBytes = \App\Support\AdminUpload::serverLimitBytes();
@@ -44,6 +46,19 @@
           data-type-sentence="{{ $typeSentence }}" data-max-bytes="{{ $maxKb * 1024 }}"
           @if($serverBytes) data-server-bytes="{{ $serverBytes }}" data-server-label="{{ \App\Support\AdminUpload::serverLimitLabel() }}" @endif>
   <legend>{{ $label }}</legend>
+
+  @if($placeholderUrl && ! $shownUrl && empty($missing))
+    {{-- Nothing set: the site shows the placeholder image here. --}}
+    <div class="media-card is-empty" data-media-current>
+      <div class="media-thumb {{ $previewClass ?? '' }}">
+        <img src="{{ $placeholderUrl }}" alt="Placeholder image">
+      </div>
+      <div class="media-meta">
+        <span class="media-badge is-default">No image yet</span>
+        <p class="media-note">The website shows this placeholder until you upload an image.</p>
+      </div>
+    </div>
+  @endif
 
   @if($shownUrl || ! empty($missing))
     <div class="media-card" data-media-current>
@@ -60,6 +75,9 @@
         @if(! empty($currentBadge))
           <span class="media-badge is-default">{{ $currentBadge }}</span>
           <p class="media-note">The file in use now.</p>
+        @elseif($placeholderUrl && $uploadedUrl)
+          <span class="media-badge is-uploaded">In use</span>
+          <p class="media-note">Shown on the website now. Remove it to show the placeholder instead.</p>
         @elseif($uploadedUrl)
           <span class="media-badge is-uploaded">Uploaded</span>
           <p class="media-note">Uploaded in the admin. @if($defaultUrl)The default is kept and can be restored.@endif</p>

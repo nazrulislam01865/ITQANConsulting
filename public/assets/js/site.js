@@ -522,3 +522,36 @@
 
   if (search) search.addEventListener('input', update);
 })();
+
+/* Enquiry form: Enter in a one-line field moves to the next field instead of
+   sending the form early, so it can be filled in with the keyboard only.
+   Tab and Shift+Tab work as usual; Enter on the button (or Ctrl+Enter
+   anywhere) sends it. */
+(function () {
+  var form = document.getElementById('enquiry-form');
+  if (!form) return;
+
+  form.addEventListener('keydown', function (event) {
+    var field = event.target;
+    if (event.key !== 'Enter' || event.isComposing) return;
+
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      form.requestSubmit ? form.requestSubmit() : form.submit();
+      return;
+    }
+
+    if (field.tagName !== 'INPUT' || field.type === 'submit') return;
+
+    var fields = Array.prototype.filter.call(form.elements, function (el) {
+      return !el.disabled && el.type !== 'hidden' && el.offsetParent !== null
+        && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName);
+    });
+    var next = fields[fields.indexOf(field) + 1];
+
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  });
+})();

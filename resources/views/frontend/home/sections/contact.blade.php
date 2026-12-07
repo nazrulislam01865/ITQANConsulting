@@ -11,6 +11,20 @@
       @if(!empty($section['settings']['location']))
         <p class="contact-location">{{ $section['settings']['location'] }}</p>
       @endif
+      @if(!empty($section['settings']['phones']))
+        <ul class="contact-phones">
+          @foreach($section['settings']['phones'] as $phone)
+            @php($number = $phone['text'] ?: $phone['heading'])
+            <li>
+              {{ \App\Support\Icon::svg('phone', 18) }}
+              <span>
+                @if($phone['text'] && $phone['heading'])<small>{{ $phone['heading'] }}</small>@endif
+                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $number) }}">{{ $number }}</a>
+              </span>
+            </li>
+          @endforeach
+        </ul>
+      @endif
       @if(!empty($section['settings']['linkedin_url']))
         <a class="textlink" href="{{ $section['settings']['linkedin_url'] }}" target="_blank" rel="noopener">{{ \App\Support\Icon::text($section['settings']['linkedin_text'] ?: 'LinkedIn') }}</a>
       @endif

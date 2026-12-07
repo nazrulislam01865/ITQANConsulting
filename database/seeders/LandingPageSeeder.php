@@ -408,6 +408,8 @@ class LandingPageSeeder extends Seeder
                 'button_text' => 'Send enquiry ↗',
                 'settings' => [
                     'location' => 'Dhaka, Bangladesh',
+                    'phones' => "Bangladesh (WhatsApp) | +880 1742 110660
+China | +86 177 2864 6728",
                     'linkedin_text' => 'ITQAN on LinkedIn ↗',
                     'linkedin_url' => 'https://www.linkedin.com/company/itqanconsulting-bd/',
                     'form_title' => 'Send an enquiry',

@@ -17,12 +17,15 @@
 |   settings.<name>                         -> stored in the JSON "settings" column
 |   image (items only)                      -> uploaded file, saved in settings.image_path
 |
-| Images: the stored value is only ever an admin upload. What the site shows
-| is "upload, else default":
-|   - section image fields declare their prototype default here ('default'),
-|   - items keep their seeded default in settings.default_image_path,
+| Images: each image shows what was uploaded in /admin, else the picture that
+| ships with the site, else the placeholder (public/images/placeholder.webp):
+|   - section image fields name their shipped picture here ('default'), used
+|     until the section is first saved,
+|   - items keep theirs in settings.default_image_path,
 |   - Insights stories keep theirs in the default_image_path column.
-| "Restore default" in /admin clears the upload, so the default shows again.
+| "Remove" in /admin clears both, so the placeholder shows. 'placeholder' =>
+| false marks an optional image that shows nothing instead; 'size' is the
+| size hint shown next to the upload box.
 |
 | Field types: text, textarea, html (allows <br> <em> <strong> <span>),
 | lines (one entry per line, shown as a list), pairs ("Heading | text" per
@@ -37,7 +40,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-07-2',
+    'asset_version' => '2026-12-07-4',
 
     'sections' => [
         'landing_hero' => [
@@ -90,7 +93,7 @@ return [
                         'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
                         'settings.details_text' => ['label' => 'Fold-out text', 'type' => 'textarea'],
                         'settings.details_points' => ['label' => 'Fold-out list (one per line)', 'type' => 'lines'],
-                        'image' => ['label' => 'Card photo (optional, makes it a dark photo card)', 'type' => 'image'],
+                        'image' => ['label' => 'Card photo (optional, makes it a dark photo card)', 'type' => 'image', 'placeholder' => false],
                     ],
                 ],
             ],
@@ -160,7 +163,7 @@ return [
                         'badge' => ['label' => 'Category', 'type' => 'text'],
                         'title' => ['label' => 'Project name', 'type' => 'text'],
                         'text' => ['label' => 'Short description', 'type' => 'textarea'],
-                        'image' => ['label' => 'Screenshot (shown inside a laptop, 16:10)', 'type' => 'image'],
+                        'image' => ['label' => 'Screenshot (shown inside a laptop)', 'type' => 'image', 'size' => '16:10, for example 1600 × 1000 px'],
                         'settings.details_title' => ['label' => 'Fold-out title', 'type' => 'text'],
                         'settings.steps' => ['label' => 'Workflow chips (optional, one per line)', 'type' => 'lines'],
                         'settings.details_blocks' => ['label' => 'Fold-out blocks: "Heading | text", one per line', 'type' => 'pairs'],
@@ -188,7 +191,7 @@ return [
                         'subtitle' => ['label' => 'Area (optional)', 'type' => 'text'],
                         'title' => ['label' => 'Capability name', 'type' => 'text'],
                         'text' => ['label' => 'Description', 'type' => 'textarea'],
-                        'image' => ['label' => 'Image (16:10)', 'type' => 'image'],
+                        'image' => ['label' => 'Image', 'type' => 'image', 'size' => '16:10, for example 1600 × 1000 px'],
                     ],
                 ],
             ],
@@ -209,7 +212,7 @@ return [
                     'label' => 'Technology logo',
                     'fields' => [
                         'title' => ['label' => 'Technology name', 'type' => 'text'],
-                        'image' => ['label' => 'Logo (square PNG)', 'type' => 'image'],
+                        'image' => ['label' => 'Logo', 'type' => 'image', 'placeholder' => false, 'size' => 'square PNG, for example 256 × 256 px'],
                     ],
                 ],
                 'platform' => [
@@ -266,7 +269,7 @@ return [
                         'title' => ['label' => 'Person name', 'type' => 'text'],
                         'subtitle' => ['label' => 'Role and company', 'type' => 'text'],
                         'settings.short_label' => ['label' => 'Short label in the side list', 'type' => 'text'],
-                        'image' => ['label' => 'Photo', 'type' => 'image'],
+                        'image' => ['label' => 'Photo', 'type' => 'image', 'size' => '16:10, for example 1600 × 1000 px'],
                         'settings.image_note' => ['label' => 'Photo note', 'type' => 'text'],
                     ],
                 ],
@@ -375,6 +378,7 @@ return [
                 'title' => ['label' => 'Headline', 'type' => 'html'],
                 'lead' => ['label' => 'Text', 'type' => 'textarea'],
                 'settings.location' => ['label' => 'Location', 'type' => 'text'],
+                'settings.phones' => ['label' => 'Phone numbers: "Label | number", one per line', 'type' => 'pairs', 'help' => 'For example: Bangladesh (WhatsApp) | +880 1742 110660'],
                 'settings.linkedin_text' => ['label' => 'LinkedIn link text', 'type' => 'text'],
                 'settings.linkedin_url' => ['label' => 'LinkedIn link', 'type' => 'url'],
                 'settings.form_title' => ['label' => 'Form title', 'type' => 'text'],

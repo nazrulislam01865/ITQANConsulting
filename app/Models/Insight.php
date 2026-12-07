@@ -52,7 +52,7 @@ class Insight extends Model
     /** The image shown on the site: the admin upload, else the story's default. */
     public function imageUrl(): ?string
     {
-        return $this->uploadedImageUrl() ?? $this->defaultImageUrl();
+        return $this->uploadedImageUrl() ?? $this->defaultImageUrl() ?? MediaUrl::placeholder();
     }
 
     public function uploadedImageUrl(): ?string

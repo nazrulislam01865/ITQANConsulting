@@ -11,6 +11,14 @@ namespace App\Support;
  */
 class MediaUrl
 {
+    /** Shown wherever an image has been removed (or was never added). */
+    public const PLACEHOLDER = 'images/placeholder.webp';
+
+    public static function placeholder(): string
+    {
+        return asset(self::PLACEHOLDER);
+    }
+
     public static function for(?string $path): ?string
     {
         $path = trim((string) $path);
