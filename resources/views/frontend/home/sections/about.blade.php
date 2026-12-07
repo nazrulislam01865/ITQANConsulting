@@ -42,15 +42,21 @@
     @if(!empty($section['items']['principle']))
       <div class="about-principles">
         <h3>{{ $section['settings']['principles_title'] ?? '' }}</h3>
-        <div class="about-principle-grid">
+        {{-- Three columns: a rule on top, the number (01, 02...) and an outline icon, then title and text --}}
+        <ol class="about-principle-grid">
           @foreach($section['items']['principle'] as $item)
-            <article>
-              <span class="about-principle-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 20) }}</span>
+            <li>
+              <div class="about-principle-top">
+                <span class="about-principle-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                @if(!empty($item['badge']))
+                  <span class="about-principle-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 30) }}</span>
+                @endif
+              </div>
               <h4>{{ $item['title'] }}</h4>
               <p>{{ $item['text'] }}</p>
-            </article>
+            </li>
           @endforeach
-        </div>
+        </ol>
       </div>
     @endif
   </div>
