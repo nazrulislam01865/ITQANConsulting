@@ -116,6 +116,7 @@
   justify-content: center;
   gap: clamp(18px, 4.2vw, 78px);
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .sub-nav::-webkit-scrollbar { display: none; }

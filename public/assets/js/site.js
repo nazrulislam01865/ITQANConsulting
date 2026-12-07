@@ -97,10 +97,16 @@
   // link of the part in view gets the blue underline -------------------------
   var header = document.querySelector('[data-header]');
   if (header) {
-    var compactAt = 40;
+    // Two thresholds so a small bounce near the top (phones) does not make
+    // the top row slide in and out over and over.
+    var compact = false;
     var updateHeader = function () {
       var menuOpen = menuButton && menuButton.getAttribute('aria-expanded') === 'true';
-      header.classList.toggle('is-compact', window.scrollY > compactAt && !menuOpen);
+      var y = window.scrollY;
+      if (menuOpen) compact = false;
+      else if (!compact && y > 64) compact = true;
+      else if (compact && y < 8) compact = false;
+      header.classList.toggle('is-compact', compact);
     };
     window.addEventListener('scroll', updateHeader, { passive: true });
     if (menuButton) menuButton.addEventListener('click', updateHeader);
@@ -118,6 +124,28 @@
       return a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
     });
 
+    var motionOkNow = function () { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+    // The row is left alone while a finger is on it (and a moment after),
+    // so it never pulls against a swipe.
+    var touchingUntil = 0;
+    var holdRow = function () { touchingUntil = Date.now() + 1500; };
+    ['touchstart', 'touchmove', 'pointerdown', 'wheel'].forEach(function (type) {
+      sectionNav.addEventListener(type, holdRow, { passive: true });
+    });
+    sectionNav.addEventListener('touchend', holdRow, { passive: true });
+
+    // Brings the active link into view only when it is cut off, and only once.
+    var revealInRow = function (link) {
+      if (Date.now() < touchingUntil || sectionNav.scrollWidth <= sectionNav.clientWidth) return;
+      var left = link.offsetLeft;
+      var right = left + link.offsetWidth;
+      var viewLeft = sectionNav.scrollLeft;
+      var viewRight = viewLeft + sectionNav.clientWidth;
+      if (left >= viewLeft + 8 && right <= viewRight - 8) return;
+      sectionNav.scrollTo({ left: left - (sectionNav.clientWidth - link.offsetWidth) / 2, behavior: motionOkNow() ? 'smooth' : 'auto' });
+    };
+
     var activeLink = null;
     var setActive = function (link) {
       if (link === activeLink) return;
@@ -126,17 +154,37 @@
       if (!link) return;
       link.classList.add('is-active');
       link.setAttribute('aria-current', 'location');
-      // Keep the active link visible when the row scrolls sideways (phones)
-      if (sectionNav.scrollWidth > sectionNav.clientWidth) {
-        var left = link.offsetLeft - (sectionNav.clientWidth - link.offsetWidth) / 2;
-        sectionNav.scrollTo({ left: left, behavior: motionOkNow() ? 'smooth' : 'auto' });
-      }
     };
-    var motionOkNow = function () { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+    // After a link is tapped, the page glides past other sections on its way.
+    // Keep the tapped link underlined until the glide stops, instead of the
+    // underline (and the row) jumping through every section in between.
+    var lockedTo = null;
+    var lockedTarget = null;
+    var unlockTimer = null;
+    sectionLinks.forEach(function (entry) {
+      entry.link.addEventListener('click', function () {
+        lockedTo = entry.link;
+        lockedTarget = entry.target;
+        setActive(entry.link);
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(function () { lockedTo = null; updateActive(); }, 2500);
+      });
+    });
 
     // The active section is the last one whose top has passed a line a third
     // of the way down the screen; none before the first section is reached.
     var updateActive = function () {
+      if (lockedTo) {
+        // Still gliding: wait until the section is reached, or scrolling has stopped for a while
+        var arrived = Math.abs(lockedTarget.getBoundingClientRect().top) < 140;
+        clearTimeout(unlockTimer);
+        if (!arrived) {
+          unlockTimer = setTimeout(function () { lockedTo = null; updateActive(); }, 700);
+          return;
+        }
+        lockedTo = null;
+      }
       var line = window.innerHeight / 3;
       var current = null;
       sectionLinks.forEach(function (entry) {
@@ -144,6 +192,7 @@
       });
       if (current && current.target.getBoundingClientRect().bottom < 0) current = null;
       setActive(current ? current.link : null);
+      if (activeLink) revealInRow(activeLink);
     };
     var ticking = false;
     window.addEventListener('scroll', function () {

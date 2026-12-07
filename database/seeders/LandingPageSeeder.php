@@ -203,7 +203,7 @@ class LandingPageSeeder extends Seeder
                 'title' => 'When business<br>feels messy,<br>we help make it <em>clear.</em>',
                 'lead' => 'Get the right people, processes, and systems working together.',
                 'settings' => [
-                    'video' => '/images/landing/hero-laptop-work.mp4',
+                    'video' => '/images/landing/itqan-banner.mp4',
                     'note_label' => 'THE FIRST STEP',
                     'note_title' => 'Find where work gets stuck',
                     'note_url' => '#clarity',
@@ -421,6 +421,8 @@ class LandingPageSeeder extends Seeder
             // Added after the first release, so it is listed last here but placed
             // right after Testimonials (1090) and before About (1100) on the page.
             'landing_insights' => [
+                // Hidden on the home page: Insights is reached from the top navigation
+                'is_active' => false,
                 'sort_order' => 1095,
                 'label' => 'INSIGHTS',
                 'title' => 'Notes from real<br>project work.',

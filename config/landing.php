@@ -40,7 +40,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-07-9',
+    'asset_version' => '2026-12-07-10',
 
     'sections' => [
         'landing_hero' => [
@@ -51,7 +51,7 @@ return [
                 'title' => ['label' => 'Headline', 'type' => 'html', 'help' => 'Use <br> for a new line and <em>word</em> for the blue word.'],
                 'lead' => ['label' => 'Text under the headline', 'type' => 'textarea'],
                 'settings.image' => ['label' => 'Background photo (also shown while the video loads)', 'type' => 'image'],
-                'settings.video' => ['label' => 'Background video link (MP4, optional)', 'type' => 'url', 'help' => 'For example /images/landing/hero-laptop-work.mp4. Leave empty to show only the photo.'],
+                'settings.video' => ['label' => 'Background video link (MP4, optional)', 'type' => 'url', 'help' => 'For example /images/landing/itqan-banner.mp4. It always plays muted. Leave empty to show only the photo.'],
                 'settings.note_label' => ['label' => 'Corner card small label', 'type' => 'text'],
                 'settings.note_title' => ['label' => 'Corner card text', 'type' => 'text'],
                 'settings.note_url' => ['label' => 'Corner card link', 'type' => 'url'],
