@@ -50,7 +50,7 @@ return [
                 'label' => ['label' => 'Small label above the headline', 'type' => 'text'],
                 'title' => ['label' => 'Headline', 'type' => 'html', 'help' => 'Use <br> for a new line and <em>word</em> for the blue word.'],
                 'lead' => ['label' => 'Text under the headline', 'type' => 'textarea'],
-                'settings.image' => ['label' => 'Background photo (also shown while the video loads)', 'type' => 'image', 'default' => 'images/landing/hero-laptop-poster.jpg'],
+                'settings.image' => ['label' => 'Background photo (also shown while the video loads)', 'type' => 'image'],
                 'settings.video' => ['label' => 'Background video link (MP4, optional)', 'type' => 'url', 'help' => 'For example /images/landing/hero-laptop-work.mp4. Leave empty to show only the photo.'],
                 'settings.note_label' => ['label' => 'Corner card small label', 'type' => 'text'],
                 'settings.note_title' => ['label' => 'Corner card text', 'type' => 'text'],
@@ -239,7 +239,7 @@ return [
             'fields' => [
                 'label' => ['label' => 'Small label', 'type' => 'text'],
                 'title' => ['label' => 'Headline', 'type' => 'html'],
-                'settings.image' => ['label' => 'Photo behind the headline', 'type' => 'image', 'default' => 'images/landing/office.jpg'],
+                'settings.image' => ['label' => 'Photo behind the headline', 'type' => 'image'],
             ],
             'items' => [
                 'step' => [
@@ -286,7 +286,7 @@ return [
                 'button_text' => ['label' => 'Download button text', 'type' => 'text'],
                 'button_url' => ['label' => 'Download link (leave empty to show it as not ready)', 'type' => 'url'],
                 'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
-                'settings.image' => ['label' => 'Photo', 'type' => 'image', 'default' => 'images/landing/testimonial-collaboration.jpg'],
+                'settings.image' => ['label' => 'Photo', 'type' => 'image'],
                 'settings.image_caption' => ['label' => 'Photo caption', 'type' => 'text'],
                 'settings.stats_title' => ['label' => 'Numbers title', 'type' => 'text'],
                 'settings.principles_title' => ['label' => 'Promises title', 'type' => 'text'],
@@ -323,7 +323,7 @@ return [
                 'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
                 'settings.profile_url' => ['label' => 'Profile link on the name (optional)', 'type' => 'url'],
                 'settings.linkedin_url' => ['label' => 'Founder LinkedIn link (optional)', 'type' => 'url'],
-                'settings.image' => ['label' => 'Photo next to the bio', 'type' => 'image', 'default' => 'images/landing/testimonial-planning.jpg'],
+                'settings.image' => ['label' => 'Photo next to the bio', 'type' => 'image'],
                 'settings.stats_title' => ['label' => 'Heading above the numbers', 'type' => 'text'],
             ],
             'items' => [

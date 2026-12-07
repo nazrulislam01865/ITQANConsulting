@@ -62,17 +62,19 @@ class LandingImagePlaceholderTest extends TestCase
         $this->get(route('home'))->assertOk()->assertDontSee('uploaded-office.png', false)->assertSee('images/placeholder.webp', false);
     }
 
-    public function test_shipped_section_photo_is_labelled_default_and_can_be_removed(): void
+    public function test_section_photo_with_no_upload_shows_the_placeholder(): void
     {
         $this->seed(LandingPageSeeder::class);
         $founder = HomeSection::query()->where('section_key', 'landing_founder')->firstOrFail();
         $founder->update(['settings' => array_diff_key($founder->settings ?? [], ['image' => true])]);
 
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/class="founder-photo">\s*<img src="[^"]*images\/placeholder\.webp/', $html);
+
         $this->admin()->get(route('admin.home.sections.edit', $founder))
             ->assertOk()
-            ->assertSee('>Default<', false)
-            ->assertDontSee('>In use<', false)
-            ->assertSee('data-media-clear', false);
+            ->assertSee('Placeholder', false)
+            ->assertDontSee('>In use<', false);
     }
 
     public function test_removing_an_item_image_shows_the_placeholder(): void
