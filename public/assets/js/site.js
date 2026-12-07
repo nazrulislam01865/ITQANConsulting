@@ -484,9 +484,22 @@
       });
     }, { threshold: 0.08 });
 
-    document.querySelectorAll('main > section .wrap, .about-principles').forEach(function (el) {
+    document.querySelectorAll('main > section .wrap').forEach(function (el) {
       el.classList.add('reveal');
       observer.observe(el);
+    });
+
+    // "What you can expect from us" plays again each time it scrolls back into view,
+    // so this one is not unobserved: it leaves .visible when it goes off screen.
+    var repeatObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        entry.target.classList.toggle('visible', entry.isIntersecting);
+      });
+    }, { threshold: 0.08 });
+
+    document.querySelectorAll('.about-principles').forEach(function (el) {
+      el.classList.add('reveal');
+      repeatObserver.observe(el);
     });
   }
 
