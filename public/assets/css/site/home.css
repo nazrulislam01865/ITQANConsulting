@@ -141,13 +141,27 @@ video.hero-photo { object-position: center 48%; }
      to scroll), the wheel or swipe carries on scrolling the page. */
   border: 0;
   border-radius: inherit;
-  background: #fbfaf7;
+  --panel-bg: #fbfaf7;
+  background: var(--panel-bg);
   color: var(--navy);
   animation: card-detail-in .38s var(--ease-out) both;
 }
 .card-detail.is-closing { animation: card-detail-out .26s var(--ease-in-out) both; }
-.feature .card-detail[open] { background: #0d1d2f; color: var(--white); }
-.card-detail[open] summary { position: sticky; top: -22px; margin: -22px -24px 6px; padding: 18px 24px 12px; background: inherit; font-size: .95rem; }
+.feature .card-detail[open] { --panel-bg: #0d1d2f; color: var(--white); }
+/* The heading stays pinned while the panel scrolls. It needs its own solid
+   background and a layer above the text: "inherit" does not reach a summary
+   (it inherits through the details element's inner slot, which is see-through). */
+.card-detail[open] summary {
+  position: sticky;
+  top: -22px; /* the panel's top padding: pins the heading to the very top edge */
+  z-index: 2;
+  margin: -22px -24px 6px;
+  padding: 18px 24px 12px;
+  border-bottom: 1px solid #08111f14;
+  background: var(--panel-bg);
+  font-size: .95rem;
+}
+.feature .card-detail[open] summary { border-bottom-color: #ffffff1a; }
 .card-detail[open] summary::after { width: 24px; height: 24px; margin-top: -2px; }
 .card-detail[open] p,
 .card-detail[open] ul { color: var(--text-soft); font-size: .9rem; }
