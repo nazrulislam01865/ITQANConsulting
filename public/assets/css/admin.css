@@ -691,3 +691,8 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .icon-field-preview{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:rgba(24,184,255,.1);color:#69d4ff;font-weight:700}
 .media-card.is-empty { border-style: dashed; background: transparent; }
 .media-card.is-empty .media-thumb { background: #f3f5f8; }
+/* With a placeholder, Remove shows the placeholder at full strength (not dimmed) */
+.media-field.is-pending [data-media-current][data-placeholder-src] .media-thumb { opacity: 1; }
+/* A newly chosen file takes the current card's place, so only one card shows */
+.media-field.has-new-file [data-media-current] { display: none; }
+.media-meta [hidden] { display: none; }

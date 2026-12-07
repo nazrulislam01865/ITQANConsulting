@@ -15,11 +15,12 @@
         <ul class="contact-phones">
           @foreach($section['settings']['phones'] as $phone)
             @php($number = $phone['text'] ?: $phone['heading'])
+            {{-- Each number opens a WhatsApp chat (wa.me takes the digits only, country code first) --}}
             <li>
-              {{ \App\Support\Icon::svg('phone', 18) }}
+              {{ \App\Support\Icon::svg('message-circle', 18) }}
               <span>
                 @if($phone['text'] && $phone['heading'])<small>{{ $phone['heading'] }}</small>@endif
-                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $number) }}">{{ $number }}</a>
+                <a href="https://wa.me/{{ preg_replace('/\D/', '', $number) }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp: {{ $number }} (opens in a new tab)">{{ $number }}</a>
               </span>
             </li>
           @endforeach

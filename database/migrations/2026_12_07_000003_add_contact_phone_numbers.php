@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-/** Phone numbers under Contact (Bangladesh and China). Only filled when still empty. */
+/** Phone numbers under Contact (Bangladesh WhatsApp). Only filled when still empty. */
 return new class extends Migration
 {
     public function up(): void
@@ -25,7 +25,7 @@ return new class extends Migration
             return;
         }
 
-        $settings['phones'] = "Bangladesh (WhatsApp) | +880 1742 110660\nChina | +86 177 2864 6728";
+        $settings['phones'] = 'Bangladesh (WhatsApp) | +880 1742 110660';
 
         DB::table('home_sections')->where('id', $section->id)->update([
             'settings' => json_encode($settings, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),

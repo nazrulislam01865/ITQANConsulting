@@ -192,7 +192,7 @@ document.addEventListener('submit', function (event) {
 });
 
 // Media fields (admin/partials/media-field.blade.php) --------------------------
-// Replace / Restore default with a pending state, drag and drop, an instant
+// Upload (drop zone) and Remove with a pending state, drag and drop, an instant
 // preview of the chosen file, and the same size and type checks as the server.
 (function () {
   'use strict';
@@ -226,11 +226,29 @@ document.addEventListener('submit', function (event) {
       else input.removeAttribute('aria-invalid');
     }
 
+    // Fields with a placeholder show it as soon as Remove is pressed, so the
+    // card always matches what the website will show after saving.
+    var current = field.querySelector('[data-media-current]');
+    var currentImage = field.querySelector('[data-media-image]');
+
+    function showPlaceholder(on) {
+      if (!current || !currentImage || !current.dataset.placeholderSrc) return;
+      var imageSrc = current.dataset.imageSrc;
+      var placeholder = on || !imageSrc;
+      currentImage.src = placeholder ? current.dataset.placeholderSrc : imageSrc;
+      currentImage.alt = placeholder ? 'Placeholder image' : 'Current ' + name;
+      current.classList.toggle('is-empty', placeholder);
+      current.querySelectorAll('[data-media-state]').forEach(function (el) {
+        el.hidden = el.dataset.mediaState !== (placeholder ? 'placeholder' : 'image');
+      });
+    }
+
     function setPending(on) {
       if (!removeInput) return;
       removeInput.value = on ? '1' : '0';
       field.classList.toggle('is-pending', on);
       if (pending) pending.hidden = !on;
+      showPlaceholder(on);
     }
 
     // Hides the new-file preview. Leaves the file input alone, so it is safe to

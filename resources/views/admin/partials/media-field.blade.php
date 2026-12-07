@@ -47,20 +47,45 @@
           @if($serverBytes) data-server-bytes="{{ $serverBytes }}" data-server-label="{{ \App\Support\AdminUpload::serverLimitLabel() }}" @endif>
   <legend>{{ $label }}</legend>
 
-  @if($placeholderUrl && ! $shownUrl && empty($missing))
-    {{-- Nothing set: the site shows the placeholder image here. --}}
-    <div class="media-card is-empty" data-media-current>
+  @if($placeholderUrl)
+    {{--
+      Fields with a placeholder: one card that always shows what the website shows.
+      An image: "In use" + Remove. No image (or Remove pressed): the placeholder.
+      Uploading is done with the drop zone below; there is no separate Replace button.
+    --}}
+    @php($hasImage = $shownUrl && ! $removeRequested)
+    <div class="media-card {{ $hasImage ? '' : 'is-empty' }}" data-media-current
+         data-placeholder-src="{{ $placeholderUrl }}" @if($shownUrl) data-image-src="{{ $shownUrl }}" @endif>
       <div class="media-thumb {{ $previewClass ?? '' }}">
-        <img src="{{ $placeholderUrl }}" alt="Placeholder image">
+        @if(! empty($missing) && ! $shownUrl)
+          <img src="{{ $placeholderUrl }}" alt="Placeholder image" data-media-image>
+        @else
+          <img src="{{ $hasImage ? $shownUrl : $placeholderUrl }}" alt="{{ $hasImage ? 'Current ' . $name : 'Placeholder image' }}" data-media-image>
+        @endif
       </div>
       <div class="media-meta">
-        <span class="media-badge is-default">No image yet</span>
-        <p class="media-note">The website shows this placeholder until you upload an image.</p>
+        <span class="media-badge is-uploaded" data-media-state="image" @if(! $hasImage) hidden @endif>In use</span>
+        <span class="media-badge is-default" data-media-state="placeholder" @if($hasImage) hidden @endif>Placeholder</span>
+        <p class="media-note" data-media-state="image" @if(! $hasImage) hidden @endif>Shown on the website now.</p>
+        <p class="media-note" data-media-state="placeholder" @if($hasImage) hidden @endif>
+          @if(! empty($missing))The saved file was not found, so the website shows this placeholder. @else No image, so the website shows this placeholder. @endif
+          Upload an image below to use your own.
+        </p>
+
+        @if($canClear)
+          <div class="media-actions">
+            <button type="button" class="btn small media-clear" data-media-clear>Remove image</button>
+          </div>
+          <p class="media-pending" data-media-pending role="status" @if(! $removeRequested) hidden @endif>
+            <span>The image will be removed when you save.</span>
+            <button type="button" class="media-link" data-media-undo>Undo</button>
+          </p>
+        @endif
       </div>
     </div>
   @endif
 
-  @if($shownUrl || ! empty($missing))
+  @if(! $placeholderUrl && ($shownUrl || ! empty($missing)))
     <div class="media-card" data-media-current>
       <div class="media-thumb {{ $previewClass ?? '' }} {{ $kind === 'audio' ? 'is-audio' : '' }}">
         @if(! $shownUrl)
@@ -75,9 +100,6 @@
         @if(! empty($currentBadge))
           <span class="media-badge is-default">{{ $currentBadge }}</span>
           <p class="media-note">The file in use now.</p>
-        @elseif($placeholderUrl && $uploadedUrl)
-          <span class="media-badge is-uploaded">In use</span>
-          <p class="media-note">Shown on the website now. Remove it to show the placeholder instead.</p>
         @elseif($uploadedUrl)
           <span class="media-badge is-uploaded">Uploaded</span>
           <p class="media-note">Uploaded in the admin. @if($defaultUrl)The default is kept and can be restored.@endif</p>
@@ -89,12 +111,11 @@
           <p class="media-note">The standard {{ $kind === 'audio' ? 'clip' : 'image' }} from the website design.</p>
         @endif
 
-        <div class="media-actions">
-          <button type="button" class="btn small" data-media-browse aria-controls="{{ $id }}">Replace</button>
-          @if($canClear)
+        @if($canClear)
+          <div class="media-actions">
             <button type="button" class="btn small media-clear" data-media-clear>{{ $clearLabel }}</button>
-          @endif
-        </div>
+          </div>
+        @endif
 
         @if($canClear)
           <p class="media-pending" data-media-pending role="status" @if(! $removeRequested) hidden @endif>
@@ -118,7 +139,7 @@
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
     </span>
     <span class="media-drop-text">
-      <strong>{{ $shownUrl ? 'Drag a new file here' : 'Drag a file here' }}</strong> or <span class="media-browse">browse</span>
+      <strong>Upload {{ $kind === 'audio' ? 'a file' : 'an image' }}</strong>: drag it here or <span class="media-browse">browse</span>
     </span>
     <span class="media-hint" id="{{ $id }}-hint">{{ $typeLabel }} · up to {{ intdiv($maxKb, 1024) ?: 1 }} MB @if(! empty($help))· {{ $help }}@endif</span>
   </label>
@@ -128,7 +149,7 @@
     <div class="media-meta">
       <span class="media-badge is-new">New file</span>
       <p class="media-file" data-media-chosen-name></p>
-      <p class="media-note">Replaces the current file when you save.</p>
+      <p class="media-note">Not saved yet. It goes live when you save.</p>
       <div class="media-actions">
         <button type="button" class="btn small" data-media-unchoose>Cancel</button>
       </div>

@@ -523,17 +523,60 @@
   if (search) search.addEventListener('input', update);
 })();
 
-/* Enquiry form: Enter in a one-line field moves to the next field instead of
-   sending the form early, so it can be filled in with the keyboard only.
-   Tab and Shift+Tab work as usual; Enter on the button (or Ctrl+Enter
-   anywhere) sends it. */
+/* Enquiry form, keyboard only:
+   - Arrow Down / Arrow Up move to the next / previous field. In the message
+     box they first move between its lines and only leave it from the last
+     (or first) line. A drop-down is opened with Space or Alt+Arrow Down,
+     and its list then takes the arrows as usual.
+   - Enter in a one-line field moves to the next field instead of sending
+     the form early.
+   - Tab and Shift+Tab work as usual; Enter on the button (or Ctrl+Enter
+     anywhere) sends it. */
 (function () {
   var form = document.getElementById('enquiry-form');
   if (!form) return;
 
+  function fields() {
+    return Array.prototype.filter.call(form.elements, function (el) {
+      return !el.disabled && el.type !== 'hidden' && el.offsetParent !== null
+        && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName);
+    });
+  }
+
+  function move(field, step) {
+    var list = fields();
+    var target = list[list.indexOf(field) + step];
+    if (!target) return false;
+    target.focus();
+    // Put the cursor at the end of the text so typing carries on naturally
+    if (/^(INPUT|TEXTAREA)$/.test(target.tagName)) {
+      // Some input types (email, number) do not allow this; skip them quietly
+      try { var end = target.value.length; target.setSelectionRange(end, end); } catch (e) {}
+    }
+    return true;
+  }
+
   form.addEventListener('keydown', function (event) {
     var field = event.target;
-    if (event.key !== 'Enter' || event.isComposing) return;
+    if (event.isComposing || event.altKey || event.shiftKey) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (event.ctrlKey || event.metaKey) return;
+      if (field.tagName === 'INPUT' && /^(radio|range|number|date|time|datetime-local|month|week)$/.test(field.type)) return;
+
+      var down = event.key === 'ArrowDown';
+      if (field.tagName === 'TEXTAREA') {
+        var value = field.value;
+        var pos = down ? field.selectionEnd : field.selectionStart;
+        var onEdgeLine = down ? value.indexOf('\n', pos) === -1 : value.lastIndexOf('\n', pos - 1) === -1;
+        if (!onEdgeLine) return;
+      }
+
+      if (move(field, down ? 1 : -1)) event.preventDefault();
+      return;
+    }
+
+    if (event.key !== 'Enter') return;
 
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
@@ -542,16 +585,6 @@
     }
 
     if (field.tagName !== 'INPUT' || field.type === 'submit') return;
-
-    var fields = Array.prototype.filter.call(form.elements, function (el) {
-      return !el.disabled && el.type !== 'hidden' && el.offsetParent !== null
-        && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName);
-    });
-    var next = fields[fields.indexOf(field) + 1];
-
-    if (next) {
-      event.preventDefault();
-      next.focus();
-    }
+    if (move(field, 1)) event.preventDefault();
   });
 })();
