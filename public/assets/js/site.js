@@ -484,7 +484,7 @@
       });
     }, { threshold: 0.08 });
 
-    document.querySelectorAll('main > section .wrap').forEach(function (el) {
+    document.querySelectorAll('main > section .wrap, .about-principles').forEach(function (el) {
       el.classList.add('reveal');
       observer.observe(el);
     });

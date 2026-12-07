@@ -29,14 +29,17 @@ video.hero-photo { object-position: center 48%; }
 }
 .hero-inner {
   position: relative;
-  /* Shorter by the section row in the header, so the ribbon below still shows on load */
-  min-height: clamp(calc(600px - var(--header-sub)), calc(82svh - var(--header-sub)), calc(930px - var(--header-sub)));
+  /* Fills the screen below the two header rows and leaves room for the ribbon (about 50px),
+     so the ribbon shows on load. It never goes taller than before the section row was added. */
+  min-height: clamp(calc(540px - var(--header-sub)), calc(100svh - var(--header-height) - 50px), calc(930px - var(--header-sub)));
   display: flex;
   align-items: center;
   /* The section row (--header-sub) is also taken from the padding, for when the text sets the height */
   padding-block: calc(65px - var(--header-sub) / 2) calc(112px - var(--header-sub) / 2);
 }
 .hero-copy { animation: hero-in .85s ease both; }
+/* The headline also shrinks on short screens (laptops), so the hero text fits above the ribbon */
+@media (min-width: 441px) { .hero h1 { font-size: min(clamp(3.3rem, 7.5vw, 8rem), 11svh); } }
 .hero-deck { margin-top: 26px; color: #dde3eb; font-size: clamp(1rem, 1.5vw, 1.25rem); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 27px; }
 .hero-note {
@@ -671,8 +674,14 @@ video.hero-photo { object-position: center 48%; }
 a.about-download-button:hover { background: #c7e8ff; }
 .about-download small { font-size: .8rem; }
 
-.about-stats,
-.about-principles { margin-top: clamp(24px, 4vw, 46px); }
+.about-stats { margin-top: clamp(24px, 4vw, 46px); }
+.about-principles { margin-top: clamp(56px, 7vw, 104px); }
+/* Fades in on its own as it scrolls into view (site.js adds .reveal), the three columns one after another */
+.js .about-principles.reveal { transition-duration: 1s; }
+.js .about-principles.reveal li { opacity: 0; transform: translateY(18px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+.js .about-principles.reveal li:nth-child(2) { transition-delay: .15s; }
+.js .about-principles.reveal li:nth-child(3) { transition-delay: .3s; }
+.js .about-principles.reveal.visible li { opacity: 1; transform: none; }
 .about-stats h3,
 .about-principles > h3,
 .about-faq > h3 { font-size: clamp(1.55rem, 2.6vw, 2.2rem); }
