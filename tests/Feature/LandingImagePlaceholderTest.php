@@ -44,6 +44,37 @@ class LandingImagePlaceholderTest extends TestCase
             ->assertDontSee('>Replace<', false);
     }
 
+    public function test_removing_an_uploaded_process_photo_shows_the_placeholder(): void
+    {
+        $this->seed(LandingPageSeeder::class);
+        $process = HomeSection::query()->where('section_key', 'landing_process')->firstOrFail();
+        $process->update(['settings' => array_merge($process->settings ?? [], ['image' => 'home/landing/uploaded-office.png'])]);
+
+        $this->get(route('home'))->assertOk()->assertSee('home/landing/uploaded-office.png', false);
+
+        $this->admin()->put(route('admin.home.sections.update', $process), [
+            'label' => $process->label,
+            'title' => $process->title,
+            'is_active' => 1,
+            'remove_images' => ['image' => 1],
+        ])->assertRedirect();
+
+        $this->get(route('home'))->assertOk()->assertDontSee('uploaded-office.png', false)->assertSee('images/placeholder.webp', false);
+    }
+
+    public function test_shipped_section_photo_is_labelled_default_and_can_be_removed(): void
+    {
+        $this->seed(LandingPageSeeder::class);
+        $founder = HomeSection::query()->where('section_key', 'landing_founder')->firstOrFail();
+        $founder->update(['settings' => array_diff_key($founder->settings ?? [], ['image' => true])]);
+
+        $this->admin()->get(route('admin.home.sections.edit', $founder))
+            ->assertOk()
+            ->assertSee('>Default<', false)
+            ->assertDontSee('>In use<', false)
+            ->assertSee('data-media-clear', false);
+    }
+
     public function test_removing_an_item_image_shows_the_placeholder(): void
     {
         $this->seed(LandingPageSeeder::class);

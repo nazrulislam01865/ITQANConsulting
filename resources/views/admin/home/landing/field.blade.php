@@ -22,8 +22,11 @@
       // else settings.default_image_path. Removing it leaves the placeholder.
       $modelSettings = is_array($model?->settings) ? $model->settings : [];
       $uploadPath = $isSetting
-          ? (array_key_exists($settingName, $modelSettings) ? $modelSettings[$settingName] : ($field['default'] ?? null))
+          ? ($modelSettings[$settingName] ?? null)
           : (($modelSettings['image_path'] ?? null) ?: ($modelSettings['default_image_path'] ?? null));
+      // Never saved: the site shows the picture shipped in config/landing.php. It is not an upload,
+      // so it is labelled "Default" and kept apart from uploads.
+      $shippedPath = $isSetting && ! array_key_exists($settingName, $modelSettings) ? ($field['default'] ?? null) : null;
       $usesPlaceholder = $field['placeholder'] ?? true;
       $plainName = \App\Support\AdminUpload::plainName($field['label']);
       if ($model instanceof \App\Models\HomeSection) {
@@ -38,6 +41,7 @@
       'errorKey' => str_replace(['[', ']'], ['.', ''], $imageInput),
       'removeInput' => $removeInput,
       'uploadedUrl' => \App\Support\MediaUrl::for(is_string($uploadPath) ? $uploadPath : null),
+      'defaultUrl' => $usesPlaceholder ? \App\Support\MediaUrl::for(is_string($shippedPath) ? $shippedPath : null) : null,
       'placeholderUrl' => $usesPlaceholder ? \App\Support\MediaUrl::placeholder() : null,
       'help' => $field['size'] ?? null,
       'previewClass' => $settingName === null && ($model?->item_type ?? null) === 'logo' ? 'is-logo' : null,

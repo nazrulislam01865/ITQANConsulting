@@ -31,7 +31,8 @@
   $placeholderUrl = $placeholderUrl ?? null;
   $removeInput = $removeInput ?? null;
   $shownUrl = $uploadedUrl ?: $defaultUrl;
-  $canClear = $removeInput && ($uploadedUrl || ! empty($missing));
+  // With a placeholder, the picture shipped with the site can be removed too (the site then shows the placeholder)
+  $canClear = $removeInput && ($uploadedUrl || ! empty($missing) || ($placeholderUrl && $defaultUrl));
   $clearLabel = $defaultUrl ? 'Restore default' : 'Remove';
   $pendingText = $defaultUrl ? 'The default will be restored when you save.' : ($placeholderUrl ? 'The image will be removed when you save, and the placeholder will show.' : 'The file will be removed when you save.');
   $typeLabel = strtoupper(implode(', ', array_diff($types, ['jpeg'])));
@@ -64,9 +65,9 @@
         @endif
       </div>
       <div class="media-meta">
-        <span class="media-badge is-uploaded" data-media-state="image" @if(! $hasImage) hidden @endif>In use</span>
+        <span class="media-badge {{ $uploadedUrl ? 'is-uploaded' : 'is-default' }}" data-media-state="image" @if(! $hasImage) hidden @endif>{{ $uploadedUrl ? 'In use' : 'Default' }}</span>
         <span class="media-badge is-default" data-media-state="placeholder" @if($hasImage) hidden @endif>Placeholder</span>
-        <p class="media-note" data-media-state="image" @if(! $hasImage) hidden @endif>Shown on the website now.</p>
+        <p class="media-note" data-media-state="image" @if(! $hasImage) hidden @endif>@if($uploadedUrl)Uploaded, and shown on the website now.@else The picture shipped with the site, shown until you upload your own. Remove it to show the placeholder.@endif</p>
         <p class="media-note" data-media-state="placeholder" @if($hasImage) hidden @endif>
           @if(! empty($missing))The saved file was not found, so the website shows this placeholder. @else No image, so the website shows this placeholder. @endif
           Upload an image below to use your own.
