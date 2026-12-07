@@ -1,7 +1,7 @@
 <section class="paper founder-section" id="founder">
   <div class="wrap">
-    <div class="about-lead">
-      <div class="about-lead-bio">
+    <div class="founder-card">
+      <div class="founder-bio">
         @if(!empty($section['label']))
           <p class="eyebrow"><i></i>{{ $section['label'] }}</p>
         @endif
@@ -25,16 +25,28 @@
         @include('frontend.partials.site.download', ['section' => $section])
       </div>
 
-      @if(!empty($section['items']['stat']))
-        <dl class="about-experience">
-          @foreach($section['items']['stat'] as $index => $item)
-            <div class="{{ $index === 0 ? 'about-experience-years' : '' }}">
-              <dt>{{ $item['text'] }}</dt>
-              <dd>{{ $item['title'] }}</dd>
-            </div>
-          @endforeach
-        </dl>
+      @if(!empty($section['settings']['image']))
+        <div class="founder-photo">
+          <img src="{{ $section['settings']['image'] }}" alt="" loading="lazy" decoding="async">
+        </div>
       @endif
     </div>
+
+    @if(!empty($section['items']['stat']))
+      @if(!empty($section['settings']['stats_title']))
+        <h3 class="founder-stats-title">{{ $section['settings']['stats_title'] }}</h3>
+      @endif
+      <dl class="founder-stats">
+        @foreach($section['items']['stat'] as $item)
+          <div>
+            <dt>{{ $item['text'] }}</dt>
+            <dd>{{ $item['title'] }}</dd>
+            @if(!empty($item['badge']))
+              <span class="founder-stat-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 20) }}</span>
+            @endif
+          </div>
+        @endforeach
+      </dl>
+    @endif
   </div>
 </section>

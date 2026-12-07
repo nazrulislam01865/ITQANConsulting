@@ -382,11 +382,12 @@ class LandingPageSeeder extends Seeder
                     'button_note' => 'Coming soon',
                     'profile_url' => '/starpmaminul',
                     'linkedin_url' => 'https://www.linkedin.com/in/starpmaminul/',
+                    'stats_title' => 'Experience in numbers',
                 ],
                 'items' => [
-                    ['item_type' => 'stat', 'title' => '15+', 'text' => 'Years in technology delivery'],
-                    ['item_type' => 'stat', 'title' => '90,000+', 'text' => 'BRAC ERP users'],
-                    ['item_type' => 'stat', 'title' => '3,200+', 'text' => 'BRAC ERP locations'],
+                    ['item_type' => 'stat', 'badge' => 'briefcase-business', 'title' => '15+', 'text' => 'Years in technology delivery'],
+                    ['item_type' => 'stat', 'badge' => 'users', 'title' => '90,000+', 'text' => 'BRAC ERP users'],
+                    ['item_type' => 'stat', 'badge' => 'map-pin', 'title' => '3,200+', 'text' => 'BRAC ERP locations'],
                 ],
             ],
 

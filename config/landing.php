@@ -37,7 +37,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-07-1',
+    'asset_version' => '2026-12-07-2',
 
     'sections' => [
         'landing_hero' => [
@@ -320,11 +320,14 @@ return [
                 'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
                 'settings.profile_url' => ['label' => 'Profile link on the name (optional)', 'type' => 'url'],
                 'settings.linkedin_url' => ['label' => 'Founder LinkedIn link (optional)', 'type' => 'url'],
+                'settings.image' => ['label' => 'Photo next to the bio', 'type' => 'image', 'default' => 'images/landing/testimonial-planning.jpg'],
+                'settings.stats_title' => ['label' => 'Heading above the numbers', 'type' => 'text'],
             ],
             'items' => [
                 'stat' => [
                     'label' => 'Number',
                     'fields' => [
+                        'badge' => ['label' => 'Icon', 'type' => 'icon', 'help' => 'Pick an icon name from the list as you type (line icons from lucide.dev). Anything else is shown as typed.'],
                         'title' => ['label' => 'Number', 'type' => 'text'],
                         'text' => ['label' => 'What it counts', 'type' => 'text'],
                     ],

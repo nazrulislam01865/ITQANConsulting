@@ -717,19 +717,23 @@ a.about-download-button:hover { background: #c7e8ff; }
 }
 
 /* Founder ---------------------------------------------------------------- */
+/* A light card with the bio on the left and a photo on the right, then a row
+   of number cards. Same blues as the rest of the paper sections. */
 .founder-section { padding-bottom: clamp(24px, 4vw, 46px); }
-.about-lead {
+.founder-card {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(16px, 3vw, 40px);
-  padding: clamp(18px, 3.5vw, 40px);
+  gap: clamp(20px, 4vw, 56px);
+  padding: clamp(20px, 3.5vw, 46px);
+  border: 1px solid #dbe6ef;
   border-radius: 26px;
-  background: radial-gradient(ellipse at right top, #174a6f, #0b1426 68%);
-  color: var(--white);
+  background: #fbfaf7;
+  color: var(--navy);
 }
-.about-lead .eyebrow { margin-bottom: 18px; color: var(--sky); }
-.about-lead h3 a:hover { color: var(--sky); }
+.founder-bio .eyebrow { margin-bottom: 16px; color: var(--link-dark); }
+.founder-bio h3 { font-size: clamp(1.8rem, 3.3vw, 2.7rem); line-height: 1.05; }
+.founder-bio h3 a:hover { color: var(--link-dark); }
 .about-founder-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .about-founder-link {
   flex: none;
@@ -737,21 +741,46 @@ a.about-download-button:hover { background: #c7e8ff; }
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #c6daed77;
+  border: 1px solid #c4d8e8;
   border-radius: 50%;
-  color: var(--white);
+  background: #e1eff8;
+  color: #155579;
   transition: color .2s, background .2s, border-color .2s;
 }
-.about-founder-link:hover { border-color: var(--sky); background: #17334a; color: var(--sky); }
+.about-founder-link:hover { border-color: var(--link-dark); background: #155579; color: var(--white); }
 .about-founder-link svg { width: 16px; height: 16px; fill: currentColor; }
-.about-lead-bio > p:not(.eyebrow) { max-width: 61ch; margin-top: 10px; color: #d2deea; }
-.about-lead .about-download { margin-top: 24px; }
-.about-experience { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); margin: 0; text-align: center; }
-.about-experience > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; }
-.about-experience .about-experience-years { grid-column: 1 / -1; padding-bottom: clamp(14px, 2vw, 24px); border-bottom: 1px solid #7bb7d45c; }
-.about-experience dt { color: #d2deea; font-size: .85rem; }
-.about-experience dd { margin: 0; color: var(--sky); font: 700 clamp(1.6rem, 3.2vw, 2.8rem)/1.05 var(--headline); }
-.about-experience-years dd { font-size: clamp(3rem, 6vw, 5rem); }
+.founder-bio > p:not(.eyebrow) { max-width: 61ch; margin-top: 14px; color: var(--text-soft); }
+.founder-bio .about-download { margin-top: 24px; }
+.founder-photo { overflow: hidden; border-radius: 18px; aspect-ratio: 4 / 3; background: #e1eff8; }
+.founder-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.founder-stats-title { margin: clamp(28px, 4vw, 44px) 0 14px; font-size: clamp(1.4rem, 2.6vw, 2rem); }
+.founder-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); margin: 0; }
+.founder-stats > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 12px;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid #dbe6ef;
+  border-radius: 18px;
+  background: #fbfaf7;
+  transition: border-color var(--speed) var(--ease-out), transform var(--speed) var(--ease-out);
+}
+.founder-stats > div:hover { border-color: #a9c7dd; transform: translateY(-2px); }
+.founder-stats dd { grid-row: 1; grid-column: 1; margin: 0; color: #0d3a59; font: 700 clamp(2rem, 4vw, 3.1rem)/1.05 var(--headline); }
+.founder-stats dt { grid-row: 2; grid-column: 1; margin-top: 8px; color: var(--navy); font-size: .92rem; font-weight: 600; }
+.founder-stat-icon {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e1eff8;
+  color: #155579;
+}
 
 /* FAQ -------------------------------------------------------------------- */
 .faq-section { padding-block: clamp(24px, 4vw, 46px) clamp(48px, 6vw, 88px); }
@@ -803,6 +832,8 @@ a.about-download-button:hover { background: #c7e8ff; }
 }
 
 @media (max-width: 760px) {
+  .founder-stats { grid-template-columns: 1fr; }
+  .founder-photo { order: -1; aspect-ratio: 16 / 9; }
   /* ITQAN in numbers: one card per row, number on the left */
   .about-stats-grid { grid-template-columns: 1fr; gap: 8px; }
   .about-stat { grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; align-items: center; padding: 14px 16px; }
@@ -825,7 +856,7 @@ a.about-download-button:hover { background: #c7e8ff; }
   .tech-layout,
   .story-layout,
   .about-story,
-  .about-lead,
+  .founder-card,
   .about-faq,
   .contact-grid { grid-template-columns: 1fr; }
   .tech-intro { display: block; }
