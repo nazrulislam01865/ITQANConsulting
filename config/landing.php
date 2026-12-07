@@ -40,7 +40,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-07-6',
+    'asset_version' => '2026-12-07-8',
 
     'sections' => [
         'landing_hero' => [
@@ -378,9 +378,11 @@ return [
                 'title' => ['label' => 'Headline', 'type' => 'html'],
                 'lead' => ['label' => 'Text', 'type' => 'textarea'],
                 'settings.location' => ['label' => 'Location', 'type' => 'text'],
-                'settings.phones' => ['label' => 'WhatsApp numbers: "Label | number", one per line', 'type' => 'pairs', 'help' => 'Each number opens a WhatsApp chat. Include the country code, for example: Bangladesh (WhatsApp) | +880 1742 110660'],
+                'settings.phones' => ['label' => 'WhatsApp numbers: "Link text | number", one per line', 'type' => 'pairs', 'help' => 'Each one shows as a link that opens a WhatsApp chat. Include the country code, for example: WhatsApp | +880 1742 110660'],
                 'settings.linkedin_text' => ['label' => 'LinkedIn link text', 'type' => 'text'],
                 'settings.linkedin_url' => ['label' => 'LinkedIn link', 'type' => 'url'],
+                'settings.facebook_text' => ['label' => 'Facebook link text', 'type' => 'text'],
+                'settings.facebook_url' => ['label' => 'Facebook link', 'type' => 'url'],
                 'settings.form_title' => ['label' => 'Form title', 'type' => 'text'],
                 'settings.topics' => ['label' => 'Topic choices (one per line)', 'type' => 'lines'],
                 'button_text' => ['label' => 'Send button text', 'type' => 'text'],

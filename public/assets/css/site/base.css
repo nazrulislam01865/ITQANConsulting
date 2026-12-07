@@ -27,9 +27,13 @@
 *::after { box-sizing: border-box; }
 
 html {
-  --header-height: 76px;
+  /* Header: top row + section row (layout.css). After scrolling only the
+     section row shows, so anchors leave room for that row alone. */
+  --header-top: 76px;
+  --header-sub: 52px;
+  --header-height: calc(var(--header-top) + var(--header-sub));
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + 8px);
+  scroll-padding-top: calc(var(--header-sub) + 10px);
 }
 
 body {
@@ -206,7 +210,7 @@ details p { margin-top: 8px; color: var(--text-soft); font-size: .91rem; }
 }
 
 @media (max-width: 760px) {
-  html { --header-height: 65px; }
+  html { --header-top: 65px; --header-sub: 46px; }
   .wrap { width: calc(100% - 36px); }
   .section-head { flex-direction: column; align-items: start; gap: 17px; margin-bottom: 28px; }
 }

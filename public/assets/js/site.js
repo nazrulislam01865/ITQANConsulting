@@ -50,57 +50,109 @@
     });
   }
 
-  // "More" dropdown in the top menu --------------------------------------
-  // A disclosure button: Enter or Space opens it, Arrow keys move between the
-  // links, Escape or Tab away closes it. In the phone menu the links are
-  // simply listed, so this only matters on wider screens.
-  var more = document.querySelector('[data-nav-more]');
-  if (more) {
-    var moreToggle = more.querySelector('[data-nav-more-toggle]');
-    var moreLinks = Array.prototype.slice.call(more.querySelectorAll('[data-nav-more-list] a'));
-
-    var setMore = function (open) {
-      moreToggle.setAttribute('aria-expanded', String(open));
-      more.classList.toggle('open', open);
+  // Small dropdowns (the language button) ----------------------------------
+  // A disclosure button: Enter or Space opens it, Arrow Down moves into the
+  // list, Escape or clicking elsewhere closes it.
+  document.querySelectorAll('[data-dropdown]').forEach(function (dropdown) {
+    var toggle = dropdown.querySelector('[data-dropdown-toggle]');
+    var items = Array.prototype.slice.call(dropdown.querySelectorAll('[data-dropdown-item]'));
+    var isOpen = function () { return toggle.getAttribute('aria-expanded') === 'true'; };
+    var setOpen = function (open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      dropdown.classList.toggle('open', open);
     };
-    var isMoreOpen = function () { return moreToggle.getAttribute('aria-expanded') === 'true'; };
 
-    moreToggle.addEventListener('click', function () { setMore(!isMoreOpen()); });
-
-    moreToggle.addEventListener('keydown', function (event) {
-      if (event.key === 'ArrowDown' && moreLinks.length) {
+    toggle.addEventListener('click', function () { setOpen(!isOpen()); });
+    toggle.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown' && items.length) {
         event.preventDefault();
-        event.stopPropagation();
-        setMore(true);
-        moreLinks[0].focus();
+        setOpen(true);
+        items[0].focus();
       }
     });
-
-    more.addEventListener('keydown', function (event) {
-      var index = moreLinks.indexOf(document.activeElement);
-      if (event.key === 'Escape' && isMoreOpen()) {
+    dropdown.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && isOpen()) {
         event.stopPropagation();
-        setMore(false);
-        moreToggle.focus();
-      } else if (index !== -1 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-        event.preventDefault();
-        var step = event.key === 'ArrowDown' ? 1 : -1;
-        moreLinks[(index + step + moreLinks.length) % moreLinks.length].focus();
-      } else if (index !== -1 && (event.key === 'Home' || event.key === 'End')) {
-        event.preventDefault();
-        moreLinks[event.key === 'Home' ? 0 : moreLinks.length - 1].focus();
+        setOpen(false);
+        toggle.focus();
       }
     });
-
-    more.addEventListener('focusout', function (event) {
-      if (!more.contains(event.relatedTarget)) setMore(false);
+    dropdown.addEventListener('focusout', function (event) {
+      if (!dropdown.contains(event.relatedTarget)) setOpen(false);
     });
     document.addEventListener('click', function (event) {
-      if (isMoreOpen() && !more.contains(event.target)) setMore(false);
+      if (isOpen() && !dropdown.contains(event.target)) setOpen(false);
     });
-    more.addEventListener('click', function (event) {
-      if (event.target.closest('a')) setMore(false);
+    items.forEach(function (item) {
+      item.addEventListener('click', function (event) {
+        // English is the only language for now: picking it just closes the list
+        if (item.getAttribute('href') === '#') event.preventDefault();
+        setOpen(false);
+        toggle.focus();
+      });
     });
+  });
+
+  // Header: the top row slides away once the page scrolls, and the section
+  // link of the part in view gets the blue underline -------------------------
+  var header = document.querySelector('[data-header]');
+  if (header) {
+    var compactAt = 40;
+    var updateHeader = function () {
+      var menuOpen = menuButton && menuButton.getAttribute('aria-expanded') === 'true';
+      header.classList.toggle('is-compact', window.scrollY > compactAt && !menuOpen);
+    };
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    if (menuButton) menuButton.addEventListener('click', updateHeader);
+    updateHeader();
+  }
+
+  var sectionNav = document.querySelector('[data-section-nav]');
+  if (sectionNav) {
+    var sectionLinks = Array.prototype.slice.call(sectionNav.querySelectorAll('a')).map(function (link) {
+      var hash = (link.getAttribute('href') || '').split('#')[1];
+      var target = hash ? document.getElementById(hash) : null;
+      return target ? { link: link, target: target } : null;
+    }).filter(Boolean).sort(function (a, b) {
+      // Page order, whatever order the menu lists them in
+      return a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+
+    var activeLink = null;
+    var setActive = function (link) {
+      if (link === activeLink) return;
+      if (activeLink) { activeLink.classList.remove('is-active'); activeLink.removeAttribute('aria-current'); }
+      activeLink = link;
+      if (!link) return;
+      link.classList.add('is-active');
+      link.setAttribute('aria-current', 'location');
+      // Keep the active link visible when the row scrolls sideways (phones)
+      if (sectionNav.scrollWidth > sectionNav.clientWidth) {
+        var left = link.offsetLeft - (sectionNav.clientWidth - link.offsetWidth) / 2;
+        sectionNav.scrollTo({ left: left, behavior: motionOkNow() ? 'smooth' : 'auto' });
+      }
+    };
+    var motionOkNow = function () { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+
+    // The active section is the last one whose top has passed a line a third
+    // of the way down the screen; none before the first section is reached.
+    var updateActive = function () {
+      var line = window.innerHeight / 3;
+      var current = null;
+      sectionLinks.forEach(function (entry) {
+        if (entry.target.getBoundingClientRect().top <= line) current = entry;
+      });
+      if (current && current.target.getBoundingClientRect().bottom < 0) current = null;
+      setActive(current ? current.link : null);
+    };
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(function () { ticking = false; updateActive(); });
+    }, { passive: true });
+    window.addEventListener('resize', updateActive);
+    updateActive();
   }
 
   // Fold-out details ------------------------------------------------------
@@ -403,6 +455,10 @@
       heroVideo.pause();
       return;
     }
+    // Always silent: muted in the HTML, and again here in case a browser ignores it
+    heroVideo.muted = true;
+    heroVideo.defaultMuted = true;
+    heroVideo.volume = 0;
     if (!heroVideo.getAttribute('src')) heroVideo.setAttribute('src', heroVideo.getAttribute('data-src'));
     var playing = heroVideo.play();
     if (playing && playing.catch) playing.catch(function () {});

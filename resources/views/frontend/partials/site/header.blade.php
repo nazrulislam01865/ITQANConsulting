@@ -1,45 +1,92 @@
-{{-- Top navigation. Links come from Admin > Header menu, in that order.
-     The first five show in the bar; any others go under "More". --}}
-@php($mainLinks = array_slice($navigation, 0, 5))
-@php($moreLinks = array_slice($navigation, 5))
-<header class="header">
-  <div class="wrap nav">
-    <div class="brand-with-pronunciation">
-      @include('frontend.partials.site.brand')
-      @include('frontend.partials.site.pronunciation')
-    </div>
+{{--
+  Two-layer header. Links come from Admin > Header menu, in that order:
+  - Links to a part of the home page (/#services ...) form the second row.
+  - Other links (a product site, /insights) sit in the top row, next to the
+    language button and the social icons (Admin > Social links).
+  When the page scrolls, the top row slides away and the second row stays at
+  the top; the link of the section in view is underlined (site.js).
+--}}
+@php
+  $isSectionLink = fn (array $link): bool => str_starts_with($link['href'], '#') || str_starts_with($link['href'], '/#') || str_starts_with($link['href'], route('home') . '/#') || str_starts_with($link['href'], route('home') . '#');
+  $sectionLinks = array_values(array_filter($navigation, $isSectionLink));
+  $topLinks = array_values(array_filter($navigation, fn ($link) => ! $isSectionLink($link)));
+  $headerSocials = array_values(array_filter($socialLinks ?? [], fn ($social) => ! in_array(trim((string) ($social['url'] ?? '')), ['', '#'], true) && \App\Support\SocialIcon::has((string) ($social['platform'] ?? ''))));
+  $languages = ['en' => ['short' => 'EN', 'name' => 'English'], 'bn' => ['short' => 'বাং', 'name' => 'বাংলা'], 'zh' => ['short' => '中文', 'name' => '中文 (Chinese)']];
+@endphp
+<header class="header" data-header>
+  <div class="header-top">
+    <div class="wrap nav-top">
+      <div class="brand-with-pronunciation">
+        @include('frontend.partials.site.brand')
+        @include('frontend.partials.site.pronunciation')
+      </div>
 
-    <button class="menu" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
-      Menu {{ \App\Support\Icon::svg('menu', 16) }}
-    </button>
+      <div class="header-tools" id="header-tools" data-menu>
+        @foreach($topLinks as $link)
+          @php
+            $external = str_starts_with($link['href'], 'http');
+            [$prefix, $name] = str_contains($link['label'], ': ') ? explode(': ', $link['label'], 2) : [null, $link['label']];
+          @endphp
+          <a class="top-link" href="{{ $link['href'] }}" @if($external) target="_blank" rel="noopener" @endif>
+            @include('frontend.partials.site.nav-icon', ['href' => $link['href']])
+            <span>@if($prefix){{ $prefix }}: <strong>{{ $name }}</strong>@else{{ $name }}@endif</span>
+            {{ \App\Support\Icon::svg('arrow-up-right', 14, 'top-link-arrow') }}
+          </a>
+        @endforeach
 
-    <nav id="site-navigation" aria-label="Main navigation" data-menu>
-      @foreach($mainLinks as $link)
-        <a href="{{ $link['href'] }}">@include('frontend.partials.site.nav-icon', ['href' => $link['href']]){{ $link['label'] }}</a>
-      @endforeach
-
-      @if($moreLinks)
-        <div class="nav-more" data-nav-more>
-          <button class="nav-more-toggle" type="button" aria-expanded="false" aria-controls="nav-more-list" data-nav-more-toggle>
-            More
-            {{ \App\Support\Icon::svg('chevron-down', 14, 'nav-more-chevron') }}
+        {{-- Language: English for now. The other languages are listed as coming soon. --}}
+        <div class="lang" data-dropdown>
+          <button class="lang-toggle" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Language: English" data-dropdown-toggle>
+            {{ \App\Support\Icon::svg('globe', 17) }}
+            <span>EN</span>
+            {{ \App\Support\Icon::svg('chevron-down', 14, 'lang-chevron') }}
           </button>
-          <div class="nav-more-list" id="nav-more-list" data-nav-more-list>
-            @foreach($moreLinks as $link)
-              <a href="{{ $link['href'] }}">@include('frontend.partials.site.nav-icon', ['href' => $link['href']]){{ $link['label'] }}</a>
+          <ul class="lang-list" id="lang-list" data-dropdown-list>
+            @foreach($languages as $code => $language)
+              <li>
+                @if($code === 'en')
+                  <a href="#" aria-current="true" lang="en" data-dropdown-item>{{ $language['name'] }} {{ \App\Support\Icon::svg('check', 15) }}</a>
+                @else
+                  <span class="lang-soon" lang="{{ $code }}">{{ $language['name'] }} <small lang="en">Coming soon</small></span>
+                @endif
+              </li>
+            @endforeach
+          </ul>
+        </div>
+
+        @if($headerSocials)
+          <div class="header-socials">
+            @foreach($headerSocials as $social)
+              <a href="{{ $social['url'] }}" aria-label="{{ $social['label'] ?: ucfirst($social['platform']) }}" title="{{ $social['label'] ?: ucfirst($social['platform']) }}" @if(str_starts_with($social['url'], 'http')) target="_blank" rel="noopener" @endif>
+                {{ \App\Support\SocialIcon::svg($social['platform'], 18) }}
+              </a>
             @endforeach
           </div>
-        </div>
-      @endif
+        @endif
+
+        @if(!empty($site['primary_cta']['text']))
+          {{-- The same button as in the bar, shown inside the menu on phones --}}
+          <a class="button light nav-menu-cta" href="{{ $site['primary_cta']['href'] }}">@include('frontend.partials.site.icon-calendar'){{ $site['primary_cta']['text'] }} {{ \App\Support\Icon::svg('arrow-up-right', 14) }}</a>
+        @endif
+      </div>
 
       @if(!empty($site['primary_cta']['text']))
-        {{-- Same button as the one in the bar, shown inside the menu on smaller screens --}}
-        <a class="button light nav-menu-cta" href="{{ $site['primary_cta']['href'] }}">@include('frontend.partials.site.icon-calendar'){{ $site['primary_cta']['text'] }} {{ \App\Support\Icon::svg('arrow-up-right', 14) }}</a>
+        <a class="button light navcta" href="{{ $site['primary_cta']['href'] }}">@include('frontend.partials.site.icon-calendar'){{ $site['primary_cta']['text'] }} {{ \App\Support\Icon::svg('arrow-up-right', 14) }}</a>
       @endif
-    </nav>
 
-    @if(!empty($site['primary_cta']['text']))
-      <a class="button light navcta" href="{{ $site['primary_cta']['href'] }}">@include('frontend.partials.site.icon-calendar'){{ $site['primary_cta']['text'] }} {{ \App\Support\Icon::svg('arrow-up-right', 14) }}</a>
-    @endif
+      <button class="menu" type="button" aria-expanded="false" aria-controls="header-tools" data-menu-toggle>
+        Menu {{ \App\Support\Icon::svg('menu', 16) }}
+      </button>
+    </div>
   </div>
+
+  @if($sectionLinks)
+    <nav class="header-sub" aria-label="Sections">
+      <div class="wrap sub-nav" data-section-nav>
+        @foreach($sectionLinks as $link)
+          <a href="{{ $link['href'] }}">@include('frontend.partials.site.nav-icon', ['href' => $link['href']])<span>{{ $link['label'] }}</span></a>
+        @endforeach
+      </div>
+    </nav>
+  @endif
 </header>

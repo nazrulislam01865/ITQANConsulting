@@ -2,65 +2,151 @@
    ITQAN site: header, navigation, footer, back-to-top button
    ========================================================================== */
 
+/* Two-layer header (header.blade.php) -------------------------------------
+   Top row: logo, product and Insights links, language, social icons, button.
+   Second row: the section links. Both share one background; the second row
+   has a thin blue line above and below. On scroll the top row slides up
+   (site.js adds .is-compact) and the second row stays at the top. */
 .header {
   position: fixed;
   inset: 0 0 auto;
   z-index: 5;
-  border-bottom: 1px solid #ffffff1e;
-  background: rgba(5, 7, 19, .93);
+  background: rgba(5, 7, 19, .94);
   backdrop-filter: blur(18px);
+  transition: transform var(--speed) var(--ease-out);
 }
+.header.is-compact { transform: translateY(calc(-1 * var(--header-top))); }
 
-.nav {
-  height: calc(var(--header-height) - 1px);
+.nav-top {
+  height: var(--header-top);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 20px;
 }
-.nav nav { display: flex; align-items: center; gap: clamp(10px, 1.5vw, 22px); }
-.nav nav a:not(.button),
-.nav-more-toggle { color: #d7dce5; font-size: .87rem; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.nav nav .nav-icon { flex: 0 0 auto; color: var(--sky); }
-.nav nav a:not(.button):hover,
-.nav-more-toggle:hover,
-.nav-more-toggle[aria-expanded="true"] { color: var(--sky); }
-.navcta { white-space: nowrap; gap: 6px; }
-.navcta .nav-icon { flex: none; }
-.nav-menu-cta { display: none; }
+.nav-top .brand-with-pronunciation { margin-right: auto; }
 
-/* "More" dropdown: menu links after the first five (header.blade.php, site.js) */
-.nav-more { position: relative; }
-.nav-more-toggle { padding: 6px 0; border: 0; background: transparent; }
-.nav-more-chevron { transition: transform .2s ease; }
-.nav-more-toggle[aria-expanded="true"] .nav-more-chevron { transform: rotate(180deg); }
-.nav-more-list {
+.header-tools { display: flex; align-items: center; }
+.header-tools > * + * { margin-left: 18px; padding-left: 18px; border-left: 1px solid #ffffff24; }
+.header-tools > .nav-menu-cta { display: none; }
+
+.top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #e3e8ef;
+  font-size: .87rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.top-link strong { color: var(--sky); font-weight: 700; }
+.top-link .nav-icon { color: var(--sky); }
+.top-link-arrow { color: var(--muted); transition: transform var(--speed) var(--ease-out), color var(--speed) var(--ease-out); }
+.top-link:hover { color: var(--white); }
+.top-link:hover .top-link-arrow { color: var(--sky); transform: translate(2px, -2px); }
+
+/* Language button: English now; other languages listed as coming soon */
+.lang { position: relative; }
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  color: #e3e8ef;
+  font-size: .87rem;
+  font-weight: 700;
+}
+.lang-toggle:hover,
+.lang-toggle[aria-expanded="true"] { color: var(--sky); }
+.lang-chevron { transition: transform .2s ease; }
+.lang-toggle[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
+.lang-list {
   position: absolute;
-  top: calc(100% + 14px);
-  right: -12px;
+  top: calc(100% + 12px);
+  right: -10px;
+  z-index: 2;
   min-width: 210px;
-  display: grid;
-  gap: 2px;
-  padding: 8px;
-  border: 1px solid #ffffff24;
-  border-radius: 14px;
-  background: #0b1426f7;
-  box-shadow: 0 18px 40px #0009;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #ffffff1f;
+  border-radius: 12px;
+  background: var(--ink);
+  box-shadow: 0 18px 40px #0008;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-6px);
-  transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  transition: opacity .2s var(--ease-out), transform .2s var(--ease-out), visibility 0s linear .2s;
 }
-.nav-more.open .nav-more-list {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  transition: opacity .18s ease, transform .18s ease, visibility 0s;
+.lang.open .lang-list { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.lang-list a,
+.lang-soon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: .88rem;
 }
-.nav nav .nav-more-list a { padding: 9px 12px; border-radius: 9px; }
-.nav nav .nav-more-list a:hover,
-.nav nav .nav-more-list a:focus-visible { background: #17334a; color: var(--white); }
-.nav nav .nav-more-list a:focus-visible { outline-offset: 0; }
+.lang-list a { color: var(--white); font-weight: 700; }
+.lang-list a .icon { color: var(--sky); }
+.lang-list a:hover,
+.lang-list a:focus-visible { background: #17334a; outline-offset: 0; }
+.lang-soon { color: var(--muted); cursor: default; }
+.lang-soon small { color: #7f8a9c; font-size: .7rem; }
+
+.header-socials { display: flex; align-items: center; gap: 16px; }
+.header-socials a { display: inline-grid; place-items: center; color: #e3e8ef; }
+.header-socials a:hover { color: var(--sky); transform: translateY(-1px); }
+
+.navcta { white-space: nowrap; gap: 6px; flex: none; }
+.navcta .nav-icon { flex: none; }
+
+/* Second row: section links with icons; the one in view is underlined */
+.header-sub {
+  border-top: 1px solid #18b8ff40;
+  border-bottom: 1px solid #18b8ff40;
+}
+.sub-nav {
+  height: var(--header-sub);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(18px, 4.2vw, 78px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sub-nav::-webkit-scrollbar { display: none; }
+.sub-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  color: #d7dce5;
+  font-size: .92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sub-nav a .nav-icon { color: var(--sky); }
+.sub-nav a::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transition: transform var(--speed) var(--ease-out);
+}
+.sub-nav a:hover { color: var(--white); }
+.sub-nav a.is-active { color: var(--white); }
+.sub-nav a.is-active::after { transform: scaleX(1); }
+.sub-nav a:focus-visible { outline-offset: -3px; }
 
 /* Logo plus the round "hear how to say ITQAN" button (pronunciation.blade.php) */
 .brand-with-pronunciation { position: relative; display: flex; align-items: center; gap: 6px; flex: none; }
@@ -206,64 +292,51 @@
   transition: opacity var(--speed) var(--ease-out), transform var(--speed) var(--ease-out), background-color var(--speed) var(--ease-out), visibility 0s;
 }
 
-/* Five links, More and the button fit in one row down to about 1100px.
-   Below 1180px the link icons go; below 1100px the links move into the Menu
-   panel, and on phones the button moves into the panel too. */
-@media (min-width: 1101px) and (max-width: 1180px) {
-  .nav > nav > a .nav-icon { display: none; }
+/* Narrower desktops: the top row gets tighter, then the "Our product:" words go */
+@media (max-width: 1280px) {
+  .header-tools > * + * { margin-left: 13px; padding-left: 13px; }
+  .header-socials { gap: 12px; }
+}
+@media (max-width: 1180px) {
+  .top-link-arrow { display: none; }
+  .sub-nav a { font-size: .86rem; gap: 6px; }
 }
 
+/* Tablet and phone: the top-row tools move into the Menu panel; the section
+   row stays and scrolls sideways */
 @media (max-width: 1100px) {
-  .nav { gap: 12px; }
-  .menu { display: inline-flex; align-items: center; gap: 7px; order: 3; }
-  .navcta { margin-left: auto; }
-  /* Phone and tablet menu: one link per row; the "More" links are listed too. */
-  .nav nav {
+  .menu { display: inline-flex; align-items: center; gap: 7px; }
+  .header-tools {
     display: none;
     position: absolute;
-    inset: var(--header-height) 0 auto;
-    max-height: calc(100dvh - var(--header-height));
+    inset: var(--header-top) 0 auto;
+    z-index: 3;
+    max-height: calc(100dvh - var(--header-top));
     overflow-y: auto;
     flex-direction: column;
     align-items: stretch;
-    gap: 0;
-    padding: 10px 56px 22px;
+    padding: 10px 32px 22px;
     border-bottom: 1px solid #ffffff40;
     background: var(--ink);
   }
-  .nav nav.open { display: flex; animation: menu-in .32s var(--ease-out) both; }
-  .nav nav.open.closing { animation: menu-out .22s var(--ease-in-out) both; }
-  .nav nav a:not(.button) { padding: 12px 2px; border-bottom: 1px solid #ffffff14; font-size: .95rem; }
-  .nav-more-toggle { display: none; }
-  .nav-more-list {
-    position: static;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: none;
-  }
-  .nav nav .nav-more-list a { border-radius: 0; }
-  .nav nav .nav-more-list a:hover { background: none; color: var(--sky); }
-}
-
-/* Menu panel links line up with the page edge (same as .wrap) */
-@media (max-width: 1030px) {
-  .nav nav { padding-inline: 32px; }
+  .header-tools.open { display: flex; animation: menu-in .32s var(--ease-out) both; }
+  .header-tools.open.closing { animation: menu-out .22s var(--ease-in-out) both; }
+  .header-tools > * + * { margin-left: 0; padding-left: 0; border-left: 0; }
+  .header-tools > * { padding-block: 12px; border-bottom: 1px solid #ffffff14; }
+  .top-link { font-size: .95rem; white-space: normal; }
+  .top-link-arrow { display: inline; }
+  .lang-list { position: static; margin-top: 8px; box-shadow: none; transform: none; display: none; }
+  .lang.open .lang-list { display: block; }
+  .header-socials { gap: 22px; }
+  .sub-nav { justify-content: flex-start; gap: 18px; }
 }
 
 @media (max-width: 760px) {
-  .nav nav { padding-inline: 18px; }
+  .header-tools { padding-inline: 18px; }
   .navcta { display: none; }
-  .nav-menu-cta { display: inline-flex; align-self: flex-start; margin-top: 18px; }
+  .header-tools > .nav-menu-cta { display: inline-flex; align-self: flex-start; margin-top: 18px; padding: 13px 20px; border-bottom: 0; }
+  .sub-nav { gap: 14px; }
+  .sub-nav a { font-size: .84rem; }
 }
 
 @keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
@@ -281,3 +354,6 @@
 @media (max-width: 360px) {
   .brand-with-pronunciation .brand img { width: 112px; }
 }
+
+/* Play triangle on the "hear how to say ITQAN" button, filled and nudged to look centred */
+.pronunciation-play .icon { fill: currentColor; transform: translateX(1px); }

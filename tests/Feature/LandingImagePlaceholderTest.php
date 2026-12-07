@@ -25,8 +25,9 @@ class LandingImagePlaceholderTest extends TestCase
     {
         $this->seed(LandingPageSeeder::class);
         $founder = HomeSection::query()->where('section_key', 'landing_founder')->firstOrFail();
+        $founder->update(['settings' => array_merge($founder->settings ?? [], ['image' => 'home/landing/founder-upload.jpg'])]);
 
-        $this->get(route('home'))->assertOk()->assertSee('testimonial-planning.jpg', false);
+        $this->get(route('home'))->assertOk()->assertSee('home/landing/founder-upload.jpg', false);
 
         $this->admin()->put(route('admin.home.sections.update', $founder), [
             'label' => $founder->label,
@@ -77,11 +78,23 @@ class LandingImagePlaceholderTest extends TestCase
             ->assertDontSee('>In use<', false);
     }
 
+    public function test_testimonials_with_no_upload_show_the_placeholder(): void
+    {
+        $this->seed(LandingPageSeeder::class);
+
+        $html = $this->get(route('home'))->assertOk()->getContent();
+        preg_match('/id="testimonials".*?<\/section>/s', $html, $section);
+
+        $this->assertNotEmpty($section);
+        $this->assertStringContainsString('images/placeholder.webp', $section[0]);
+        $this->assertStringNotContainsString('images/landing/', $section[0]);
+    }
+
     public function test_removing_an_item_image_shows_the_placeholder(): void
     {
         $this->seed(LandingPageSeeder::class);
         $item = HomeSectionItem::query()
-            ->where('item_type', 'testimonial')
+            ->where('item_type', 'capability')
             ->get()
             ->first(fn ($item) => ! empty($item->settings['default_image_path']));
         $this->assertNotNull($item);

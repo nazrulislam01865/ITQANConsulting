@@ -11,23 +11,23 @@
       @if(!empty($section['settings']['location']))
         <p class="contact-location">{{ $section['settings']['location'] }}</p>
       @endif
-      @if(!empty($section['settings']['phones']))
-        <ul class="contact-phones">
-          @foreach($section['settings']['phones'] as $phone)
+      {{-- LinkedIn, WhatsApp and Facebook as one row of text links, each with its brand mark --}}
+      @php($phones = $section['settings']['phones'] ?? [])
+      @if(!empty($section['settings']['linkedin_url']) || $phones || !empty($section['settings']['facebook_url']))
+        <div class="contact-links"><div class="contact-links-row">
+          @if(!empty($section['settings']['linkedin_url']))
+            <a class="textlink" href="{{ $section['settings']['linkedin_url'] }}" target="_blank" rel="noopener">{{ \App\Support\SocialIcon::svg('linkedin', 16) }}<span>{{ \App\Support\Icon::text($section['settings']['linkedin_text'] ?: 'LinkedIn') }}</span></a>
+          @endif
+          @foreach($phones as $phone)
             @php($number = $phone['text'] ?: $phone['heading'])
-            {{-- Each number opens a WhatsApp chat (wa.me takes the digits only, country code first) --}}
-            <li>
-              {{ \App\Support\Icon::svg('message-circle', 18) }}
-              <span>
-                @if($phone['text'] && $phone['heading'])<small>{{ $phone['heading'] }}</small>@endif
-                <a href="https://wa.me/{{ preg_replace('/\D/', '', $number) }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp: {{ $number }} (opens in a new tab)">{{ $number }}</a>
-              </span>
-            </li>
+            @php($linkText = $phone['text'] ? ($phone['heading'] ?: 'WhatsApp') : 'WhatsApp')
+            {{-- Opens a WhatsApp chat (wa.me takes the digits only, country code first) --}}
+            <a class="textlink" href="https://wa.me/{{ preg_replace('/\D/', '', $number) }}" target="_blank" rel="noopener" aria-label="{{ $linkText }}: {{ $number }} (opens a WhatsApp chat in a new tab)" title="{{ $number }}">{{ \App\Support\SocialIcon::svg('whatsapp', 16) }}<span>{{ $linkText }} {{ \App\Support\Icon::svg('arrow-up-right', 14) }}</span></a>
           @endforeach
-        </ul>
-      @endif
-      @if(!empty($section['settings']['linkedin_url']))
-        <a class="textlink" href="{{ $section['settings']['linkedin_url'] }}" target="_blank" rel="noopener">{{ \App\Support\Icon::text($section['settings']['linkedin_text'] ?: 'LinkedIn') }}</a>
+          @if(!empty($section['settings']['facebook_url']))
+            <a class="textlink" href="{{ $section['settings']['facebook_url'] }}" target="_blank" rel="noopener">{{ \App\Support\SocialIcon::svg('facebook', 16) }}<span>{{ \App\Support\Icon::text($section['settings']['facebook_text'] ?: 'Facebook ↗') }}</span></a>
+          @endif
+        </div></div>
       @endif
     </div>
 

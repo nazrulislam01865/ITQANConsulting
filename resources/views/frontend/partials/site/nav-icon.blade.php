@@ -1,8 +1,8 @@
-{{-- Menu link icon (Lucide, config/icons.php), picked from the link's #anchor or path. --}}
+{{-- Menu link icon (Lucide, config/icons.php), picked from the link's #anchor or path.
+     A link to another website gets a box (product site) or a globe. --}}
 @php
-  $navIconKey = str_contains($href, '#') ? substr($href, strrpos($href, '#') + 1) : trim((string) parse_url($href, PHP_URL_PATH), '/');
   $navIcons = [
-    'services' => 'briefcase-business',
+    'services' => 'house',
     'products' => 'package',
     'work' => 'folder-open',
     'technology' => 'cpu',
@@ -11,7 +11,13 @@
     'insights' => 'newspaper',
     'contact' => 'mail',
   ];
+  if (str_starts_with($href, 'http') && ! str_starts_with($href, url('/'))) {
+      $navIconName = str_contains(strtolower($href), 'pmwaypoint') ? 'package' : 'globe';
+  } else {
+      $navIconKey = str_contains($href, '#') ? substr($href, strrpos($href, '#') + 1) : trim((string) parse_url($href, PHP_URL_PATH), '/');
+      $navIconName = $navIcons[$navIconKey] ?? null;
+  }
 @endphp
-@isset($navIcons[$navIconKey])
-{{ \App\Support\Icon::svg($navIcons[$navIconKey], 15, 'nav-icon') }}
-@endisset
+@if($navIconName)
+{{ \App\Support\Icon::svg($navIconName, 16, 'nav-icon') }}
+@endif

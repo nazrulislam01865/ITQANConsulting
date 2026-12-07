@@ -345,10 +345,10 @@ class LandingPageSeeder extends Seeder
                 'label' => 'TESTIMONIALS',
                 'title' => 'What clients and<br>mentees say.',
                 'items' => [
-                    $this->testimonial('FLEET MANAGEMENT', 'It reduced manual follow-up and gave us better control over daily fleet operations.', 'Ashis Saraf', 'Creative Traders', 'Fleet operations', 'images/landing/fleet.jpg'),
-                    $this->testimonial('ORDER MANAGEMENT', 'It improved order tracking, reduced manual coordination, and helped our team work with better visibility.', 'Xi KIKI', 'Business Development Manager', 'Order coordination', 'images/landing/testimonial-collaboration.jpg'),
-                    $this->testimonial('ACCOUNTING SOFTWARE', 'Transaction entry, balances, and reports are now easier to manage and understand.', 'Md. Rafiqul Islam', 'GM, Accounts, Bashumoti Agro', 'Accounting & reporting', 'images/landing/testimonial-planning.jpg'),
-                    $this->testimonial('PROJECT MANAGEMENT COACHING', 'His guidance was practical, sincere, and career-shaping.', 'Razit Nihal', 'Project Management Mentee', 'Project coaching', 'images/landing/team.jpg'),
+                    $this->testimonial('FLEET MANAGEMENT', 'It reduced manual follow-up and gave us better control over daily fleet operations.', 'Ashis Saraf', 'Creative Traders', 'Fleet operations'),
+                    $this->testimonial('ORDER MANAGEMENT', 'It improved order tracking, reduced manual coordination, and helped our team work with better visibility.', 'Xi KIKI', 'Business Development Manager', 'Order coordination'),
+                    $this->testimonial('ACCOUNTING SOFTWARE', 'Transaction entry, balances, and reports are now easier to manage and understand.', 'Md. Rafiqul Islam', 'GM, Accounts, Bashumoti Agro', 'Accounting & reporting'),
+                    $this->testimonial('PROJECT MANAGEMENT COACHING', 'His guidance was practical, sincere, and career-shaping.', 'Razit Nihal', 'Project Management Mentee', 'Project coaching'),
                 ],
             ],
 
@@ -408,9 +408,11 @@ class LandingPageSeeder extends Seeder
                 'button_text' => 'Send enquiry ↗',
                 'settings' => [
                     'location' => 'Dhaka, Bangladesh',
-                    'phones' => 'Bangladesh (WhatsApp) | +880 1742 110660',
+                    'phones' => 'WhatsApp | +880 1742 110660',
                     'linkedin_text' => 'ITQAN on LinkedIn ↗',
                     'linkedin_url' => 'https://www.linkedin.com/company/itqanconsulting-bd/',
+                    'facebook_text' => 'Facebook ↗',
+                    'facebook_url' => 'https://www.facebook.com/share/1Deurc9eqD/?mibextid=wwXIfr',
                     'form_title' => 'Send an enquiry',
                     'topics' => "Consulting\nSoftware & websites\nERP & automation\nProduct enquiry\nOther",
                 ],
@@ -495,7 +497,7 @@ class LandingPageSeeder extends Seeder
     }
 
     /** @return array<string,mixed> */
-    private function testimonial(string $category, string $quote, string $name, string $role, string $shortLabel, string $image): array
+    private function testimonial(string $category, string $quote, string $name, string $role, string $shortLabel): array
     {
         return [
             'item_type' => 'testimonial',
@@ -505,8 +507,6 @@ class LandingPageSeeder extends Seeder
             'subtitle' => $role,
             'settings' => [
                 'short_label' => $shortLabel,
-                'image_note' => 'Illustrative photo',
-                'default_image_path' => $image,
             ],
         ];
     }
