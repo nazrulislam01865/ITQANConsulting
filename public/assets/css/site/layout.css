@@ -120,6 +120,16 @@
   scrollbar-width: none;
 }
 .sub-nav::-webkit-scrollbar { display: none; }
+/* Scrolls with a finger, or a dragged mouse or the wheel (site.js); the edges fade where links are hidden */
+.sub-nav {
+  cursor: grab;
+  touch-action: pan-x pan-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent);
+}
+.sub-nav a { cursor: pointer; -webkit-user-drag: none; user-select: none; }
+.sub-nav.is-dragging { cursor: grabbing; }
+.sub-nav.is-dragging a { pointer-events: none; }
 .sub-nav a {
   position: relative;
   display: inline-flex;

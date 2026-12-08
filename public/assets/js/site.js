@@ -135,6 +135,61 @@
     });
     sectionNav.addEventListener('touchend', holdRow, { passive: true });
 
+    // The row scrolls sideways with a finger (native), and with a mouse: drag it,
+    // or turn the wheel. The edges fade where more links are hidden.
+    var dragStart = null;
+    var dragMoved = false;
+    var skipClick = false;
+    sectionNav.addEventListener('pointerdown', function (event) {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      dragStart = { x: event.clientX, left: sectionNav.scrollLeft };
+      dragMoved = false;
+    });
+    window.addEventListener('pointermove', function (event) {
+      if (!dragStart) return;
+      var dx = event.clientX - dragStart.x;
+      if (!dragMoved && Math.abs(dx) > 4) {
+        dragMoved = true;
+        sectionNav.classList.add('is-dragging');
+      }
+      if (dragMoved) sectionNav.scrollLeft = dragStart.left - dx;
+    });
+    var endDrag = function () {
+      if (!dragStart) return;
+      skipClick = dragMoved;
+      dragStart = null;
+      sectionNav.classList.remove('is-dragging');
+    };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    // A drag must not count as a tap on the link under the mouse
+    sectionNav.addEventListener('click', function (event) {
+      if (!skipClick) return;
+      skipClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+    sectionNav.addEventListener('dragstart', function (event) { event.preventDefault(); });
+    sectionNav.addEventListener('wheel', function (event) {
+      var max = sectionNav.scrollWidth - sectionNav.clientWidth;
+      if (max <= 0 || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      var next = sectionNav.scrollLeft + event.deltaY;
+      // At either end, the wheel goes back to scrolling the page
+      if (next < 0 && sectionNav.scrollLeft <= 0) return;
+      if (next > max && sectionNav.scrollLeft >= max - 1) return;
+      sectionNav.scrollLeft = next;
+      event.preventDefault();
+    }, { passive: false });
+
+    var updateRowFade = function () {
+      var max = sectionNav.scrollWidth - sectionNav.clientWidth;
+      sectionNav.style.setProperty('--fade-l', max > 0 && sectionNav.scrollLeft > 2 ? '28px' : '0px');
+      sectionNav.style.setProperty('--fade-r', max > 0 && sectionNav.scrollLeft < max - 2 ? '28px' : '0px');
+    };
+    sectionNav.addEventListener('scroll', updateRowFade, { passive: true });
+    window.addEventListener('resize', updateRowFade);
+    updateRowFade();
+
     // Brings the active link into view only when it is cut off, and only once.
     var revealInRow = function (link) {
       if (Date.now() < touchingUntil || sectionNav.scrollWidth <= sectionNav.clientWidth) return;
