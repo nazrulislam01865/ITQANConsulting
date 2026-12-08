@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\HomeSectionItemController;
 use App\Http\Controllers\Admin\InsightController as AdminInsightController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController;
+use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\ContactSubmissionController as AdminContactSubmissionController;
 use App\Http\Controllers\Frontend\InsightController;
 use App\Http\Controllers\Frontend\PageController;
@@ -93,6 +94,21 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::post('/social-links', [SocialLinkController::class, 'store'])->name('social-links.store');
         Route::put('/social-links/{socialLink}', [SocialLinkController::class, 'update'])->name('social-links.update');
         Route::delete('/social-links/{socialLink}', [SocialLinkController::class, 'destroy'])->name('social-links.destroy');
+
+        Route::prefix('translations')->name('translations.')->group(function (): void {
+            Route::get('/', [TranslationController::class, 'index'])->name('index');
+            Route::put('/languages/{language}', [TranslationController::class, 'updateLanguage'])->name('languages.update');
+            Route::get('/all', [TranslationController::class, 'list'])->name('list');
+            Route::get('/review', [TranslationController::class, 'review'])->name('review');
+            Route::get('/memory', [TranslationController::class, 'memory'])->name('memory');
+            Route::patch('/memory/{memory}', [TranslationController::class, 'toggleMemory'])->name('memory.toggle');
+            Route::get('/fields/{source}', [TranslationController::class, 'show'])->name('show');
+            Route::put('/fields/{source}/{locale}', [TranslationController::class, 'update'])->name('update');
+            Route::post('/fields/{source}/{locale}/fresh', [TranslationController::class, 'regenerate'])->name('regenerate');
+            Route::post('/suggestions/{suggestion}', [TranslationController::class, 'decide'])->name('decide');
+            Route::post('/revisions/{revision}/restore', [TranslationController::class, 'restore'])->name('restore');
+            Route::post('/work/{translationRequest}/retry', [TranslationController::class, 'retry'])->name('retry');
+        });
 
         Route::get('/home', [HomePageController::class, 'index'])->name('home.index');
         Route::get('/home/{section}/edit', [HomePageController::class, 'edit'])->name('home.sections.edit');

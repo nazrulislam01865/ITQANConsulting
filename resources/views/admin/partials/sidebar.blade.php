@@ -37,6 +37,12 @@
       </div>
     </div>
     <a class="{{ request()->routeIs('admin.insights.*') ? 'active' : '' }}" href="{{ route('admin.insights.index') }}">Insights</a>
+    <a class="sidebar-link-count {{ request()->routeIs('admin.translations.*') ? 'active' : '' }}" href="{{ route('admin.translations.index') }}">
+      <span>Translations</span>
+      @if(($adminPendingTranslations ?? 0) > 0)
+        <span class="nav-count" aria-label="{{ $adminPendingTranslations }} waiting for review">{{ $adminPendingTranslations }}</span>
+      @endif
+    </a>
 
     <p class="sidebar-label">Inbox</p>
     <a class="sidebar-link-count {{ request()->routeIs('admin.contact-submissions.*') ? 'active' : '' }}" href="{{ route('admin.contact-submissions.index') }}">

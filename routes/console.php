@@ -1,8 +1,13 @@
 <?php
 
+use App\Jobs\Translation\DispatchPendingTranslations;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Translation safety net: queues translation work that is due but has no job.
+Schedule::job(new DispatchPendingTranslations())->everyFiveMinutes()->withoutOverlapping();

@@ -1,0 +1,329 @@
+<?php
+
+namespace App\Services\Translation;
+
+use App\Contracts\TranslationProvider;
+use App\Jobs\Translation\GenerateTranslation;
+use App\Models\HomeSection;
+use App\Models\Language;
+use App\Models\Translation;
+use App\Models\TranslationRequest;
+use App\Models\TranslationSource;
+use App\Models\TranslationSuggestion;
+use App\Services\Translation\Providers\FakeTranslationProvider;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Throwable;
+
+/**
+ * Keeps the registered English fields up to date and queues translation
+ * work when English really changes (spec 3.2). Never calls the translator.
+ */
+class TranslationManager
+{
+    private static ?bool $ready = null;
+
+    public function __construct(private readonly TranslationRegistry $registry)
+    {
+    }
+
+    /** False until the translation tables exist (e.g. during a deploy before migrate). */
+    public static function ready(): bool
+    {
+        if (self::$ready === null) {
+            try {
+                self::$ready = Schema::hasTable('translation_sources') && Schema::hasTable('languages');
+            } catch (Throwable) {
+                return false;
+            }
+        }
+
+        return self::$ready;
+    }
+
+    public static function forgetReady(): void
+    {
+        self::$ready = null;
+    }
+
+    public function enabled(): bool
+    {
+        return (bool) config('translation.enabled');
+    }
+
+    public function provider(): TranslationProvider
+    {
+        return match (config('translation.driver')) {
+            'fake' => app(FakeTranslationProvider::class),
+            default => throw new TranslationProviderException(
+                'The translator "' . config('translation.driver') . '" is not set up yet. Use TRANSLATION_DRIVER=fake until step 3.'
+            ),
+        };
+    }
+
+    /** @return Collection<int,Language> languages that get translations made */
+    public function targetLanguages(): Collection
+    {
+        return Language::query()->targets()->where('auto_translate', true)->ordered()->get();
+    }
+
+    /**
+     * Brings one record's English fields up to date. Unchanged text does
+     * nothing; changed text gets a new version and new work for each language.
+     */
+    public function syncModel(Model $model): void
+    {
+        $type = $this->registry->typeOf($model);
+
+        if ($type === null || ! self::ready()) {
+            return;
+        }
+
+        $fields = $this->registry->fieldsFor($model);
+        $seen = [];
+
+        foreach ($fields as $field) {
+            $this->syncField($field);
+            $seen[] = $field->field;
+        }
+
+        // Fields no longer registered (config changed) stop being translated; history is kept.
+        $gone = TranslationSource::query()
+            ->where('source_type', $type)
+            ->where('source_key', (string) $model->getKey())
+            ->whereNotIn('field', $seen ?: [''])
+            ->where('active', true)
+            ->get();
+
+        foreach ($gone as $source) {
+            $this->deactivate($source);
+        }
+
+        // Hiding or showing a section also hides or shows the words of its items.
+        if ($model instanceof HomeSection) {
+            foreach ($model->items()->get() as $item) {
+                $item->setRelation('section', $model);
+                $this->syncModel($item);
+            }
+        }
+    }
+
+    /** A deleted record: its fields stop being translated; history is kept. */
+    public function removeModel(Model $model): void
+    {
+        $type = $this->registry->typeOf($model);
+
+        if ($type === null || ! self::ready()) {
+            return;
+        }
+
+        TranslationSource::query()
+            ->where('source_type', $type)
+            ->where('source_key', (string) $model->getKey())
+            ->where('active', true)
+            ->get()
+            ->each(fn (TranslationSource $source) => $this->deactivate($source));
+    }
+
+    /**
+     * Saves one English field. Returns the work it queued.
+     *
+     * @return list<TranslationRequest>
+     */
+    public function syncField(TranslatableField $field, bool $queue = true): array
+    {
+        $created = DB::transaction(function () use ($field, $queue): array {
+            $hash = TranslationMemoryService::sourceHash($field->text);
+
+            $source = TranslationSource::query()
+                ->where('source_type', $field->sourceType)
+                ->where('source_key', $field->sourceKey)
+                ->where('field', $field->field)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $source) {
+                $source = TranslationSource::query()->create([
+                    'source_type' => $field->sourceType,
+                    'source_key' => $field->sourceKey,
+                    'field' => $field->field,
+                    'source_text' => $field->text,
+                    'source_hash' => $hash,
+                    'source_version' => 1,
+                    'context_key' => $field->contextKey,
+                    'content_format' => $field->format,
+                    'active' => $field->active,
+                    'group_key' => $field->groupKey,
+                    'label' => $field->label,
+                ]);
+            } else {
+                $changed = $source->source_hash !== $hash
+                    || $source->context_key !== $field->contextKey
+                    || $source->content_format !== $field->format;
+
+                $source->fill([
+                    'active' => $field->active,
+                    'group_key' => $field->groupKey,
+                    'label' => $field->label,
+                ]);
+
+                if ($changed) {
+                    $source->fill([
+                        'source_text' => $field->text,
+                        'source_hash' => $hash,
+                        'source_version' => $source->source_version + 1,
+                        'context_key' => $field->contextKey,
+                        'content_format' => $field->format,
+                    ]);
+                    $this->supersedeOpenWork($source);
+                }
+
+                if ($source->isDirty()) {
+                    $source->save();
+                }
+
+                if (! $source->active) {
+                    $this->supersedeOpenWork($source);
+                }
+            }
+
+            return $queue && $source->active && $this->enabled() ? $this->queueMissing($source) : [];
+        });
+
+        $this->dispatch($created);
+
+        return $created;
+    }
+
+    /**
+     * Creates work for every language that has no translation for the
+     * current English and no work for it yet. Already-done work is never repeated.
+     *
+     * @param list<string>|null $locales
+     * @return list<TranslationRequest>
+     */
+    public function queueMissing(TranslationSource $source, ?array $locales = null, bool $dryRun = false): array
+    {
+        $created = [];
+
+        foreach ($this->targetLanguages() as $language) {
+            if ($locales !== null && ! in_array($language->code, $locales, true)) {
+                continue;
+            }
+
+            if ($this->needsWork($source, $language->code)) {
+                if ($dryRun) {
+                    $created[] = new TranslationRequest(['source_id' => $source->id, 'locale' => $language->code, 'source_version' => $source->source_version]);
+                    continue;
+                }
+
+                $created[] = TranslationRequest::query()->create([
+                    'generation_key' => $source->id . ':' . $source->source_version . ':' . $language->code . ':1',
+                    'source_id' => $source->id,
+                    'locale' => $language->code,
+                    'source_version' => $source->source_version,
+                    'status' => TranslationRequest::PENDING,
+                ]);
+            }
+        }
+
+        return $created;
+    }
+
+    public function needsWork(TranslationSource $source, string $locale): bool
+    {
+        $current = Translation::query()
+            ->where('source_id', $source->id)
+            ->where('locale', $locale)
+            ->where('source_hash', $source->source_hash)
+            ->exists();
+
+        if ($current) {
+            return false;
+        }
+
+        // Any earlier work for this English version (done, failed, waiting or turned down) counts.
+        return ! TranslationRequest::query()
+            ->where('source_id', $source->id)
+            ->where('locale', $locale)
+            ->where('source_version', $source->source_version)
+            ->exists();
+    }
+
+    /**
+     * An admin asks for a fresh suggestion, skipping saved memory (spec 3.6).
+     */
+    public function requestFresh(TranslationSource $source, string $locale): TranslationRequest
+    {
+        $request = DB::transaction(function () use ($source, $locale): TranslationRequest {
+            TranslationRequest::query()
+                ->where('source_id', $source->id)
+                ->where('locale', $locale)
+                ->whereIn('status', TranslationRequest::OPEN)
+                ->update(['status' => TranslationRequest::SUPERSEDED, 'lease_token' => null]);
+
+            $generation = TranslationRequest::query()
+                ->where('source_id', $source->id)
+                ->where('locale', $locale)
+                ->where('source_version', $source->source_version)
+                ->count() + 1;
+
+            return TranslationRequest::query()->create([
+                'generation_key' => $source->id . ':' . $source->source_version . ':' . $locale . ':' . $generation,
+                'source_id' => $source->id,
+                'locale' => $locale,
+                'source_version' => $source->source_version,
+                'status' => TranslationRequest::PENDING,
+                'force' => true,
+            ]);
+        });
+
+        $this->dispatch([$request]);
+
+        return $request;
+    }
+
+    /** @param list<TranslationRequest> $requests */
+    public function dispatch(array $requests): void
+    {
+        foreach ($requests as $request) {
+            if (! $request->exists) {
+                continue;
+            }
+
+            $job = GenerateTranslation::dispatch($request->id)
+                ->onQueue(config('translation.queue.name', 'translations'))
+                ->afterCommit();
+
+            if ($connection = config('translation.queue.connection')) {
+                $job->onConnection($connection);
+            }
+        }
+    }
+
+    private function deactivate(TranslationSource $source): void
+    {
+        DB::transaction(function () use ($source): void {
+            $source->forceFill(['active' => false])->save();
+            $this->supersedeOpenWork($source);
+        });
+    }
+
+    /** Old suggestions and queued work for an earlier English version are dropped (not deleted). */
+    private function supersedeOpenWork(TranslationSource $source): void
+    {
+        TranslationSuggestion::query()
+            ->where('source_id', $source->id)
+            ->where('status', TranslationSuggestion::PENDING)
+            ->where(fn ($q) => $q->where('source_version', '!=', $source->source_version)->orWhereRaw('? = 0', [$source->active ? 1 : 0]))
+            ->update(['status' => TranslationSuggestion::SUPERSEDED]);
+
+        TranslationRequest::query()
+            ->where('source_id', $source->id)
+            ->whereIn('status', TranslationRequest::OPEN)
+            ->where(fn ($q) => $q->where('source_version', '!=', $source->source_version)->orWhereRaw('? = 0', [$source->active ? 1 : 0]))
+            ->update(['status' => TranslationRequest::SUPERSEDED, 'lease_token' => null]);
+    }
+}

@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Services\Translation;
+
+/**
+ * Checks a translation before it is saved or published (spec 2.9). Returns
+ * a list of problems in plain words; an empty list means it is fine.
+ */
+class TranslationValidator
+{
+    /** Tags the site allows in headings and text. */
+    private const ALLOWED_TAGS = ['br', 'span', 'strong', 'b', 'em', 'i'];
+
+    /** Letters every real translation into this language must contain. */
+    private const SCRIPTS = [
+        'bn' => '/\p{Bengali}/u',
+        'zh-CN' => '/\p{Han}/u',
+    ];
+
+    /** @return list<string> */
+    public function problems(string $source, string $value, string $format, string $locale): array
+    {
+        $problems = [];
+        $value = str_replace(["\r\n", "\r"], "\n", $value);
+
+        if (trim(strip_tags($value)) === '') {
+            return ['The translation is empty.'];
+        }
+
+        if (isset(self::SCRIPTS[$locale]) && TranslatableField::textHasWords($source)
+            && ! preg_match(self::SCRIPTS[$locale], strip_tags($value))) {
+            $problems[] = 'It does not look like ' . ($locale === 'bn' ? 'Bangla' : 'Chinese') . ' text.';
+        }
+
+        $sourceLength = mb_strlen(strip_tags($source));
+        $valueLength = mb_strlen(strip_tags($value));
+        if ($sourceLength >= 20 && ($valueLength < $sourceLength * 0.15 || $valueLength > $sourceLength * 4 + 40)) {
+            $problems[] = 'Its length is far from the English, so part may be missing or added.';
+        }
+
+        if (in_array($format, ['lines', 'pairs'], true)) {
+            $sourceLines = $this->lines($source);
+            $valueLines = $this->lines($value);
+
+            if (count($sourceLines) !== count($valueLines)) {
+                $problems[] = 'The English has ' . count($sourceLines) . ' lines but the translation has ' . count($valueLines) . '. Keep one line for each English line.';
+            } elseif ($format === 'pairs') {
+                foreach ($sourceLines as $i => $line) {
+                    if (str_contains($line, '|') !== str_contains($valueLines[$i], '|')) {
+                        $problems[] = 'Line ' . ($i + 1) . ' must keep the " | " between heading and text, like the English.';
+                        break;
+                    }
+                }
+            }
+        }
+
+        if ($this->tags($source) !== $this->tags($value)) {
+            $problems[] = 'The formatting marks (' . (implode(', ', array_map(fn ($t) => '<' . $t . '>', array_unique($this->tags($source)))) ?: 'none') . ') must match the English.';
+        }
+
+        if ($this->hasUnsafeHtml($value)) {
+            $problems[] = 'It contains HTML that is not allowed. Only <br>, <em>, <strong>, <b>, <i> and <span> may be used.';
+        }
+
+        foreach ($this->urls($source) as $url) {
+            if (! str_contains($value, $url)) {
+                $problems[] = 'The link ' . $url . ' must stay exactly as in the English.';
+            }
+        }
+
+        if ($this->placeholders($source) !== $this->placeholders($value)) {
+            $problems[] = 'Placeholders such as :name or {name} must stay exactly as in the English.';
+        }
+
+        return $problems;
+    }
+
+    /** @return list<string> non-empty lines */
+    private function lines(string $text): array
+    {
+        return array_values(array_filter(array_map('trim', explode("\n", $text)), fn ($l) => $l !== ''));
+    }
+
+    /** @return list<string> opening tag names, sorted */
+    private function tags(string $text): array
+    {
+        preg_match_all('/<\s*([a-z0-9]+)\b[^>]*>/i', $text, $m);
+        $tags = array_map('strtolower', $m[1]);
+        sort($tags);
+
+        return $tags;
+    }
+
+    private function hasUnsafeHtml(string $text): bool
+    {
+        preg_match_all('/<\s*\/?\s*([a-z0-9]+)/i', $text, $m);
+
+        foreach ($m[1] as $tag) {
+            if (! in_array(strtolower($tag), self::ALLOWED_TAGS, true)) {
+                return true;
+            }
+        }
+
+        return (bool) preg_match('/\son[a-z]+\s*=|javascript:|<\s*\/?\s*(script|style|iframe)/i', $text);
+    }
+
+    /** @return list<string> */
+    private function urls(string $text): array
+    {
+        preg_match_all('~https?://[^\s<>"\']+~i', $text, $m);
+
+        return array_values(array_unique($m[0]));
+    }
+
+    /** @return list<string> */
+    private function placeholders(string $text): array
+    {
+        preg_match_all('/(?<![\w:]):[a-z_]+\b|\{[a-z_]+\}|%[sd]/i', $text, $m);
+        $found = $m[0];
+        sort($found);
+
+        return $found;
+    }
+}

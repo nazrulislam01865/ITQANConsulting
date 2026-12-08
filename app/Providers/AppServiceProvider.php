@@ -3,7 +3,12 @@
 namespace App\Providers;
 
 use App\Mail\Transport\E2aTransport;
+use App\Models\FooterMenuItem;
+use App\Models\HomeSection;
+use App\Models\HomeSectionItem;
+use App\Models\NavigationMenuItem;
 use App\Models\SiteSetting;
+use App\Observers\TranslatableContentObserver;
 use App\Services\Admin\AdminNavigationService;
 use App\Services\Frontend\ItqanFrontendContentService;
 use App\Services\Frontend\SiteLayoutService;
@@ -42,10 +47,16 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimiting();
 
+        // English edits are tracked for translation (config/translation.php).
+        foreach ([HomeSection::class, HomeSectionItem::class, NavigationMenuItem::class, FooterMenuItem::class, SiteSetting::class] as $model) {
+            $model::observe(TranslatableContentObserver::class);
+        }
+
         View::composer('admin.partials.sidebar', function ($view): void {
             $service = app(AdminNavigationService::class);
             $view->with('adminHomeSections', $service->homeSections());
             $view->with('adminUnreadMessages', $service->unreadMessages());
+            $view->with('adminPendingTranslations', $service->pendingTranslations());
         });
 
         // Pages that use the site layout without a controller (the error pages)

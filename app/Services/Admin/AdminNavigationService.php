@@ -4,6 +4,8 @@ namespace App\Services\Admin;
 
 use App\Models\ContactSubmission;
 use App\Models\HomeSection;
+use App\Models\TranslationSuggestion;
+use App\Services\Translation\TranslationManager;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -27,6 +29,18 @@ class AdminNavigationService
                 ->get();
         } catch (Throwable) {
             return collect();
+        }
+    }
+
+    /** Translation suggestions waiting for an admin decision (all languages). */
+    public function pendingTranslations(): int
+    {
+        try {
+            return TranslationManager::ready() && Schema::hasTable('translation_suggestions')
+                ? TranslationSuggestion::query()->pending()->whereHas('source', fn ($q) => $q->where('active', true))->count()
+                : 0;
+        } catch (Throwable) {
+            return 0;
         }
     }
 

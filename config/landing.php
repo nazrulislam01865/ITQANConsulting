@@ -31,6 +31,10 @@
 | lines (one entry per line, shown as a list), pairs ("Heading | text" per
 | line), url, image, select.
 |
+| Translation: every text, textarea, html, lines and pairs field is translated
+| into Bangla and Chinese (config/translation.php). 'translate' => false keeps
+| a field English only, for example phone numbers.
+|
 */
 
 $buttonStyles = ['blue' => 'Blue', 'light' => 'White', 'outline' => 'Outline'];
@@ -211,7 +215,7 @@ return [
                 'logo' => [
                     'label' => 'Technology logo',
                     'fields' => [
-                        'title' => ['label' => 'Technology name', 'type' => 'text'],
+                        'title' => ['label' => 'Technology name', 'type' => 'text', 'translate' => false],
                         'image' => ['label' => 'Logo', 'type' => 'image', 'placeholder' => false, 'size' => '256 × 256 px · ratio 1:1 (square PNG)'],
                     ],
                 ],
@@ -394,7 +398,7 @@ return [
                 'title' => ['label' => 'Headline', 'type' => 'html'],
                 'lead' => ['label' => 'Text', 'type' => 'textarea'],
                 'settings.location' => ['label' => 'Location', 'type' => 'text'],
-                'settings.phones' => ['label' => 'WhatsApp numbers: "Link text | number", one per line', 'type' => 'pairs', 'help' => 'Each one shows as a link that opens a WhatsApp chat. Include the country code, for example: WhatsApp | +880 1742 110660'],
+                'settings.phones' => ['label' => 'WhatsApp numbers: "Link text | number", one per line', 'type' => 'pairs', 'translate' => false, 'help' => 'Each one shows as a link that opens a WhatsApp chat. Include the country code, for example: WhatsApp | +880 1742 110660'],
                 'settings.linkedin_text' => ['label' => 'LinkedIn link text', 'type' => 'text'],
                 'settings.linkedin_url' => ['label' => 'LinkedIn link', 'type' => 'url'],
                 'settings.facebook_text' => ['label' => 'Facebook link text', 'type' => 'text'],

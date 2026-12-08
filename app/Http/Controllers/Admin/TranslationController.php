@@ -1,0 +1,407 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Console\Commands\Translation\RetryFailedCommand;
+use App\Http\Controllers\Controller;
+use App\Models\Language;
+use App\Models\Translation;
+use App\Models\TranslationMemory;
+use App\Models\TranslationRequest;
+use App\Models\TranslationRevision;
+use App\Models\TranslationSource;
+use App\Models\TranslationSuggestion;
+use App\Services\Translation\TranslationApprovalService;
+use App\Services\Translation\TranslationConflict;
+use App\Services\Translation\TranslationManager;
+use App\Services\Translation\TranslationOverview;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
+
+/** Admin > Translations (spec 3.4): overview, all translations, review, memory. */
+class TranslationController extends Controller
+{
+    public const STATUSES = [
+        'all' => 'All',
+        'pending' => 'Waiting for review',
+        'outdated' => 'Outdated',
+        'missing' => 'Missing',
+        'queued' => 'Queued',
+        'failed' => 'Failed',
+        'current' => 'Up to date',
+    ];
+
+    public function __construct(
+        private readonly TranslationManager $manager,
+        private readonly TranslationApprovalService $approvals,
+    ) {
+    }
+
+    public function index(TranslationOverview $overview): View
+    {
+        abort_unless(TranslationManager::ready(), 500, 'Please run the database migrations first (php artisan migrate).');
+
+        return view('admin.translations.index', [
+            'rows' => $overview->perLanguage(),
+            'memory' => $overview->memory(),
+            'languages' => Language::query()->ordered()->get(),
+            'settings' => $this->settingsStatus(),
+            'groups' => $this->groups(),
+        ]);
+    }
+
+    public function updateLanguage(Request $request, Language $language): RedirectResponse
+    {
+        abort_if($language->code === config('translation.source_locale', 'en'), 404);
+
+        $language->forceFill(['auto_translate' => $request->boolean('auto_translate')])->save();
+
+        return $this->backToAlert()->with('status', $language->name . ': new translations are ' . ($language->auto_translate ? 'made automatically.' : 'no longer made.'));
+    }
+
+    public function list(Request $request): View
+    {
+        abort_unless(TranslationManager::ready(), 500, 'Please run the database migrations first (php artisan migrate).');
+
+        $languages = $this->targets();
+        $locale = $this->locale($request, $languages);
+        $status = array_key_exists((string) $request->query('status'), self::STATUSES) ? (string) $request->query('status') : 'all';
+        $group = (string) $request->query('group', '');
+        $search = trim((string) $request->query('q', ''));
+
+        $query = TranslationSource::query()
+            ->where('active', true)
+            ->when($group !== '', fn (Builder $q) => $q->where('group_key', $group))
+            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q
+                ->where('source_text', 'like', '%' . $search . '%')
+                ->orWhere('label', 'like', '%' . $search . '%')
+                ->orWhereHas('translations', fn (Builder $q) => $q->where('locale', $locale)->where('value', 'like', '%' . $search . '%'))));
+
+        $this->filterByStatus($query, $status, $locale);
+
+        $sources = $query->orderBy('group_key')->orderBy('id')->paginate(25)->withQueryString();
+        $this->attachState($sources->getCollection(), $locale);
+
+        return view('admin.translations.list', [
+            'sources' => $sources,
+            'languages' => $languages,
+            'locale' => $locale,
+            'status' => $status,
+            'group' => $group,
+            'search' => $search,
+            'groups' => $this->groups(),
+            'counts' => $this->statusCounts($locale, $group),
+        ]);
+    }
+
+    public function review(Request $request): View
+    {
+        $languages = $this->targets();
+        $locale = $this->locale($request, $languages);
+
+        $suggestions = TranslationSuggestion::query()
+            ->pending()
+            ->where('locale', $locale)
+            ->whereHas('source', fn (Builder $q) => $q->where('active', true))
+            ->with('source')
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $published = Translation::query()
+            ->where('locale', $locale)
+            ->whereIn('source_id', $suggestions->getCollection()->pluck('source_id'))
+            ->get()
+            ->keyBy('source_id');
+
+        return view('admin.translations.review', [
+            'suggestions' => $suggestions,
+            'published' => $published,
+            'languages' => $languages,
+            'locale' => $locale,
+            'pendingCounts' => $this->pendingCounts(),
+        ]);
+    }
+
+    public function show(Request $request, TranslationSource $source): View
+    {
+        $languages = $this->targets();
+        $locale = $this->locale($request, $languages);
+
+        $translation = Translation::query()->where('source_id', $source->id)->where('locale', $locale)->first();
+
+        return view('admin.translations.show', [
+            'source' => $source,
+            'languages' => $languages,
+            'locale' => $locale,
+            'translation' => $translation,
+            'suggestion' => TranslationSuggestion::query()->pending()->where('source_id', $source->id)->where('locale', $locale)->latest('id')->first(),
+            'lastRequest' => TranslationRequest::query()->where('source_id', $source->id)->where('locale', $locale)->latest('id')->first(),
+            'revisions' => $translation ? $translation->revisions()->with('author')->limit(20)->get() : collect(),
+            'pendingCounts' => TranslationSuggestion::query()->pending()->where('source_id', $source->id)
+                ->selectRaw('locale, count(*) as total')->groupBy('locale')->pluck('total', 'locale'),
+            'canGenerate' => $this->manager->enabled(),
+            'back' => $this->safeBack($request),
+        ]);
+    }
+
+    public function update(Request $request, TranslationSource $source, string $locale): RedirectResponse
+    {
+        $this->assertTarget($locale);
+
+        $data = $request->validate([
+            'value' => ['required', 'string', 'max:20000'],
+            'revision' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        return $this->attempt(
+            fn () => $this->approvals->saveManual($source, $locale, $data['value'], isset($data['revision']) ? (int) $data['revision'] : null, $request->user()?->id),
+            'Translation saved and published.',
+        );
+    }
+
+    public function decide(Request $request, TranslationSuggestion $suggestion): RedirectResponse
+    {
+        $data = $request->validate([
+            'decision' => ['required', Rule::in(['accept', 'edit', 'keep'])],
+            'value' => ['nullable', 'required_if:decision,edit', 'string', 'max:20000'],
+        ]);
+
+        $userId = $request->user()?->id;
+
+        return match ($data['decision']) {
+            'accept' => $this->attempt(fn () => $this->approvals->accept($suggestion, $userId), 'Suggestion accepted. It replaced the published translation.'),
+            'edit' => $this->attempt(fn () => $this->approvals->accept($suggestion, $userId, (string) $data['value']), 'Your edited translation replaced the published one.'),
+            'keep' => $this->attempt(fn () => $this->approvals->keepExisting($suggestion, $userId), 'Kept the existing translation. The suggestion was closed and will not be made again.'),
+        };
+    }
+
+    public function restore(Request $request, TranslationRevision $revision): RedirectResponse
+    {
+        return $this->attempt(
+            fn () => $this->approvals->restore($revision, $request->user()?->id),
+            'Version ' . $revision->revision . ' is live again (saved as a new version).',
+        );
+    }
+
+    public function regenerate(TranslationSource $source, string $locale): RedirectResponse
+    {
+        $this->assertTarget($locale);
+
+        if (! $this->manager->enabled()) {
+            return $this->backToAlert()->withErrors(['translation' => 'Making translations is switched off (TRANSLATION_ENABLED=false).']);
+        }
+
+        if (! $source->active) {
+            return $this->backToAlert()->withErrors(['translation' => 'This English field is empty or hidden, so it is not translated.']);
+        }
+
+        $this->manager->requestFresh($source, $locale);
+
+        return $this->backToAlert()->with('status', 'A fresh translation was requested. It appears here as a suggestion; the published text stays until you accept it.');
+    }
+
+    public function retry(TranslationRequest $translationRequest): RedirectResponse
+    {
+        if ($translationRequest->status !== TranslationRequest::FAILED) {
+            return $this->backToAlert()->withErrors(['translation' => 'Only failed work can be tried again.']);
+        }
+
+        if (! $this->manager->enabled()) {
+            return $this->backToAlert()->withErrors(['translation' => 'Making translations is switched off (TRANSLATION_ENABLED=false).']);
+        }
+
+        RetryFailedCommand::reset($translationRequest);
+        $this->manager->dispatch([$translationRequest]);
+
+        return $this->backToAlert()->with('status', 'Queued again.');
+    }
+
+    public function memory(Request $request): View
+    {
+        $search = trim((string) $request->query('q', ''));
+        $locale = (string) $request->query('locale', '');
+
+        $entries = TranslationMemory::query()
+            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q->where('source_text', 'like', '%' . $search . '%')->orWhere('value', 'like', '%' . $search . '%')))
+            ->when($locale !== '', fn (Builder $q) => $q->where('target_locale', $locale))
+            ->latest('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        return view('admin.translations.memory', [
+            'entries' => $entries,
+            'search' => $search,
+            'locale' => $locale,
+            'languages' => $this->targets(),
+        ]);
+    }
+
+    public function toggleMemory(TranslationMemory $memory): RedirectResponse
+    {
+        $memory->forceFill(['reusable' => ! $memory->reusable])->save();
+
+        return $this->backToAlert()->with('status', $memory->reusable
+            ? 'This saved translation may be reused again.'
+            : 'This saved translation will not be reused. It is kept for the record.');
+    }
+
+    /** @param callable():mixed $action */
+    private function attempt(callable $action, string $success): RedirectResponse
+    {
+        try {
+            $action();
+        } catch (TranslationConflict $e) {
+            return $this->backToAlert()->withInput()->withErrors(['translation' => $e->getMessage()]);
+        }
+
+        return $this->backToAlert()->with('status', $success);
+    }
+
+    /** Back to the same page, scrolled to the message, so the result is seen even on a phone. */
+    private function backToAlert(): RedirectResponse
+    {
+        return redirect()->to(strtok(url()->previous(), '#') . '#admin-alert');
+    }
+
+    /** @return Collection<int,Language> */
+    private function targets(): Collection
+    {
+        return Language::query()->targets()->ordered()->get();
+    }
+
+    private function locale(Request $request, Collection $languages): string
+    {
+        $locale = (string) $request->query('locale', '');
+
+        return $languages->contains('code', $locale) ? $locale : (string) ($languages->first()->code ?? 'bn');
+    }
+
+    private function assertTarget(string $locale): void
+    {
+        abort_unless(Language::query()->targets()->where('code', $locale)->exists(), 404);
+    }
+
+    private function filterByStatus(Builder $query, string $status, string $locale): void
+    {
+        $translated = fn (Builder $q) => $q->where('locale', $locale);
+
+        match ($status) {
+            'missing' => $query->whereDoesntHave('translations', $translated),
+            'current' => $query->whereHas('translations', fn (Builder $q) => $q->where('locale', $locale)->whereColumn('translations.source_hash', 'translation_sources.source_hash')),
+            'outdated' => $query->whereHas('translations', fn (Builder $q) => $q->where('locale', $locale)->whereColumn('translations.source_hash', '!=', 'translation_sources.source_hash')),
+            'pending' => $query->whereHas('suggestions', fn (Builder $q) => $q->where('locale', $locale)->where('status', TranslationSuggestion::PENDING)),
+            'queued' => $query->whereHas('requests', fn (Builder $q) => $q->where('locale', $locale)->whereIn('status', TranslationRequest::OPEN)),
+            'failed' => $query->whereHas('requests', fn (Builder $q) => $q->where('locale', $locale)->where('status', TranslationRequest::FAILED)
+                ->whereColumn('translation_requests.source_version', 'translation_sources.source_version')),
+            default => null,
+        };
+    }
+
+    /** @return array<string,int> */
+    private function statusCounts(string $locale, string $group): array
+    {
+        $counts = [];
+
+        foreach (array_keys(self::STATUSES) as $status) {
+            $query = TranslationSource::query()->where('active', true)->when($group !== '', fn (Builder $q) => $q->where('group_key', $group));
+            $this->filterByStatus($query, $status, $locale);
+            $counts[$status] = $query->count();
+        }
+
+        return $counts;
+    }
+
+    /** Loads the translation, waiting suggestion and newest work of each source in a few queries. */
+    private function attachState(Collection $sources, string $locale): void
+    {
+        $ids = $sources->pluck('id');
+
+        $translations = Translation::query()->where('locale', $locale)->whereIn('source_id', $ids)->get()->keyBy('source_id');
+        $suggestions = TranslationSuggestion::query()->pending()->where('locale', $locale)->whereIn('source_id', $ids)->get()->keyBy('source_id');
+        $requests = TranslationRequest::query()->where('locale', $locale)->whereIn('source_id', $ids)->orderBy('id')->get()->keyBy('source_id');
+
+        foreach ($sources as $source) {
+            $translation = $translations->get($source->id);
+            $suggestion = $suggestions->get($source->id);
+            $request = $requests->get($source->id);
+
+            $source->setAttribute('current_translation', $translation);
+            $source->setAttribute('pending_suggestion', $suggestion);
+            $source->setAttribute('state', self::state($source, $translation, $suggestion, $request));
+        }
+    }
+
+    /** Where a translation came from, in plain words. */
+    public static function originLabel(?string $origin): string
+    {
+        return [
+            'ai' => 'AI translation',
+            'fake' => 'Demo text',
+            'memory' => 'From saved memory',
+            'history' => 'Earlier approved version',
+            'manual' => 'Written by an admin',
+            'restored' => 'Restored older version',
+        ][$origin] ?? ucfirst((string) $origin);
+    }
+
+    public static function state(TranslationSource $source, ?Translation $translation, ?TranslationSuggestion $suggestion, ?TranslationRequest $request): string
+    {
+        return match (true) {
+            $suggestion !== null => 'pending',
+            $request && $request->source_version === $source->source_version && $request->status === TranslationRequest::FAILED => 'failed',
+            $request && in_array($request->status, TranslationRequest::OPEN, true) => 'queued',
+            $translation && $translation->isCurrentFor($source) => 'current',
+            $translation !== null => 'outdated',
+            default => 'missing',
+        };
+    }
+
+    /** @return array<string,string> group key => readable name */
+    private function groups(): array
+    {
+        $names = ['header_menu' => 'Header menu', 'footer_menu' => 'Footer menu', 'site_settings' => 'Site settings'];
+
+        foreach (config('landing.sections', []) as $key => $section) {
+            $names[$key] = 'Home › ' . ($section['admin_title'] ?? $key);
+        }
+
+        $used = TranslationSource::query()->where('active', true)->distinct()->pluck('group_key')->filter()->all();
+
+        return collect($names)->filter(fn ($name, $key) => in_array($key, $used, true))->all();
+    }
+
+    /** @return array<string,int> */
+    private function pendingCounts(): array
+    {
+        return TranslationSuggestion::query()->pending()
+            ->whereHas('source', fn (Builder $q) => $q->where('active', true))
+            ->selectRaw('locale, count(*) as total')->groupBy('locale')->pluck('total', 'locale')->map(fn ($n) => (int) $n)->all();
+    }
+
+    /** @return array<string,mixed> what the admin may see about the setup (never the key itself) */
+    private function settingsStatus(): array
+    {
+        $key = (string) config('translation.api.key');
+
+        return [
+            'enabled' => $this->manager->enabled(),
+            'driver' => (string) config('translation.driver'),
+            'model' => config('translation.api.model'),
+            'key_set' => $key !== '',
+            'key_hint' => $key !== '' ? '…' . substr($key, -4) : null,
+            'queue' => config('translation.queue.connection') ?: config('queue.default'),
+        ];
+    }
+
+    private function safeBack(Request $request): string
+    {
+        $back = (string) $request->query('back', '');
+
+        return str_starts_with($back, url('/admin/translations')) ? $back : route('admin.translations.list', ['locale' => $request->query('locale')]);
+    }
+}
