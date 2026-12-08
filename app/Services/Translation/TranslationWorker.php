@@ -37,6 +37,11 @@ class TranslationWorker
         }
 
         $request = TranslationRequest::query()->with('source')->findOrFail($requestId);
+
+        // One tracking ID for this piece of work, kept across all its tries (API standard item 33).
+        if ($request->correlation_id === null) {
+            $request->forceFill(['correlation_id' => (string) Str::uuid()])->saveQuietly();
+        }
         $source = $request->source;
 
         if (! $source || ! $source->active) {
@@ -75,7 +80,7 @@ class TranslationWorker
             } catch (Throwable $e) {
                 Log::warning('Translation request ' . $request->id . ' failed: ' . $e::class);
 
-                return $this->fail($request, $token, new TranslationProviderException('Unexpected error: ' . Str::limit($e->getMessage(), 200), true));
+                return $this->fail($request, $token, new TranslationProviderException('Unexpected error: ' . Str::limit($e->getMessage(), 200), category: 'unexpected'));
             }
         }
 
@@ -134,7 +139,7 @@ class TranslationWorker
         $lock = Cache::lock('translation-memory:' . $memoryKey, (int) config('translation.lease_seconds', 120));
 
         if (! $lock->block(15)) {
-            throw new TranslationProviderException('Another worker is translating the same text. Will try again.', true, 30);
+            throw new TranslationProviderException('Another worker is translating the same text. Will try again.', true, 30, 'busy', deferred: true);
         }
 
         try {
@@ -154,20 +159,24 @@ class TranslationWorker
                 ]],
                 config('translation.source_locale', 'en'),
                 $request->locale,
-                ['glossary' => config('translation.glossary', [])]
+                [
+                    'glossary' => config('translation.glossary', []),
+                    'correlation_id' => $request->correlation_id,
+                    'reference' => 'translation_request:' . $request->id . ' (' . $request->locale . ')',
+                ]
             );
 
             $value = $result['items']['s' . $source->id] ?? null;
 
             if (! is_string($value) || count($result['items']) !== 1) {
-                throw new TranslationProviderException('The translator did not return the requested item.');
+                throw new TranslationProviderException('The translator did not return the requested item.', category: 'invalid_response');
             }
 
             $value = str_replace(["\r\n", "\r"], "\n", trim($value));
             $problems = $this->validator->problems($source->source_text, $value, $source->content_format, $request->locale);
 
             if ($problems !== []) {
-                throw new TranslationProviderException('The translation was rejected: ' . implode(' ', $problems));
+                throw new TranslationProviderException('The translation was rejected: ' . implode(' ', $problems), category: 'rejected');
             }
 
             $origin = $result['provider'] === 'fake' ? 'fake' : 'ai';
@@ -281,6 +290,7 @@ class TranslationWorker
             'memory_key' => $memoryKey,
             'usage' => $usage,
             'error' => null,
+            'error_category' => null,
             'lease_token' => null,
             'lease_expires_at' => null,
             'completed_at' => now(),
@@ -306,35 +316,36 @@ class TranslationWorker
         return $updated ? ($result ?? $status) : 'lost-lease';
     }
 
-    /** Temporary problems are tried again later with a growing wait; others fail straight away. */
+    /**
+     * Deferred work (translator switched off, paused, over budget, busy) waits
+     * and is tried again later without counting as a try. Anything else has
+     * already had its automatic retries inside ApiClient, so it is marked
+     * failed: kept for checking, shown on the notice board, and retried by an
+     * admin ("Try again") or translation:retry-failed (API standard items 7, 11, 28).
+     */
     private function fail(TranslationRequest $request, string $token, TranslationProviderException $e): string
     {
-        $attempts = TranslationRequest::query()->whereKey($request->id)->value('attempts') ?? 1;
-        $retry = $e->temporary && $attempts < (int) config('translation.max_attempts', 3);
-        $wait = $e->retryAfterSeconds ?? (60 * $attempts * $attempts);
+        $update = [
+            'error' => Str::limit($e->getMessage(), 1000),
+            'error_category' => $e->category ?? ($e->temporary ? 'unexpected' : 'rejected'),
+            'lease_token' => null,
+            'lease_expires_at' => null,
+            'updated_at' => now(),
+        ];
 
-        TranslationRequest::query()
-            ->whereKey($request->id)
-            ->where('lease_token', $token)
-            ->update([
-                'status' => $retry ? TranslationRequest::PENDING : TranslationRequest::FAILED,
-                'next_retry_at' => $retry ? now()->addSeconds($wait) : null,
-                'error' => Str::limit($e->getMessage(), 1000),
-                'lease_token' => null,
-                'lease_expires_at' => null,
-                'updated_at' => now(),
-            ]);
-
-        if ($retry) {
-            $job = \App\Jobs\Translation\GenerateTranslation::dispatch($request->id)
-                ->onQueue(config('translation.queue.name', 'translations'))
-                ->delay(now()->addSeconds($wait));
-
-            if ($connection = config('translation.queue.connection')) {
-                $job->onConnection($connection);
-            }
+        if ($e->deferred) {
+            $update += [
+                'status' => TranslationRequest::PENDING,
+                'next_retry_at' => now()->addSeconds(max(30, $e->retryAfterSeconds ?? 300)),
+                'attempts' => DB::raw('CASE WHEN attempts > 0 THEN attempts - 1 ELSE 0 END'),
+            ];
+        } else {
+            $update += ['status' => TranslationRequest::FAILED, 'next_retry_at' => null];
         }
 
-        return $retry ? 'retry' : 'failed';
+        TranslationRequest::query()->whereKey($request->id)->where('lease_token', $token)->update($update);
+
+        // The scheduled safety net (DispatchPendingTranslations) picks deferred work up again when it is due.
+        return $e->deferred ? 'deferred' : 'failed';
     }
 }

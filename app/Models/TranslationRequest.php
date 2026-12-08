@@ -34,6 +34,8 @@ class TranslationRequest extends Model
         'lease_expires_at',
         'next_retry_at',
         'error',
+        'error_category',
+        'correlation_id',
         'usage',
         'completed_at',
     ];

@@ -18,7 +18,8 @@ class BackfillCommand extends Command
     protected $signature = 'translation:backfill
         {--dry-run : Only show what would be queued; change nothing}
         {--missing-only : Only queue missing work (this is always the case; kept for the guide)}
-        {--locale= : Only this language, for example bn or zh-CN}';
+        {--locale= : Only this language, for example bn or zh-CN}
+        {--limit= : Queue at most this many translations (a small test batch); run again for the rest}';
 
     protected $description = 'Queue translations for English that has none yet';
 
@@ -41,6 +42,8 @@ class BackfillCommand extends Command
         }
 
         $locales = $locale ? [$locale] : null;
+        $limit = $this->option('limit') !== null ? max(1, (int) $this->option('limit')) : null;
+        $limitReached = false;
         $fields = $registry->all();
         $counts = ['fields' => count($fields), 'registered' => 0, 'queued' => 0, 'skipped' => 0];
         $perLocale = [];
@@ -76,6 +79,11 @@ class BackfillCommand extends Command
                     ->where('source_key', $field->sourceKey)
                     ->where('field', $field->field)
                     ->firstOrFail();
+                if ($limit !== null && $counts['queued'] >= $limit) {
+                    $limitReached = true;
+                    continue;
+                }
+
                 $created = $manager->queueMissing($source, $locales);
                 $manager->dispatch($created);
                 $missing = array_map(fn ($r) => $r->locale, $created);
@@ -89,6 +97,10 @@ class BackfillCommand extends Command
 
         $this->table(['Language', $dryRun ? 'Would queue' : 'Queued'], collect($perLocale)->map(fn ($n, $code) => [$code, $n])->values()->all() ?: [['—', 0]]);
         $this->line('Fields checked: ' . $counts['fields'] . ' (' . $counts['skipped'] . ' skipped: empty, hidden or only numbers).');
+
+        if ($limitReached) {
+            $this->warn('Stopped at the limit of ' . $limit . '. Check the results in Admin > Translations, then run the command again for the rest.');
+        }
 
         if ($dryRun) {
             $this->line('Dry run: nothing was saved, queued or sent to the translator.');

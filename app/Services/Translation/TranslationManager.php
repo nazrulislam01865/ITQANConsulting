@@ -11,6 +11,7 @@ use App\Models\TranslationRequest;
 use App\Models\TranslationSource;
 use App\Models\TranslationSuggestion;
 use App\Services\Translation\Providers\FakeTranslationProvider;
+use App\Services\Translation\Providers\OpenAiTranslationProvider;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -57,8 +58,12 @@ class TranslationManager
     {
         return match (config('translation.driver')) {
             'fake' => app(FakeTranslationProvider::class),
+            'openai' => app(OpenAiTranslationProvider::class),
             default => throw new TranslationProviderException(
-                'The translator "' . config('translation.driver') . '" is not set up yet. Use TRANSLATION_DRIVER=fake until step 3.'
+                'The translator "' . config('translation.driver') . '" is not known. Use TRANSLATION_DRIVER=openai or fake.',
+                category: 'not_configured',
+                deferred: true,
+                retryAfterSeconds: 3600,
             ),
         };
     }

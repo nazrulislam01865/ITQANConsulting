@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\InsightController as AdminInsightController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\TranslationController;
+use App\Http\Controllers\Admin\TranslatorApiController;
 use App\Http\Controllers\Admin\ContactSubmissionController as AdminContactSubmissionController;
 use App\Http\Controllers\Frontend\InsightController;
 use App\Http\Controllers\Frontend\PageController;
@@ -110,6 +111,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('/suggestions/{suggestion}', [TranslationController::class, 'decide'])->name('decide');
             Route::post('/revisions/{revision}/restore', [TranslationController::class, 'restore'])->name('restore');
             Route::post('/work/{translationRequest}/retry', [TranslationController::class, 'retry'])->name('retry');
+            Route::post('/work/retry-failed', [TranslatorApiController::class, 'retryFailed'])->name('retry-failed');
+            Route::get('/translator', [TranslatorApiController::class, 'show'])->name('translator');
+            Route::put('/translator', [TranslatorApiController::class, 'update'])->name('translator.update');
+            Route::post('/translator/switch', [TranslatorApiController::class, 'toggle'])->name('translator.toggle');
+            Route::post('/translator/resume', [TranslatorApiController::class, 'resume'])->name('translator.resume');
+            Route::post('/translator/test', [TranslatorApiController::class, 'test'])->middleware('throttle:6,1')->name('translator.test');
         });
 
         Route::get('/home', [HomePageController::class, 'index'])->name('home.index');

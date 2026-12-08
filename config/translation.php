@@ -22,7 +22,7 @@ return [
     'enabled' => (bool) env('TRANSLATION_ENABLED', false),
 
     // "fake" makes clearly marked demo text for free, to try the workflow.
-    // "openai" is the real translator; its adapter is added in step 3.
+    // "openai" is the real translator (OpenAI Chat Completions, model below).
     'driver' => env('TRANSLATION_DRIVER', 'fake'),
 
     'source_locale' => 'en',
@@ -31,10 +31,9 @@ return [
         'key' => env('TRANSLATION_API_KEY'),
         'url' => env('TRANSLATION_API_URL', 'https://api.openai.com/v1/chat/completions'),
         'model' => env('TRANSLATION_API_MODEL'),
-        'connect_timeout' => 5,
-        'timeout' => 45,
-        // The key is only ever sent to these hosts, over HTTPS.
-        'allowed_hosts' => ['api.openai.com'],
+        // Time limits, retries, allowed hosts, circuit breaker and alerts:
+        // config/integrations.php ('openai_translation'). Owner, alert email,
+        // budget and prices: Admin > Translations > Translator.
     ],
 
     'queue' => [
@@ -44,10 +43,8 @@ return [
     ],
 
     // A job claims a request for this many seconds; an abandoned claim is picked up again after it.
-    'lease_seconds' => 120,
-
-    // Tries for temporary errors (time-outs, rate limits) before a request is marked failed.
-    'max_attempts' => 3,
+    // Longer than the API deadline in config/integrations.php.
+    'lease_seconds' => 240,
 
     // Words the translator must keep exactly as written.
     'glossary' => [

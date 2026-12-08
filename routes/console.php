@@ -11,3 +11,6 @@ Artisan::command('inspire', function () {
 
 // Translation safety net: queues translation work that is due but has no job.
 Schedule::job(new DispatchPendingTranslations())->everyFiveMinutes()->withoutOverlapping();
+
+// Outside API call logs are kept for 90 days (config/integrations.php).
+Schedule::command('api:prune-logs')->dailyAt('03:15')->withoutOverlapping();

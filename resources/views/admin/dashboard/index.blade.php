@@ -11,6 +11,25 @@
   <a class="btn" href="{{ route('home') }}" target="_blank" rel="noopener">View website ↗</a>
 </div>
 
+@php
+  $apiProblems = app(\App\Services\Integrations\TranslatorStatus::class)->counts();
+@endphp
+@if($apiProblems['critical'] + $apiProblems['failed'] > 0)
+  {{-- API problems must never go unnoticed (API standard item 6) --}}
+  <a class="api-notice is-critical api-dashboard-notice" href="{{ route('admin.translations.translator') }}" role="alert">
+    <span class="api-notice-level">Needs attention</span>
+    <div>
+      @php
+        $apiParts = array_filter([
+          $apiProblems['critical'] > 0 ? $apiProblems['critical'] . ' serious ' . \Illuminate\Support\Str::plural('problem', $apiProblems['critical']) : null,
+          $apiProblems['failed'] > 0 ? $apiProblems['failed'] . ' failed ' . \Illuminate\Support\Str::plural('translation', $apiProblems['failed']) : null,
+        ]);
+      @endphp
+      <strong>Translator:</strong> {{ implode(' · ', $apiParts) }}. Open the notice board →
+    </div>
+  </a>
+@endif
+
 <h3 class="dashboard-group">Content</h3>
 <div class="grid three">
   <a class="card dashboard-card" href="{{ route('admin.home.index') }}">

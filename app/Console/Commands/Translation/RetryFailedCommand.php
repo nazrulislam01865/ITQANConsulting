@@ -40,6 +40,7 @@ class RetryFailedCommand extends Command
             'attempts' => 0,
             'next_retry_at' => null,
             'error' => null,
+            'error_category' => null,
             'lease_token' => null,
             'lease_expires_at' => null,
         ])->save();

@@ -9,7 +9,7 @@ English is the original. Bangla (`bn`) and Simplified Chinese (`zh-CN`) copies a
 | 1. Foundation | 7 tables (`languages`, `translation_sources`, `translations`, `translation_memory`, `translation_suggestions`, `translation_revisions`, `translation_requests`), the language list, the field registry and `translation:audit`. |
 | 2. Engine and admin | Change tracking, the queue worker, memory reuse, the checker, the demo translator, and the admin screens (Overview, Review, All translations, Memory). |
 | 4. On the website | `/bn` and `/zh-cn` show the published translations (never the ones waiting for review). A field with no translation stays in English. The header language menu links to them; a language not yet shown on the website is "Coming soon" for visitors and "Preview" for admins. |
-| 3. Real translator | Next: the OpenAI adapter, a small test batch, then the first full run after you approve the cost. |
+| 3. Real translator | OpenAI (`TRANSLATION_DRIVER=openai`) through one shared API layer that follows the ITQAN API standard: retries with waits, time limits, a call log with tracking IDs, tokens and cost, a monthly budget, a circuit breaker, email alerts, a notice board, a connection test, and an on/off switch. See `API_STANDARD_TRANSLATION.md` and `API_INVENTORY.md`. |
 
 ## What gets translated
 
@@ -46,6 +46,9 @@ Run these in the project folder.
 | `php artisan translation:backfill --locale=bn` | The same, for one language only. |
 | `php artisan translation:status` | Counts per language: up to date, outdated, missing, waiting for review, queued, failed. |
 | `php artisan translation:retry-failed` | Queues failed work again. |
+| `php artisan translation:test-connection` | Checks the key and model. Free; translates nothing. |
+| `php artisan translation:estimate` | Rough tokens and cost of everything still missing. Changes and sends nothing. |
+| `php artisan translation:backfill --limit=10` | A small test batch: queues at most 10, then stops. |
 | `php artisan translation:clear-fake` | Deletes the demo text made while trying the workflow. Run it before the first real run. |
 
 ## Trying it locally with the demo translator
@@ -60,6 +63,18 @@ TRANSLATION_QUEUE_CONNECTION=sync
 
 `sync` makes each translation straight away, so you need no background worker on your PC. The demo translator does not translate. It writes `[বাংলা ডেমো]` or `[中文演示]` in front of the English, so demo text is easy to spot. It is never reused once the real translator is on.
 
+## Switching on the real translator (your PC first)
+
+1. `php artisan migrate` (adds the API tables).
+2. In `.env`: `TRANSLATION_DRIVER=openai`, `TRANSLATION_API_KEY=` your key, `TRANSLATION_API_MODEL=gpt-6-luna`. Then `php artisan config:clear`.
+3. Admin › Translations › **Translator**: fill in Settings (owner, alert email, budget, the model's two prices from OpenAI's pricing page) and press **Test connection**.
+4. `php artisan translation:clear-fake` removes the demo text.
+5. `php artisan translation:estimate` shows the rough cost.
+6. `php artisan translation:backfill --limit=10`, then check the 10 results in Admin › Translations and the cost on the Translator page.
+7. When happy: `php artisan translation:backfill` for the rest.
+
+If anything goes wrong it shows on the Translator page's notice board (and by email for serious problems). **Switch off** there stops all calls at once.
+
 ## On the live server
 
-Until step 3, leave `TRANSLATION_ENABLED=false` (the default). The deploy guide's normal `php artisan migrate --force` creates the tables and the three languages, and English edits are tracked from then on. Nothing is queued and nothing is sent anywhere.
+Leave `TRANSLATION_ENABLED=false` (the default) until the real translator has been checked on your PC; the live steps will be given separately (a queue worker is needed there). The deploy guide's normal `php artisan migrate --force` creates the tables and the three languages, and English edits are tracked from then on. Nothing is queued and nothing is sent anywhere.

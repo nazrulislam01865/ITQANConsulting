@@ -12,6 +12,10 @@
 
 @include('admin.translations.partials.nav')
 
+@if($board['notices'] !== [] || $board['failedTotal'] > 0)
+  @include('admin.translations.partials.notice-board', $board + ['compact' => true])
+@endif
+
 <section class="card tr-setup" aria-labelledby="tr-setup-title">
   <h3 id="tr-setup-title">Setup</h3>
   <dl class="tr-setup-list">
@@ -38,7 +42,7 @@
     </div>
     <div>
       <dt>Background queue</dt>
-      <dd>{{ $settings['queue'] }}</dd>
+      <dd>{{ $settings['queue'] }} <a class="help" href="{{ route('admin.translations.translator') }}">Health, costs and settings →</a></dd>
     </div>
   </dl>
 </section>

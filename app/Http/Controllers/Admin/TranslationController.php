@@ -52,7 +52,29 @@ class TranslationController extends Controller
             'languages' => Language::query()->ordered()->get(),
             'settings' => $this->settingsStatus(),
             'groups' => $this->groups(),
+            'board' => $this->board(),
         ]);
+    }
+
+    /** Data for the short notice board on the overview. */
+    private function board(): array
+    {
+        $status = app(\App\Services\Integrations\TranslatorStatus::class);
+
+        if (! \App\Services\Integrations\TranslatorStatus::ready()) {
+            return ['notices' => [], 'failed' => collect(), 'failedTotal' => 0, 'waiting' => 0, 'integration' => null];
+        }
+
+        $integration = $status->integration();
+        $notices = array_values(array_filter($status->notices($integration), fn (array $n) => $n['level'] === 'critical'));
+
+        return [
+            'notices' => $notices,
+            'failed' => $status->failedQuery()->limit(3)->get(),
+            'failedTotal' => $status->failedQuery()->count(),
+            'waiting' => $status->waitingCount(),
+            'integration' => $integration,
+        ];
     }
 
     public function updateLanguage(Request $request, Language $language): RedirectResponse

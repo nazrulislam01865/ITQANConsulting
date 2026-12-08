@@ -810,3 +810,46 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .tr-back{display:flex;flex-wrap:wrap;gap:8px 20px}
 .tr-back a{display:inline-flex;align-items:center;min-height:36px}
 .tr-back a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* Translator API: status, notice board, health, settings, activity log (API standard) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.api-status,.api-board,.api-grid,.api-log,.api-changes{margin-bottom:16px}
+.api-status-head,.api-board-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.api-status-head h3{margin:6px 0 0}.api-status-head .tr-state{font-size:.85rem}
+.api-board.has-problems{border-color:rgba(255,92,108,.38)}
+.api-board-head h3{margin-bottom:4px}
+.api-notice{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;margin-bottom:10px;line-height:1.55;font-size:.88rem;color:#f1f5f9;border:1px solid rgba(245,166,35,.35);background:rgba(245,166,35,.09)}
+.api-notice.is-critical{border-color:rgba(255,92,108,.45);background:rgba(255,92,108,.1)}
+.api-notice-level{flex:none;padding:3px 9px;border-radius:999px;font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;background:rgba(245,166,35,.9);color:#1d1203}
+.api-notice.is-critical .api-notice-level{background:#ff5c6c;color:#1c0306}
+.api-dashboard-notice{margin-bottom:20px;transition:border-color .2s ease,background .2s ease}
+.api-dashboard-notice:hover{background:rgba(255,92,108,.16)}
+.api-failures{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:10px}
+.api-failure{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px;border-radius:16px;border:1px solid var(--admin-line);background:rgba(5,7,19,.45)}
+.api-failure-main{min-width:0}
+.api-failure-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px!important;color:#fff!important;font-weight:800}
+.api-failure-title a{color:var(--admin-blue-2);overflow-wrap:anywhere}
+.api-failure-reason{margin:0 0 6px!important;font-size:.86rem;overflow-wrap:anywhere}
+.api-failure .tr-meta{margin:0}
+.api-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.78rem;color:#bfeeff}
+.api-stats{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.api-stats li{padding:12px;border-radius:14px;background:rgba(5,7,19,.45);border:1px solid var(--admin-line);display:grid;gap:4px}
+.api-stats strong{font-family:"Space Grotesk",Inter,sans-serif;font-size:1.35rem;line-height:1.1;color:#fff;overflow-wrap:anywhere}
+.api-stats span{font-size:.74rem;color:var(--admin-muted);line-height:1.35}
+.api-budget.is-high span{background:linear-gradient(90deg,#f5a623,#ff5c6c)}
+.api-settings h3{font-family:"Space Grotesk",Inter,sans-serif;font-size:1.35rem;letter-spacing:-.04em;margin:0 0 6px}
+.api-settings>.help{margin:0 0 16px}
+.api-settings .field{align-content:start}
+.api-label{font-weight:900;font-size:.82rem;color:#eef6ff}
+.api-price-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.api-table td .help{display:block;margin-top:4px}
+.api-table td .tr-state{white-space:nowrap}
+@media(max-width:1000px){.api-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .api-failure{flex-direction:column;align-items:stretch}
+  .api-failure form .btn{width:100%}
+  .api-board-head form,.api-board-head form .btn{width:100%}
+  .api-status-head .button-row{width:100%;display:grid;grid-template-columns:1fr}
+  .api-status-head .button-row .btn{width:100%}
+  .api-notice{flex-direction:column;gap:8px}
+}

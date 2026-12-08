@@ -21,7 +21,8 @@ class GenerateTranslation implements ShouldQueue
     // Retries are handled by the request itself (with waits), not by the queue.
     public int $tries = 1;
 
-    public int $timeout = 60;
+    // Longer than the API deadline (config/integrations.php), so a call with its retries can finish.
+    public int $timeout = 210;
 
     public function __construct(public readonly int $requestId)
     {
