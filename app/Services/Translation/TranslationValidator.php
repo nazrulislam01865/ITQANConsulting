@@ -27,7 +27,10 @@ class TranslationValidator
             return ['The translation is empty.'];
         }
 
-        if (isset(self::SCRIPTS[$locale]) && TranslatableField::textHasWords($source)
+        // Names, brands and web addresses are rightly kept exactly as in English.
+        $keptAsIs = trim($value) === trim(str_replace(["\r\n", "\r"], "\n", $source)) && $this->looksLikeName($source);
+
+        if (isset(self::SCRIPTS[$locale]) && TranslatableField::textHasWords($source) && ! $keptAsIs
             && ! preg_match(self::SCRIPTS[$locale], strip_tags($value))) {
             $problems[] = 'It does not look like ' . ($locale === 'bn' ? 'Bangla' : 'Chinese') . ' text.';
         }
@@ -120,5 +123,33 @@ class TranslationValidator
         sort($found);
 
         return $found;
+    }
+
+    /**
+     * A short name, brand or web address ("Md. Rafiqul Islam", "Fleetman PLUS",
+     * "pmwaypoint.com", "LinkedIn ↗"): every word is capitalised, a number,
+     * a symbol or a web address. A normal sentence ("Hello there") is not.
+     */
+    private function looksLikeName(string $source): bool
+    {
+        $words = preg_split('/\s+/u', trim(strip_tags($source)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if ($words === [] || count($words) > 6) {
+            return false;
+        }
+
+        foreach ($words as $word) {
+            $word = trim($word, ".,;:!?()\"'");
+            $ok = $word === ''
+                || ! preg_match('/\p{L}/u', $word)                       // numbers, ©, ↗, &
+                || preg_match('/^\p{Lu}/u', $word)                        // Capitalised
+                || preg_match('/^[\w-]+(\.[\w-]+)+(\/\S*)?$/u', $word);   // web address
+
+            if (! $ok) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

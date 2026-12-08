@@ -173,6 +173,11 @@ class TranslationEngineTest extends TranslationTestCase
         $this->assertNotSame([], $validator->problems('One<br>Two', 'এক দুই', 'html', 'bn'), 'lost <br>');
         $this->assertNotSame([], $validator->problems("A\nB", 'এক', 'lines', 'bn'), 'lost a line');
         $this->assertNotSame([], $validator->problems('Hello there', 'Hello there', 'text', 'bn'), 'not Bangla');
+        foreach (['pmwaypoint.com', 'Fleetman PLUS', 'Md. Rafiqul Islam', 'LinkedIn ↗', '© 2026 ITQAN Consulting.', 'HTML, CSS, JavaScript', 'Md Aminul Islam, PMP®'] as $name) {
+            $this->assertSame([], $validator->problems($name, $name, 'text', 'bn'), 'names may stay as they are: ' . $name);
+            $this->assertSame([], $validator->problems($name, $name, 'text', 'zh-CN'), 'names may stay as they are: ' . $name);
+        }
+        $this->assertNotSame([], $validator->problems('Fleetman PLUS', 'Fleetman', 'text', 'bn'), 'changed but still not Bangla');
         $this->assertNotSame([], $validator->problems('Hi', '你好<script>x</script>', 'text', 'zh-CN'), 'unsafe html');
         $this->assertNotSame([], $validator->problems('See https://itqan.com now', '查看 现在', 'text', 'zh-CN'), 'lost link');
     }
