@@ -503,6 +503,62 @@
     });
   }
 
+  // About: journey timeline controls and the number count-up -----------------
+  var aboutReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var timeline = document.querySelector('[data-timeline]');
+
+  if (timeline) {
+    var tlWindow = timeline.querySelector('[data-timeline-window]');
+    var tlItems = Array.prototype.slice.call(tlWindow.querySelectorAll('li'));
+    var tlPrev = timeline.querySelector('[data-timeline-prev]');
+    var tlNext = timeline.querySelector('[data-timeline-next]');
+    var tlPosition = timeline.querySelector('[data-timeline-position]');
+
+    var syncTimeline = function () {
+      var max = Math.max(0, tlWindow.scrollHeight - tlWindow.clientHeight);
+      var top = tlWindow.getBoundingClientRect().top;
+      var atEnd = tlWindow.scrollTop >= max - 2;
+      var active = atEnd ? tlItems[tlItems.length - 1] : tlItems.find(function (item) {
+        return item.getBoundingClientRect().bottom > top + 30;
+      });
+
+      tlPrev.disabled = tlWindow.scrollTop <= 2;
+      tlNext.disabled = atEnd;
+      tlPosition.value = (tlItems.indexOf(active) + 1) + ' / ' + tlItems.length;
+      tlItems.forEach(function (item) { item.classList.toggle('active', item === active); });
+    };
+    var stepTimeline = function (direction) {
+      tlWindow.scrollBy({ top: direction * Math.max(100, tlWindow.clientHeight * 0.65), behavior: aboutReduced.matches ? 'auto' : 'smooth' });
+    };
+
+    tlPrev.addEventListener('click', function () { stepTimeline(-1); });
+    tlNext.addEventListener('click', function () { stepTimeline(1); });
+    tlWindow.addEventListener('scroll', syncTimeline, { passive: true });
+    if ('ResizeObserver' in window) new ResizeObserver(syncTimeline).observe(tlWindow);
+    syncTimeline();
+  }
+
+  if (!aboutReduced.matches && 'IntersectionObserver' in window) {
+    var countObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        countObserver.unobserve(entry.target);
+        var el = entry.target;
+        var end = Number(el.getAttribute('data-count'));
+        var suffix = el.getAttribute('data-suffix') || '';
+        var start = performance.now();
+        var frame = function (now) {
+          var time = Math.min(1, (now - start) / 650);
+          el.textContent = Math.round(end * (1 - Math.pow(1 - time, 3))) + suffix;
+          if (time < 1) requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      });
+    }, { threshold: 0.6 });
+
+    document.querySelectorAll('[data-count]').forEach(function (el) { countObserver.observe(el); });
+  }
+
   // Reduced motion and the hero video ---------------------------------------
   // Like the prototype: the video file loads only when the hero is visible,
   // and everything pauses when the visitor's system asks for less motion.

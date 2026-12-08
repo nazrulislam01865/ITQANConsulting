@@ -1,62 +1,120 @@
+{{--
+  About: headline and photo, how we started, mission and vision, the journey timeline,
+  ITQAN in numbers, and what to expect. The photo is the upload from Admin > Home Page,
+  else the placeholder. Timeline controls and the number count-up live in site.js.
+--}}
+@php
+  $about = $section['settings'];
+  $milestones = $section['items']['milestone'] ?? [];
+@endphp
 <section class="section paper about-section" id="about">
   <div class="wrap">
-    <div class="about-story">
-      <div class="about-story-copy">
+    <div class="about-hero">
+      <div class="about-hero-copy">
         @if(!empty($section['label']))
           <p class="eyebrow"><i></i>{{ $section['label'] }}</p>
         @endif
         <h2>{!! $section['title'] !!}</h2>
         @if(!empty($section['lead']))
-          <p>{{ $section['lead'] }}</p>
+          <p class="about-intro">{{ $section['lead'] }}</p>
         @endif
         @include('frontend.partials.site.download', ['section' => $section])
       </div>
 
       <figure class="about-photo">
-        @if(!empty($section['settings']['image']))
-          <img src="{{ $section['settings']['image'] }}" alt="" loading="lazy">
+        @if(!empty($about['image']))
+          <img src="{{ $about['image'] }}" alt="" width="1200" height="750" loading="lazy">
         @endif
-        @if(!empty($section['settings']['image_caption']))
-          <figcaption>{{ $section['settings']['image_caption'] }}</figcaption>
+        @if(!empty($about['image_caption']))
+          <figcaption>{{ $about['image_caption'] }}</figcaption>
         @endif
       </figure>
     </div>
 
+    @if(!empty($about['story_title']) || !empty($about['story_text']))
+      <div class="about-story">
+        <h3>{{ $about['story_title'] ?? '' }}</h3>
+        <div>
+          @foreach($about['story_text'] ?? [] as $paragraph)
+            <p>{{ $paragraph }}</p>
+          @endforeach
+        </div>
+      </div>
+    @endif
+
+    @if(!empty($about['mission_text']) || !empty($about['vision_text']))
+      <div class="about-purpose">
+        @foreach(['mission' => 'target', 'vision' => 'mountain-snow'] as $key => $icon)
+          @if(!empty($about[$key . '_text']))
+            <article>
+              <span class="about-purpose-icon" aria-hidden="true">{{ \App\Support\Icon::svg($icon, 27) }}</span>
+              <div>
+                <h3>{{ $about[$key . '_title'] ?? '' }}</h3>
+                <p>{{ $about[$key . '_text'] }}</p>
+              </div>
+            </article>
+          @endif
+        @endforeach
+      </div>
+    @endif
+
+    @if($milestones)
+      <div class="about-journey" data-timeline>
+        <div class="about-journey-intro">
+          <h3>{{ $about['journey_title'] ?? '' }}</h3>
+          @if(!empty($about['journey_help']))
+            <p id="journey-help">{{ $about['journey_help'] }}</p>
+          @endif
+          <div class="about-journey-controls" role="group" aria-label="Timeline navigation">
+            <button type="button" aria-label="Previous milestone" title="Previous milestone" data-timeline-prev disabled>{{ \App\Support\Icon::svg('chevron-up', 20) }}</button>
+            <output aria-label="Timeline position" data-timeline-position>1 / {{ count($milestones) }}</output>
+            <button type="button" aria-label="Next milestone" title="Next milestone" data-timeline-next>{{ \App\Support\Icon::svg('chevron-down', 20) }}</button>
+          </div>
+        </div>
+        <div class="about-journey-window" tabindex="0" role="region" aria-label="Company milestones" aria-describedby="journey-help" data-timeline-window>
+          <ol class="about-journey-events">
+            @foreach($milestones as $item)
+              <li @class(['active' => $loop->first])>
+                @if($item['subtitle'])<span class="about-journey-date">{{ $item['subtitle'] }}</span>@endif
+                <h4>{{ $item['title'] }}</h4>
+                @if($item['text'])<p>{{ $item['text'] }}</p>@endif
+              </li>
+            @endforeach
+          </ol>
+        </div>
+      </div>
+    @endif
+
     @if(!empty($section['items']['stat']))
       <div class="about-stats">
-        <h3>{{ $section['settings']['stats_title'] ?? '' }}</h3>
-        <dl class="about-stats-grid">
+        <h3>{{ $about['stats_title'] ?? '' }}</h3>
+        <div class="about-metrics">
           @foreach($section['items']['stat'] as $item)
-            <div class="about-stat">
-              <dt>{{ $item['text'] }}</dt>
-              <dd>{{ $item['title'] }}</dd>
-              @if($item['subtitle'])
-                <dd class="about-stat-note">{{ $item['subtitle'] }}</dd>
-              @endif
-            </div>
+            @php($counts = preg_match('/^(\d+)(\D*)$/', trim((string) $item['title']), $match))
+            <article>
+              <strong @if($counts) data-count="{{ $match[1] }}" @if($match[2] !== '') data-suffix="{{ $match[2] }}" @endif @endif>{{ $item['title'] }}</strong>
+              <p>{{ $item['text'] }}</p>
+              @if($item['subtitle'])<small>{{ $item['subtitle'] }}</small>@endif
+            </article>
           @endforeach
-        </dl>
+        </div>
       </div>
     @endif
 
     @if(!empty($section['items']['principle']))
       <div class="about-principles">
-        <h3>{{ $section['settings']['principles_title'] ?? '' }}</h3>
-        {{-- Three columns: a rule on top, the number (01, 02...) and an outline icon, then title and text --}}
-        <ol class="about-principle-grid">
+        <h3>{{ $about['principles_title'] ?? '' }}</h3>
+        <div class="about-principle-grid">
           @foreach($section['items']['principle'] as $item)
-            <li>
-              <div class="about-principle-top">
-                <span class="about-principle-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                @if(!empty($item['badge']))
-                  <span class="about-principle-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 30) }}</span>
-                @endif
-              </div>
+            <article>
+              @if(!empty($item['badge']))
+                <span class="about-principle-icon" aria-hidden="true">{{ \App\Support\Icon::badge($item['badge'], 22) }}</span>
+              @endif
               <h4>{{ $item['title'] }}</h4>
               <p>{{ $item['text'] }}</p>
-            </li>
+            </article>
           @endforeach
-        </ol>
+        </div>
       </div>
     @endif
   </div>

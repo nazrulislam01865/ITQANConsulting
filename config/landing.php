@@ -40,7 +40,7 @@ return [
 
     // Bump this after changing public/assets/css/site/*.css or public/assets/js/site.js
     // so browsers load the new files instead of an old cached copy.
-    'asset_version' => '2026-12-07-13',
+    'asset_version' => '2026-12-08-1',
 
     'sections' => [
         'landing_hero' => [
@@ -282,16 +282,32 @@ return [
             'fields' => [
                 'label' => ['label' => 'Small label', 'type' => 'text'],
                 'title' => ['label' => 'Headline', 'type' => 'html'],
-                'lead' => ['label' => 'Text', 'type' => 'textarea'],
-                'button_text' => ['label' => 'Download button text', 'type' => 'text'],
+                'lead' => ['label' => 'Text under the headline', 'type' => 'textarea'],
+                'settings.image' => ['label' => 'Photo (shown next to the headline)', 'type' => 'image'],
+                'settings.image_caption' => ['label' => 'Text over the bottom of the photo', 'type' => 'text'],
+                'button_text' => ['label' => 'Download button text (leave empty to hide the button)', 'type' => 'text'],
                 'button_url' => ['label' => 'Download link (leave empty to show it as not ready)', 'type' => 'url'],
                 'settings.button_note' => ['label' => 'Note next to the download button', 'type' => 'text'],
-                'settings.image' => ['label' => 'Photo', 'type' => 'image'],
-                'settings.image_caption' => ['label' => 'Photo caption', 'type' => 'text'],
+                'settings.story_title' => ['label' => 'Story title', 'type' => 'text'],
+                'settings.story_text' => ['label' => 'Story text', 'type' => 'lines', 'help' => 'One paragraph per line.'],
+                'settings.mission_title' => ['label' => 'Mission title', 'type' => 'text'],
+                'settings.mission_text' => ['label' => 'Mission text', 'type' => 'textarea'],
+                'settings.vision_title' => ['label' => 'Vision title', 'type' => 'text'],
+                'settings.vision_text' => ['label' => 'Vision text', 'type' => 'textarea'],
+                'settings.journey_title' => ['label' => 'Journey title', 'type' => 'text'],
+                'settings.journey_help' => ['label' => 'Journey help text', 'type' => 'text'],
                 'settings.stats_title' => ['label' => 'Numbers title', 'type' => 'text'],
                 'settings.principles_title' => ['label' => 'Promises title', 'type' => 'text'],
             ],
             'items' => [
+                'milestone' => [
+                    'label' => 'Journey milestone',
+                    'fields' => [
+                        'subtitle' => ['label' => 'Date (for example November 2026)', 'type' => 'text'],
+                        'title' => ['label' => 'What happened', 'type' => 'text'],
+                        'text' => ['label' => 'Small note (optional)', 'type' => 'textarea'],
+                    ],
+                ],
                 'stat' => [
                     'label' => 'Number',
                     'fields' => [
