@@ -13,3 +13,44 @@
     </a>
   @endforeach
 </div>
+@once
+<script>
+// Language tabs and status filters swap the page content in place instead of
+// reloading, so the screen does not jump. Any problem falls back to a normal load.
+(() => {
+  document.addEventListener('click', async (event) => {
+    const link = event.target.closest('.tr-langs a, .tr-filters a');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+
+    const content = document.querySelector('.content');
+    const scrollY = window.scrollY;
+    content.setAttribute('aria-busy', 'true');
+
+    try {
+      const response = await fetch(link.href, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      if (!response.ok || response.redirected) throw new Error('reload');
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const next = page.querySelector('.content');
+      if (!next) throw new Error('reload');
+
+      content.innerHTML = next.innerHTML;
+      document.title = page.title;
+      history.pushState({ trSwap: true }, '', link.href);
+      window.scrollTo(0, scrollY);
+      const selector = link.closest('.tr-langs') ? '.tr-langs a.active' : '.tr-filters a.active';
+      content.querySelector(selector)?.focus({ preventScroll: true });
+    } catch (error) {
+      window.location.href = link.href;
+    } finally {
+      content.removeAttribute('aria-busy');
+    }
+  });
+
+  window.addEventListener('popstate', (event) => {
+    if (event.state && event.state.trSwap !== undefined) window.location.reload();
+  });
+  history.replaceState({ trSwap: false }, '', window.location.href);
+})();
+</script>
+@endonce
