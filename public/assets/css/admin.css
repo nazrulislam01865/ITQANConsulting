@@ -754,6 +754,7 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .tr-counts strong{color:#fff;font-size:1rem;margin-right:4px}
 .tr-switch .check-row{margin:0 0 8px;cursor:pointer}
 .tr-switch input[type=checkbox]{width:20px;height:20px;accent-color:var(--admin-blue)}
+.tr-site-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}.tr-site-link .help{flex:1 1 220px;margin:0}
 .tr-memory-card{display:flex;justify-content:space-between;align-items:center;gap:18px}
 .tr-back{margin:0 0 10px}.tr-back a{color:var(--admin-blue-2);font-weight:800;font-size:.88rem}
 .tr-field-head{display:flex;justify-content:space-between;align-items:start;gap:14px;margin-bottom:16px}

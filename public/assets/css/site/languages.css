@@ -1,0 +1,93 @@
+/* ==========================================================================
+   ITQAN site: Bangla (/bn) and Chinese (/zh-cn) pages
+   Loaded only on those pages (layouts/site.blade.php).
+   ========================================================================== */
+
+/* Fonts that have the letters. Latin words (ITQAN, product names) keep the
+   site fonts; Bangla uses Noto Sans Bengali, Chinese the phone or computer's
+   own Chinese font. */
+html:lang(bn) {
+  --headline: "Space Grotesk", "Noto Sans Bengali", "Nirmala UI", sans-serif;
+  --body: Inter, "Noto Sans Bengali", "Nirmala UI", sans-serif;
+}
+html:lang(zh-Hans) {
+  --headline: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --body: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+/* The English headings are set very tight. Bangla letters reach above and
+   below the line, and Chinese characters need even spacing, so headings get
+   normal letter spacing and more line height. */
+html:lang(bn) :is(h1, h2, h3, h4) { line-height: 1.32; letter-spacing: 0; }
+html:lang(zh-Hans) :is(h1, h2, h3, h4) { line-height: 1.22; letter-spacing: .01em; }
+html:lang(bn) body { line-height: 1.7; }
+html:lang(zh-Hans) body { line-height: 1.75; }
+html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Admin preview of a language visitors cannot see yet */
+.language-preview {
+  position: fixed;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: min(560px, calc(100% - 100px));
+  padding: 10px 10px 10px 16px;
+  border: 1px solid #ffd27a66;
+  border-radius: 14px;
+  background: #1b1606f2;
+  color: #f4ead2;
+  font: 500 .82rem/1.45 Inter, Arial, sans-serif;
+  letter-spacing: 0;
+  box-shadow: 0 10px 30px #0008;
+  backdrop-filter: blur(10px);
+}
+.language-preview strong {
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ffd27a;
+  color: #1b1606;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.language-preview a {
+  flex: none;
+  padding: 8px 12px;
+  border: 1px solid #ffd27a80;
+  border-radius: 10px;
+  color: #ffd27a;
+  font-weight: 700;
+}
+.language-preview a:hover,
+.language-preview a:focus-visible { background: #ffd27a; color: #1b1606; }
+.language-preview button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #f4ead2b3;
+}
+.language-preview button:hover,
+.language-preview button:focus-visible { background: #ffffff14; color: #fff; }
+.language-preview-short { display: none; }
+
+/* Phones: one short line, so it covers as little of the page as possible */
+@media (max-width: 560px) {
+  .language-preview { gap: 8px; padding: 6px 4px 6px 10px; max-width: calc(100% - 92px); font-size: .76rem; }
+  .language-preview-long { display: none; }
+  .language-preview-short { display: inline; white-space: nowrap; }
+  .language-preview p { white-space: nowrap; }
+  .language-preview strong { margin-right: 4px; }
+  .language-preview a { padding: 6px 9px; }
+  .language-preview button { width: 28px; height: 28px; margin-left: -4px; }
+}

@@ -59,6 +59,15 @@ class TranslationController extends Controller
     {
         abort_if($language->code === config('translation.source_locale', 'en'), 404);
 
+        // Each switch is its own small form, so only the one sent is changed.
+        if ($request->has('is_public')) {
+            $language->forceFill(['is_public' => $request->boolean('is_public')])->save();
+
+            return $this->backToAlert()->with('status', $language->is_public
+                ? $language->name . ' is now shown on the website. Visitors can pick it in the language menu.'
+                : $language->name . ' is hidden from visitors again. Admins can still preview it.');
+        }
+
         $language->forceFill(['auto_translate' => $request->boolean('auto_translate')])->save();
 
         return $this->backToAlert()->with('status', $language->name . ': new translations are ' . ($language->auto_translate ? 'made automatically.' : 'no longer made.'));

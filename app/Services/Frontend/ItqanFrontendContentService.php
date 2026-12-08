@@ -6,6 +6,7 @@ use App\Models\FooterMenuItem;
 use App\Models\NavigationMenuItem;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
+use App\Services\Translation\TranslationResolver;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -13,6 +14,9 @@ use Illuminate\Support\Facades\Schema;
  * (Site Settings, Header Menu, Footer Menu, Social Links), with the defaults in
  * config/itqan.php when the database is empty. The home page sections
  * themselves come from LandingPageContentService.
+ *
+ * On /bn and /zh-cn the published translations of the menu labels and site
+ * words are used (TranslationResolver).
  */
 class ItqanFrontendContentService
 {
@@ -47,6 +51,8 @@ class ItqanFrontendContentService
             return $content;
         }
 
+        $site = app(TranslationResolver::class)->apply(clone $site);
+
         $content['site'] = array_merge($content['site'], [
             'name' => $site->site_name,
             'mark' => $site->mark_text ?: 'IC',
@@ -74,6 +80,7 @@ class ItqanFrontendContentService
             ->where('is_active', true)
             ->ordered()
             ->get()
+            ->each(fn (NavigationMenuItem $item) => app(TranslationResolver::class)->apply($item))
             ->map(fn (NavigationMenuItem $item): array => [
                 'label' => $item->label,
                 'route' => $item->route_name,
@@ -89,6 +96,7 @@ class ItqanFrontendContentService
             ->where('is_active', true)
             ->ordered()
             ->get()
+            ->each(fn (FooterMenuItem $item) => app(TranslationResolver::class)->apply($item))
             ->groupBy('group_key')
             ->map(fn ($items) => [
                 'title' => $items->first()->group_title,

@@ -1,4 +1,4 @@
-<a class="brand" href="{{ route('home') }}#top" aria-label="{{ $site['name'] ?? 'ITQAN Consulting' }} home">
+<a class="brand" href="{{ \App\Support\SiteLocale::homeUrl() }}#top" aria-label="{{ $site['name'] ?? 'ITQAN Consulting' }} home">
   @if(!empty($site['logo_url']))
     <img src="{{ $site['logo_url'] }}" alt="{{ $site['name'] ?? 'ITQAN Consulting' }}">
   @else

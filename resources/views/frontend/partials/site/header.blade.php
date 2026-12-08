@@ -7,11 +7,19 @@
   the top; the link of the section in view is underlined (site.js).
 --}}
 @php
-  $isSectionLink = fn (array $link): bool => str_starts_with($link['href'], '#') || str_starts_with($link['href'], '/#') || str_starts_with($link['href'], route('home') . '/#') || str_starts_with($link['href'], route('home') . '#');
+  $isSectionLink = fn (array $link): bool => str_starts_with($link['href'], '#') || str_starts_with($link['href'], '/#') || str_starts_with($link['href'], route('home') . '/#') || str_starts_with($link['href'], route('home') . '#') || str_starts_with($link['href'], \App\Support\SiteLocale::homeUrl() . '#');
   $sectionLinks = array_values(array_filter($navigation, $isSectionLink));
   $topLinks = array_values(array_filter($navigation, fn ($link) => ! $isSectionLink($link)));
   $headerSocials = array_values(array_filter($socialLinks ?? [], fn ($social) => ! in_array(trim((string) ($social['url'] ?? '')), ['', '#'], true) && \App\Support\SocialIcon::has((string) ($social['platform'] ?? ''))));
-  $languages = ['en' => ['short' => 'EN', 'name' => 'English'], 'bn' => ['short' => 'বাং', 'name' => 'বাংলা'], 'zh' => ['short' => '中文', 'name' => '中文 (Chinese)']];
+  // Languages from Admin > Translations. One not yet shown on the website is
+  // listed for admins (as a preview) and as "coming soon" for everyone else.
+  $pageLocale = \App\Support\SiteLocale::current();
+  $canPreview = (bool) auth()->user()?->canAccessAdmin();
+  $languages = \App\Support\SiteLocale::menu();
+  if ($languages->isEmpty()) {
+    $languages = collect([['code' => 'en', 'name' => 'English', 'short' => 'EN', 'url' => route('home'), 'public' => true]]);
+  }
+  $currentLanguage = $languages->firstWhere('code', $pageLocale) ?? $languages->first();
 @endphp
 <header class="header" data-header>
   <div class="header-top">
@@ -34,20 +42,25 @@
           </a>
         @endforeach
 
-        {{-- Language: English for now. The other languages are listed as coming soon. --}}
         <div class="lang" data-dropdown>
-          <button class="lang-toggle" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Language: English" data-dropdown-toggle>
+          <button class="lang-toggle" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Language: {{ $currentLanguage['name'] }}" data-dropdown-toggle>
             {{ \App\Support\Icon::svg('globe', 17) }}
-            <span>EN</span>
+            <span lang="{{ \App\Support\SiteLocale::htmlLang($currentLanguage['code']) }}">{{ $currentLanguage['short'] }}</span>
             {{ \App\Support\Icon::svg('chevron-down', 14, 'lang-chevron') }}
           </button>
           <ul class="lang-list" id="lang-list" data-dropdown-list>
-            @foreach($languages as $code => $language)
+            @foreach($languages as $language)
+              @php($htmlLang = \App\Support\SiteLocale::htmlLang($language['code']))
               <li>
-                @if($code === 'en')
-                  <a href="#" aria-current="true" lang="en" data-dropdown-item>{{ $language['name'] }} {{ \App\Support\Icon::svg('check', 15) }}</a>
+                @if($language['code'] === $currentLanguage['code'])
+                  <a href="#" aria-current="true" lang="{{ $htmlLang }}" data-dropdown-item>{{ $language['name'] }} {{ \App\Support\Icon::svg('check', 15) }}</a>
+                @elseif($language['public'] || $canPreview)
+                  <a href="{{ $language['url'] }}" lang="{{ $htmlLang }}" hreflang="{{ $htmlLang }}" data-dropdown-item>
+                    <span>{{ $language['name'] }}</span>
+                    @unless($language['public'])<small class="lang-badge" lang="en" title="Only admins can see this language for now">Preview</small>@endunless
+                  </a>
                 @else
-                  <span class="lang-soon" lang="{{ $code }}">{{ $language['name'] }} <small lang="en">Coming soon</small></span>
+                  <span class="lang-soon" lang="{{ $htmlLang }}">{{ $language['name'] }} <small lang="en">Coming soon</small></span>
                 @endif
               </li>
             @endforeach

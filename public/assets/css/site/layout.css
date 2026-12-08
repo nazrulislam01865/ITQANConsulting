@@ -44,7 +44,7 @@
 .top-link:hover { color: var(--white); }
 .top-link:hover .top-link-arrow { color: var(--sky); transform: translate(2px, -2px); }
 
-/* Language button: English now; other languages listed as coming soon */
+/* Language button: English, Bangla (/bn) and Chinese (/zh-cn) */
 .lang { position: relative; }
 .lang-toggle {
   display: inline-flex;
@@ -96,6 +96,17 @@
 .lang-list a:focus-visible { background: #17334a; outline-offset: 0; }
 .lang-soon { color: var(--muted); cursor: default; }
 .lang-soon small { color: #7f8a9c; font-size: .7rem; }
+/* A language only admins can open yet (not shown to visitors) */
+.lang-badge {
+  padding: 2px 7px;
+  border: 1px solid #ffd27a80;
+  border-radius: 999px;
+  color: #ffd27a;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
 
 .header-socials { display: flex; align-items: center; gap: 16px; }
 .header-socials a { display: inline-grid; place-items: center; color: #e3e8ef; }

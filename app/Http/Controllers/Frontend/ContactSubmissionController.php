@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\ContactInquiryReceived;
 use App\Models\ContactSubmission;
 use App\Services\Frontend\RecaptchaVerifier;
+use App\Support\SiteLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -35,11 +36,11 @@ class ContactSubmissionController extends Controller
             ]);
         } catch (ValidationException $exception) {
             // Show the errors next to the enquiry form, not at the top of the page.
-            throw $exception->redirectTo(route('home') . '#contact');
+            throw $exception->redirectTo($this->formPage() . '#contact');
         }
 
         if (! $captchaVerifier->verify($request->input('g-recaptcha-response'), $request->ip())) {
-            return redirect()->to(route('home') . '#contact')
+            return redirect()->to($this->formPage() . '#contact')
                 ->withInput($request->except('g-recaptcha-response'))
                 ->withErrors(['captcha' => 'Please complete the CAPTCHA verification and try again.']);
         }
@@ -80,6 +81,16 @@ class ContactSubmissionController extends Controller
         }
 
         // Back to the enquiry form on the home page, where the thank-you message is shown.
-        return redirect()->to(route('home') . '#contact')->with('status', 'Thank you. Your message has been received. ITQAN will contact you soon.');
+        return redirect()->to($this->formPage() . '#contact')->with('status', 'Thank you. Your message has been received. ITQAN will contact you soon.');
+    }
+
+    /** The home page the form was sent from (English, Bangla or Chinese), so the visitor stays in their language. */
+    private function formPage(): string
+    {
+        $path = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
+
+        return array_key_exists($path, SiteLocale::SLUGS)
+            ? route('home.localized', ['locale' => $path])
+            : route('home');
     }
 }

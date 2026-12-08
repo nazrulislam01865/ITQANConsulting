@@ -1,17 +1,33 @@
 {{-- Layout for the redesigned public pages. Styles live in public/assets/css/site/*.css --}}
 <!DOCTYPE html>
-<html lang="en">
+@php
+  $pageLocale = \App\Support\SiteLocale::current();
+  $isTranslated = \App\Support\SiteLocale::isTranslated();
+@endphp
+<html lang="{{ \App\Support\SiteLocale::htmlLang() }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   @include('frontend.partials.favicon')
   <title>@yield('title', $site['name'] ?? 'ITQAN Consulting')</title>
   <meta name="description" content="@yield('description', $site['description'] ?? '')">
+  @if(! empty($languagePreview))
+    {{-- A language that is not public yet: only admins see it, search engines must not list it --}}
+    <meta name="robots" content="noindex, nofollow">
+  @elseif(request()->routeIs('home', 'home.localized') && ($alternates = \App\Support\SiteLocale::menu()->where('public', true))->count() > 1)
+    {{-- The same home page in the other public languages, for search engines --}}
+    @foreach($alternates as $alternate)
+      <link rel="alternate" hreflang="{{ \App\Support\SiteLocale::htmlLang($alternate['code']) }}" href="{{ $alternate['url'] }}">
+    @endforeach
+  @endif
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700{!! $pageLocale === 'bn' ? '&family=Noto+Sans+Bengali:wght@400;500;600;700' : '' !!}&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('assets/css/site/base.css') }}?v={{ config('landing.asset_version') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/site/layout.css') }}?v={{ config('landing.asset_version') }}">
+  @if($isTranslated)
+    <link rel="stylesheet" href="{{ asset('assets/css/site/languages.css') }}?v={{ config('landing.asset_version') }}">
+  @endif
   @stack('styles')
 </head>
 <body id="top">
@@ -24,6 +40,18 @@
   </main>
 
   @include('frontend.partials.site.footer')
+
+  @if(! empty($languagePreview))
+    <aside class="language-preview" lang="en" aria-label="Preview">
+      <p>
+        <strong>Preview</strong>
+        <span class="language-preview-long">{{ $languagePreview->name }} is not shown to visitors yet. Only signed-in admins can open this page.</span>
+        <span class="language-preview-short">Admins only</span>
+      </p>
+      <a href="{{ route('admin.translations.index') }}">Translations</a>
+      <button type="button" aria-label="Hide this note" onclick="this.parentElement.hidden = true">{{ \App\Support\Icon::svg('x', 16) }}</button>
+    </aside>
+  @endif
 
   <a class="back-to-top" href="#top" aria-label="Back to top" data-back-to-top>{{ \App\Support\Icon::svg('arrow-up', 20) }}</a>
 

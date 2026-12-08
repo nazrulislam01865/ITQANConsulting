@@ -3,6 +3,7 @@
 namespace App\Services\Frontend;
 
 use App\Models\SiteSetting;
+use App\Support\SiteLocale;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -70,7 +71,13 @@ class SiteLayoutService
         ], $links);
     }
 
+    /** A link from the admin, kept in the visitor's language when it points to the home page. */
     private function href(?string $route, ?string $url, string $fallback = '#'): string
+    {
+        return SiteLocale::url($this->resolve($route, $url, $fallback));
+    }
+
+    private function resolve(?string $route, ?string $url, string $fallback): string
     {
         if (filled($url)) {
             return (string) $url;

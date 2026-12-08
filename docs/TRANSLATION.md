@@ -1,6 +1,6 @@
 # Website translation (Bangla and Chinese)
 
-English is the original. Bangla (`bn`) and Simplified Chinese (`zh-CN`) copies are made in the background, saved for good in the database and approved in **Admin > Translations**. Visitors do not see them yet: the `/bn` and `/zh-cn` pages come in step 4.
+English is the original. Bangla (`bn`) and Simplified Chinese (`zh-CN`) copies are made in the background, saved for good in the database and approved in **Admin > Translations**. The translated home page is at `/bn` and `/zh-cn`. Visitors only see a language after it is switched on in Admin > Translations; until then a signed-in admin can preview it.
 
 ## What is built
 
@@ -8,6 +8,7 @@ English is the original. Bangla (`bn`) and Simplified Chinese (`zh-CN`) copies a
 |---|---|
 | 1. Foundation | 7 tables (`languages`, `translation_sources`, `translations`, `translation_memory`, `translation_suggestions`, `translation_revisions`, `translation_requests`), the language list, the field registry and `translation:audit`. |
 | 2. Engine and admin | Change tracking, the queue worker, memory reuse, the checker, the demo translator, and the admin screens (Overview, Review, All translations, Memory). |
+| 4. On the website | `/bn` and `/zh-cn` show the published translations (never the ones waiting for review). A field with no translation stays in English. The header language menu links to them; a language not yet shown on the website is "Coming soon" for visitors and "Preview" for admins. |
 | 3. Real translator | Next: the OpenAI adapter, a small test batch, then the first full run after you approve the cost. |
 
 ## What gets translated
@@ -24,6 +25,14 @@ Never sent to the translator: links, images, icons, choices, phone numbers, tech
 - **English changed back to an earlier text, or the same text used elsewhere:** the saved translation is reused with no new translator call.
 - **Every published version is kept.** Any older one can be put back with "Restore this version".
 - **The translator is never called while visitors browse.**
+
+## Showing a language on the website
+
+1. Sign in to the admin, then open `/bn` or `/zh-cn` (or pick the language in the header menu). A "Preview" bar shows that only admins can see it. Search engines are told not to list it.
+2. Accept, edit or keep translations in **Review**. The page changes as soon as you accept.
+3. When it is ready, tick **Show Bangla on the website** (or Chinese) in **Admin > Translations**. Visitors can then pick it in the language menu.
+
+Fixed words written in the page templates (form labels, "Back to top", the contact form messages) are still English. Insights stories are English only.
 
 ## Commands
 

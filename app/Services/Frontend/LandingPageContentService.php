@@ -5,6 +5,8 @@ namespace App\Services\Frontend;
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
 use App\Models\Insight;
+use App\Services\Translation\TranslationResolver;
+use App\Support\SiteLocale;
 use Illuminate\Database\Eloquent\Collection;
 use App\Support\MediaUrl;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +20,9 @@ use Illuminate\Support\Str;
  * section_key starts with "landing_". Field types are read from
  * config/landing.php so "lines" and "pairs" fields arrive in the views
  * as ready-to-loop arrays and images arrive as full URLs.
+ *
+ * On /bn and /zh-cn the published translations are put on the records first
+ * (TranslationResolver); fields without one stay in English.
  */
 class LandingPageContentService
 {
@@ -45,12 +50,16 @@ class LandingPageContentService
     /** @return array<string,mixed> */
     private function section(HomeSection $section): array
     {
+        $translations = app(TranslationResolver::class);
+        $translations->apply($section);
+
         $definition = config('landing.sections.' . $section->section_key, []);
         $fields = $definition['fields'] ?? [];
         $settings = $this->settings($section->settings ?: [], $fields);
 
         $items = [];
         foreach ($section->activeItems as $item) {
+            $translations->apply($item);
             $itemFields = $definition['items'][$item->item_type]['fields'] ?? [];
             $items[$item->item_type][] = $this->item($item, $itemFields);
         }
@@ -104,7 +113,8 @@ class LandingPageContentService
             'title' => $item->title,
             'text' => $item->text,
             'subtitle' => $item->subtitle,
-            'slug' => Str::slug((string) ($item->badge ?: $item->title)),
+            // From the English words, so filters and links are the same in every language.
+            'slug' => Str::slug((string) ($item->getOriginal('badge') ?: $item->getOriginal('title'))),
             'button' => $this->button($item->button_text, $item->button_route, $item->button_url, $item->button_class),
             'settings' => $settings,
             // Admin upload, else the picture shipped with the site, else the placeholder
@@ -162,7 +172,7 @@ class LandingPageContentService
 
         return [
             'text' => $text,
-            'url' => $href,
+            'url' => SiteLocale::url($href),
             'class' => $class ?: 'blue',
         ];
     }

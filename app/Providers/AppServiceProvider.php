@@ -28,7 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One per request: the translations of a page are read in one query.
+        $this->app->scoped(\App\Services\Translation\TranslationResolver::class);
     }
 
     /**

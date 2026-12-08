@@ -100,7 +100,7 @@
     });
     items.forEach(function (item) {
       item.addEventListener('click', function (event) {
-        // English is the only language for now: picking it just closes the list
+        // The language already shown: picking it just closes the list
         if (item.getAttribute('href') === '#') event.preventDefault();
         setOpen(false);
         toggle.focus();

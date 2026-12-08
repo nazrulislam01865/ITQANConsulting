@@ -82,7 +82,24 @@
         </label>
         <noscript><button class="btn small" type="submit">Save</button></noscript>
       </form>
-      <p class="help">Shown on the website: {{ $language->is_public ? 'yes' : 'not yet. The /' . strtolower($language->code) . ' pages come in a later step.' }}</p>
+      @php($siteUrl = ($slug = \App\Support\SiteLocale::slug($language->code)) ? route('home.localized', ['locale' => $slug]) : null)
+      @if($siteUrl)
+        <form class="tr-switch" method="POST" action="{{ route('admin.translations.languages.update', $language) }}">
+          @csrf
+          @method('PUT')
+          <label class="check-row">
+            <input type="hidden" name="is_public" value="0">
+            <input type="checkbox" name="is_public" value="1" @checked($language->is_public)
+              onchange="if (this.checked && ! confirm('Show {{ $language->name }} to every visitor? Fields without a published translation stay in English.')) { this.checked = false; return; } this.form.requestSubmit()">
+            <span>Show {{ $language->name }} on the website</span>
+          </label>
+          <noscript><button class="btn small" type="submit">Save</button></noscript>
+        </form>
+        <div class="tr-site-link">
+          <a class="btn small" href="{{ $siteUrl }}" target="_blank" rel="noopener">{{ $language->is_public ? 'Open' : 'Preview' }} {{ parse_url($siteUrl, PHP_URL_PATH) }} ↗</a>
+          <span class="help">{{ $language->is_public ? 'Visitors can choose it in the language menu.' : 'Only signed-in admins can open it. Visitors see “Coming soon”.' }} Only published translations show; anything else stays in English.</span>
+        </div>
+      @endif
     </section>
   @endforeach
 </div>

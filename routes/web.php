@@ -21,6 +21,8 @@ use App\Http\Middleware\EnsureAdminAuthenticated;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
+// The home page in Bangla (/bn) and Chinese (/zh-cn), from Admin > Translations.
+Route::get('/{locale}', [PageController::class, 'localizedHome'])->where('locale', 'bn|zh-cn')->name('home.localized');
 Route::get('/insights', [InsightController::class, 'index'])->name('insights.index');
 Route::get('/insights/{insight}', [InsightController::class, 'show'])->name('insights.show');
 
