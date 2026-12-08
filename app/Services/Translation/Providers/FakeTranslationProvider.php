@@ -12,7 +12,7 @@ use App\Contracts\TranslationProvider;
  */
 class FakeTranslationProvider implements TranslationProvider
 {
-    private const MARKERS = [
+    public const MARKERS = [
         'bn' => '[বাংলা ডেমো]',
         'zh-CN' => '[中文演示]',
     ];

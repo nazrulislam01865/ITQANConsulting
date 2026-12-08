@@ -176,4 +176,31 @@ class TranslationEngineTest extends TranslationTestCase
         $this->assertNotSame([], $validator->problems('Hi', '你好<script>x</script>', 'text', 'zh-CN'), 'unsafe html');
         $this->assertNotSame([], $validator->problems('See https://itqan.com now', '查看 现在', 'text', 'zh-CN'), 'lost link');
     }
+
+    public function test_clear_fake_also_removes_demo_text_reused_from_memory_and_keeps_real_text(): void
+    {
+        $item = $this->faq($this->faqSection(), 'How fast do you reply?');
+        $source = $this->source($item);
+
+        // Demo text that came back through memory or history no longer says "fake".
+        $bn = Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->firstOrFail();
+        $bn->update(['origin' => 'memory']);
+
+        // A real translation must be kept.
+        $zh = Translation::query()->where('source_id', $source->id)->where('locale', 'zh-CN')->firstOrFail();
+        $zh->update(['origin' => 'manual', 'value' => '你们多快回复？']);
+        TranslationRequest::query()->where('source_id', $source->id)->where('locale', 'zh-CN')->update(['result_origin' => 'manual']);
+
+        Artisan::call('translation:clear-fake', ['--force' => true]);
+
+        $this->assertFalse(Translation::query()->whereKey($bn->id)->exists());
+        $this->assertSame(0, TranslationRequest::query()->where('source_id', $source->id)->where('locale', 'bn')->count());
+        $this->assertSame('你们多快回复？', $zh->fresh()->value);
+        $this->assertSame(0, Translation::query()->where('value', 'like', '%[বাংলা ডেমো]%')->count());
+
+        // Backfill now queues real work for Bangla only.
+        Artisan::call('translation:backfill');
+        $this->assertSame(1, TranslationRequest::query()->where('source_id', $source->id)->where('locale', 'bn')->count());
+        $this->assertSame(1, TranslationRequest::query()->where('source_id', $source->id)->where('locale', 'zh-CN')->count());
+    }
 }
