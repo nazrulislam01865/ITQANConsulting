@@ -7,6 +7,21 @@
 
   document.documentElement.classList.add('js');
 
+  // Clean address bar --------------------------------------------------------
+  // Section links (#services, #contact...) still jump to their section, but the
+  // #name is taken off the address afterwards, so it reads itqanconsulting.com/.
+  var cleanAddress = function () {
+    if (!window.location.hash || !window.history.replaceState) return;
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  };
+  // Wait for the smooth scroll to finish first; changing the address mid-scroll stops it.
+  window.addEventListener('hashchange', function () { window.setTimeout(cleanAddress, 1200); });
+  // Arriving with a #name (from another page or a shared link): let the
+  // browser scroll to it first, then tidy the address.
+  if (window.location.hash) {
+    window.addEventListener('load', function () { window.setTimeout(cleanAddress, 400); });
+  }
+
   // Mobile menu ------------------------------------------------------------
   var menuButton = document.querySelector('[data-menu-toggle]');
   var menu = document.querySelector('[data-menu]');
