@@ -45,6 +45,13 @@ return [
             'timeout' => (int) env('TRANSLATION_API_TIMEOUT', 30),
         ],
 
+        // Backup translator (config/translation.php 'fallback'). Same limits as the
+        // main one; its key goes only to the host of its own address.
+        'translation_fallback' => [
+            'allowed_hosts' => array_values(array_filter([parse_url((string) env('TRANSLATION_FALLBACK_API_URL', ''), PHP_URL_HOST)])) ?: ['not-configured.invalid'],
+            'timeout' => (int) env('TRANSLATION_API_TIMEOUT', 30),
+        ],
+
         // Contact form spam check. A visitor is waiting, so calls are short:
         // one quick retry, and the whole check ends within 10 seconds.
         // If Google cannot be reached the form is not accepted (fails closed).

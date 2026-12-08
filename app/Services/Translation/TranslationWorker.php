@@ -153,22 +153,45 @@ class TranslationWorker
                 return [$saved->value, 'memory', null];
             }
 
-            $provider = $this->manager->provider();
-            $result = $provider->translate(
-                [[
-                    'id' => 's' . $source->id,
-                    'text' => $source->source_text,
-                    'context' => $source->context_key,
-                    'format' => $source->content_format,
-                ]],
-                config('translation.source_locale', 'en'),
-                $request->locale,
-                [
-                    'glossary' => $this->glossary->terms(),
-                    'correlation_id' => $request->correlation_id,
-                    'reference' => 'translation_request:' . $request->id . ' (' . $request->locale . ')',
-                ]
-            );
+            $items = [[
+                'id' => 's' . $source->id,
+                'text' => $source->source_text,
+                'context' => $source->context_key,
+                'format' => $source->content_format,
+            ]];
+            $context = [
+                'glossary' => $this->glossary->terms(),
+                'correlation_id' => $request->correlation_id,
+                'reference' => 'translation_request:' . $request->id . ' (' . $request->locale . ')',
+            ];
+            $sourceLocale = config('translation.source_locale', 'en');
+
+            try {
+                $result = $this->manager->provider()->translate($items, $sourceLocale, $request->locale, $context);
+            } catch (TranslationProviderException $e) {
+                // Main translator unavailable: try the backup, if one is set up.
+                // Its result goes through exactly the same checks below.
+                $fallback = TranslationManager::shouldUseFallback($e) ? $this->manager->fallbackProvider() : null;
+
+                if ($fallback === null) {
+                    throw $e;
+                }
+
+                Log::warning('[Translation] Main translator unavailable (' . $e->category . '), using the backup "' . $fallback->name() . '".', ['request_id' => $request->id]);
+
+                try {
+                    $result = $fallback->translate($items, $sourceLocale, $request->locale, $context);
+                } catch (TranslationProviderException $backup) {
+                    throw new TranslationProviderException(
+                        'Main translator: ' . $e->getMessage() . ' Backup "' . $fallback->name() . '": ' . $backup->getMessage(),
+                        $e->temporary || $backup->temporary,
+                        $e->retryAfterSeconds ?? $backup->retryAfterSeconds,
+                        $e->category,
+                        $e->deferred && $backup->deferred,
+                        $e->correlationId,
+                    );
+                }
+            }
 
             $value = $result['items']['s' . $source->id] ?? null;
 

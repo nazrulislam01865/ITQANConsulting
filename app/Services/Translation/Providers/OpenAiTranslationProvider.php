@@ -27,31 +27,60 @@ class OpenAiTranslationProvider implements TranslationProvider
         'zh-CN' => 'Simplified Chinese (Mainland China)',
     ];
 
-    public function __construct(private readonly ApiClient $client)
+    /**
+     * @param string $slot "primary" (config translation.api, OpenAI) or "fallback"
+     *   (config translation.fallback: any AI with an OpenAI-style Chat Completions
+     *   API, used only when the primary one is down). Same request, same checks.
+     */
+    public function __construct(private readonly ApiClient $client, private readonly string $slot = 'primary')
     {
+    }
+
+    /** The backup translator: same code, its own settings, key and API health record. */
+    public static function fallback(): self
+    {
+        return new self(app(ApiClient::class), 'fallback');
     }
 
     public function name(): string
     {
-        return 'openai';
+        return $this->slot === 'fallback'
+            ? (trim((string) config('translation.fallback.name')) ?: 'fallback')
+            : 'openai';
+    }
+
+    /** Setting of this slot: key, url or model. */
+    private function setting(string $name): string
+    {
+        return (string) config(($this->slot === 'fallback' ? 'translation.fallback.' : 'translation.api.') . $name);
+    }
+
+    private function integrationKey(): string
+    {
+        return $this->slot === 'fallback' ? ApiIntegration::TRANSLATION_FALLBACK : ApiIntegration::TRANSLATION;
+    }
+
+    private function envPrefix(): string
+    {
+        return $this->slot === 'fallback' ? 'TRANSLATION_FALLBACK_API_' : 'TRANSLATION_API_';
     }
 
     public function translate(array $items, string $sourceLocale, string $targetLocale, array $context = []): array
     {
-        $model = (string) config('translation.api.model');
+        $model = $this->setting('model');
 
         if ($model === '') {
-            throw new TranslationProviderException('TRANSLATION_API_MODEL is not set in .env.', category: ApiCallException::NOT_CONFIGURED, deferred: true, retryAfterSeconds: 3600);
+            throw new TranslationProviderException($this->envPrefix() . 'MODEL is not set in .env.', category: ApiCallException::NOT_CONFIGURED, deferred: true, retryAfterSeconds: 3600);
         }
 
         $ids = array_map(fn (array $item) => (string) $item['id'], $items);
 
         try {
-            $result = $this->client->send(ApiIntegration::TRANSLATION, [
+            $result = $this->client->send($this->integrationKey(), [
                 'operation' => 'translate',
                 'method' => 'POST',
-                'url' => (string) config('translation.api.url'),
-                'token' => config('translation.api.key'),
+                'url' => $this->setting('url'),
+                'token' => $this->setting('key'),
                 'reference' => $context['reference'] ?? null,
                 'correlation_id' => $context['correlation_id'] ?? null,
                 'payload' => [
@@ -102,20 +131,20 @@ class OpenAiTranslationProvider implements TranslationProvider
      */
     public function testConnection(): array
     {
-        $model = (string) config('translation.api.model');
+        $model = $this->setting('model');
 
         if ($model === '') {
-            return ['ok' => false, 'message' => 'TRANSLATION_API_MODEL is not set in .env.', 'correlation_id' => null];
+            return ['ok' => false, 'message' => $this->envPrefix() . 'MODEL is not set in .env.', 'correlation_id' => null];
         }
 
-        $base = preg_replace('~/chat/completions/?$~', '', (string) config('translation.api.url'));
+        $base = preg_replace('~/chat/completions/?$~', '', $this->setting('url'));
 
         try {
-            $result = $this->client->send(ApiIntegration::TRANSLATION, [
+            $result = $this->client->send($this->integrationKey(), [
                 'operation' => 'test_connection',
                 'method' => 'GET',
                 'url' => rtrim((string) $base, '/') . '/models/' . rawurlencode($model),
-                'token' => config('translation.api.key'),
+                'token' => $this->setting('key'),
                 'guard' => false,
                 'retry' => false,
                 'validate' => function (Response $response) use ($model) {

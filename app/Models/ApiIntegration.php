@@ -13,12 +13,14 @@ class ApiIntegration extends Model
     public const TRANSLATION = 'openai_translation';
     public const RECAPTCHA = 'google_recaptcha';
     public const EMAIL = 'e2a_email';
+    public const TRANSLATION_FALLBACK = 'translation_fallback';
 
     /** Display name and provider of each known API. */
     public const KNOWN = [
         self::TRANSLATION => ['Website translation (OpenAI)', 'openai'],
         self::RECAPTCHA => ['Contact form spam check (Google reCAPTCHA)', 'google'],
         self::EMAIL => ['Contact form email (e2a)', 'e2a'],
+        self::TRANSLATION_FALLBACK => ['Website translation backup', 'openai_compatible'],
     ];
 
     protected $fillable = [

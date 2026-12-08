@@ -68,6 +68,47 @@ class TranslationManager
         };
     }
 
+    /**
+     * The backup translator, or null when none is set up (config/translation.php
+     * 'fallback'). Only offered behind the real translator, never the demo one.
+     */
+    public function fallbackProvider(): ?TranslationProvider
+    {
+        if (config('translation.driver') !== 'openai' || config('translation.fallback.driver') !== 'openai_compatible') {
+            return null;
+        }
+
+        foreach (['key', 'url', 'model'] as $setting) {
+            if (trim((string) config('translation.fallback.' . $setting)) === '') {
+                return null;
+            }
+        }
+
+        return OpenAiTranslationProvider::fallback();
+    }
+
+    /**
+     * Whether a failure means the main translator is unavailable (so the backup
+     * may be tried), rather than a problem with one text or an admin's choice.
+     */
+    public static function shouldUseFallback(TranslationProviderException $e): bool
+    {
+        return in_array($e->category, [
+            \App\Services\Integrations\ApiCallException::NETWORK,
+            \App\Services\Integrations\ApiCallException::TIMEOUT,
+            \App\Services\Integrations\ApiCallException::RATE_LIMITED,
+            \App\Services\Integrations\ApiCallException::SERVER_ERROR,
+            \App\Services\Integrations\ApiCallException::AUTH,
+            \App\Services\Integrations\ApiCallException::PERMISSION,
+            \App\Services\Integrations\ApiCallException::QUOTA,
+            \App\Services\Integrations\ApiCallException::NOT_FOUND,
+            \App\Services\Integrations\ApiCallException::CIRCUIT_OPEN,
+            \App\Services\Integrations\ApiCallException::BUDGET,
+            \App\Services\Integrations\ApiCallException::NOT_CONFIGURED,
+            \App\Services\Integrations\ApiCallException::DEADLINE,
+        ], true);
+    }
+
     /** @return Collection<int,Language> languages that get translations made */
     public function targetLanguages(): Collection
     {

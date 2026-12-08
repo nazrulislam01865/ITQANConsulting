@@ -36,6 +36,22 @@ return [
         // budget and prices: Admin > Translations > Translator.
     ],
 
+    // Backup translator, used only when the main one (above) cannot be reached:
+    // down, timing out, out of credit, key refused, or paused after repeated
+    // failures. Not used when the main one is switched off in the admin, or for
+    // a single text it translated badly. Empty driver = no backup (work waits).
+    // "openai_compatible" = any AI with an OpenAI-style Chat Completions API
+    // (same request and answer form); set its own key, address and model.
+    // Its key is only sent to the host in TRANSLATION_FALLBACK_API_URL, over HTTPS.
+    'fallback' => [
+        'driver' => env('TRANSLATION_FALLBACK_DRIVER', ''),
+        // Short name saved with each translation it makes, e.g. "deepseek".
+        'name' => env('TRANSLATION_FALLBACK_NAME', 'fallback'),
+        'key' => env('TRANSLATION_FALLBACK_API_KEY'),
+        'url' => env('TRANSLATION_FALLBACK_API_URL'),
+        'model' => env('TRANSLATION_FALLBACK_API_MODEL'),
+    ],
+
     'queue' => [
         // Empty = the site's normal queue connection (QUEUE_CONNECTION).
         'connection' => env('TRANSLATION_QUEUE_CONNECTION') ?: null,
