@@ -32,7 +32,9 @@
       <div class="header-tools" id="header-tools" data-menu>
         @foreach($topLinks as $link)
           @php
-            $external = str_starts_with($link['href'], 'http');
+            // Only other websites open in a new tab; our own full addresses
+            // (e.g. /bn/insights on translated pages) stay in this tab.
+            $external = str_starts_with($link['href'], 'http') && ! str_starts_with($link['href'], url('/'));
             [$prefix, $name] = str_contains($link['label'], ': ') ? explode(': ', $link['label'], 2) : [null, $link['label']];
           @endphp
           <a class="top-link" href="{{ $link['href'] }}" @if($external) target="_blank" rel="noopener" @endif>

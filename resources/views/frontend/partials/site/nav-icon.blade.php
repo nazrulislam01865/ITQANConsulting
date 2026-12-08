@@ -14,7 +14,7 @@
   if (str_starts_with($href, 'http') && ! str_starts_with($href, url('/'))) {
       $navIconName = str_contains(strtolower($href), 'pmwaypoint') ? 'package' : 'globe';
   } else {
-      $navIconKey = str_contains($href, '#') ? substr($href, strrpos($href, '#') + 1) : trim((string) parse_url($href, PHP_URL_PATH), '/');
+      $navIconKey = str_contains($href, '#') ? substr($href, strrpos($href, '#') + 1) : basename(trim((string) parse_url($href, PHP_URL_PATH), '/')); // bn/insights → insights
       $navIconName = $navIcons[$navIconKey] ?? null;
   }
 @endphp

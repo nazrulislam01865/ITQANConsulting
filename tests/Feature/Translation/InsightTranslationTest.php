@@ -76,6 +76,11 @@ class InsightTranslationTest extends TranslationTestCase
             ->assertSee('href="' . url('/zh-cn/insights/five-lessons') . '"', false)
             ->assertSee('href="' . url('/insights/five-lessons') . '"', false);
 
+        // Our own Insights link in the header stays in the same tab (only other websites open a new one).
+        $this->get('/bn')->assertOk()
+            ->assertSee('href="' . url('/bn/insights') . '"', false)
+            ->assertDontSee('href="' . url('/bn/insights') . '" target="_blank"', false);
+
         $this->get('/zh-cn/insights/five-lessons')->assertOk()->assertSee('[中文演示] Five lessons from 24 ERP projects');
 
         // English unchanged
