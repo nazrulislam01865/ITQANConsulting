@@ -35,7 +35,7 @@ class SocialIcon
     public static function svg(string $platform, int $size = 18, string $class = ''): HtmlString
     {
         $path = self::PATHS[self::key($platform)] ?? '<circle cx="12" cy="12" r="7"/>';
-        $class = trim('social-icon ' . $class);
+        $class = trim('social-icon social-icon-' . self::key($platform) . ' ' . $class);
 
         return new HtmlString('<svg class="' . e($class) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" fill="currentColor" aria-hidden="true" focusable="false">' . $path . '</svg>');
     }

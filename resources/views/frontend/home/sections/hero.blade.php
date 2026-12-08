@@ -43,13 +43,18 @@
 @if(!empty($section['items']['ticker']))
   <div class="ticker" aria-hidden="true">
     <div class="ticker-track">
-      {{-- The list is printed twice so the strip can loop without a gap. --}}
-      @foreach([1, 2] as $copy)
-        <span>
-          @foreach($section['items']['ticker'] as $item)
-            {{ $item['title'] }}<b>{{ \App\Support\Icon::svg('sparkle', 14) }}</b>
-          @endforeach
-        </span>
+      {{-- Two identical halves, each repeating the list enough times to be wider than any screen.
+           The strip moves by exactly one half, so the loop never shows blank space. --}}
+      @foreach([1, 2] as $half)
+        <div class="ticker-half">
+          @for($copy = 0; $copy < 6; $copy++)
+            <span>
+              @foreach($section['items']['ticker'] as $item)
+                {{ $item['title'] }}<b>{{ \App\Support\Icon::svg('sparkle', 14) }}</b>
+              @endforeach
+            </span>
+          @endfor
+        </div>
       @endforeach
     </div>
   </div>

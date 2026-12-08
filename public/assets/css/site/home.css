@@ -72,7 +72,8 @@ video.hero-photo { object-position: center 48%; }
 .hero-note strong { font-size: .82rem; }
 
 .ticker { overflow: hidden; padding: 14px 0; background: var(--blue); color: var(--ink); }
-.ticker-track { width: max-content; display: flex; animation: ticker 37s linear infinite; }
+.ticker-track { width: max-content; display: flex; animation: ticker 220s linear infinite; }
+.ticker-half { display: flex; flex: none; }
 .ticker span { font: 700 1rem var(--headline); white-space: nowrap; }
 .ticker b { padding: 0 24px; }
 
@@ -803,7 +804,10 @@ a.about-download-button:hover { background: #c7e8ff; }
 .contact-links-row { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .contact-links .textlink { display: inline-flex; align-items: center; gap: 8px; }
 .contact-links .textlink span { display: inline-flex; align-items: center; gap: 4px; }
-.contact-links .social-icon { flex: none; }
+/* Same box for every mark; the Facebook glyph is drawn smaller inside its box, so it is scaled up a little */
+.contact-links .social-icon { flex: none; width: 18px; height: 18px; }
+.contact-links .social-icon-facebook { transform: scale(1.18); }
+.contact-links .social-icon-linkedin { transform: scale(1.04); }
 .contact-links .textlink:focus-visible { outline-offset: 2px; }
 .contact-embed { overflow: hidden; border: 1px solid #dbe1e5; border-radius: 22px; background: #fbfaf7; }
 .contact-form-heading { padding: clamp(20px, 3vw, 34px) clamp(20px, 3vw, 34px) 0; }
@@ -812,7 +816,7 @@ a.about-download-button:hover { background: #c7e8ff; }
 #enquiry-form { padding: 0 clamp(20px, 3vw, 34px) clamp(20px, 3vw, 34px); }
 .enquiry-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 #enquiry-form label { display: grid; gap: 5px; margin-top: 12px; color: #24354a; font-size: .89rem; font-weight: 600; }
-#enquiry-form label small { font-weight: 400; }
+#enquiry-form .req { color: #d92d20; font-style: normal; font-weight: 700; }
 #enquiry-form input,
 #enquiry-form select,
 #enquiry-form textarea {
@@ -913,6 +917,8 @@ a.about-download-button:hover { background: #c7e8ff; }
   .story-thumb { height: 44px; }
   .story-arrow { display: none; }
   .quote-controls { justify-content: flex-end; }
+  /* No closing line under the last FAQ question */
+  .about-faq details:last-child { border-bottom: 0; }
 }
 
 @media (max-width: 620px) {

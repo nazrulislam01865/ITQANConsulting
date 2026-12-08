@@ -154,8 +154,8 @@
 .pronunciation-button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex: none;
   padding: 0;
   border: 1px solid #69d4ff60;
@@ -198,7 +198,7 @@
   letter-spacing: -.04em;
 }
 .brand small { display: block; margin-top: 6px; font: 600 .51rem/1 var(--body); letter-spacing: .24em; }
-.brand img { width: 142px; height: 42px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
+.brand img { width: 156px; height: 46px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
 .mark {
   display: grid;
   place-items: center;
@@ -353,8 +353,9 @@
 }
 
 @media (max-width: 360px) {
-  .brand-with-pronunciation .brand img { width: 112px; }
+  .brand-with-pronunciation .brand img { width: 123px; }
 }
 
 /* Play triangle on the "hear how to say ITQAN" button, filled and nudged to look centred */
+.pronunciation-button .icon { width: 11px; height: 11px; }
 .pronunciation-play .icon { fill: currentColor; transform: translateX(1px); }

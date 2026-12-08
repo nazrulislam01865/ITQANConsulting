@@ -14,22 +14,22 @@
   @endif
 
   <div class="enquiry-fields">
-    <label>Your name
+    <label><span>Your name <i class="req" aria-hidden="true">*</i></span>
       <input name="name" value="{{ old('name') }}" autocomplete="name" required maxlength="160">
     </label>
-    <label>Work email
+    <label><span>Work email <i class="req" aria-hidden="true">*</i></span>
       <input type="email" name="email" value="{{ old('email') }}" autocomplete="email" required maxlength="190">
     </label>
-    <label>Mobile number <small>(optional)</small>
+    <label><span>Mobile number</span>
       <input type="tel" name="phone" value="{{ old('phone') }}" autocomplete="tel" maxlength="80">
     </label>
-    <label>Company <small>(optional)</small>
+    <label><span>Company</span>
       <input name="company" value="{{ old('company') }}" autocomplete="organization" maxlength="180">
     </label>
   </div>
 
   @if(!empty($section['settings']['topics']))
-    <label>Topic
+    <label><span>Topic</span>
       <select name="need">
         <option value="">Select a topic</option>
         @foreach($section['settings']['topics'] as $topic)
@@ -39,7 +39,7 @@
     </label>
   @endif
 
-  <label>What would you like to improve?
+  <label><span>What would you like to improve? <i class="req" aria-hidden="true">*</i></span>
     <textarea name="message" rows="5" required maxlength="5000">{{ old('message') }}</textarea>
   </label>
 
