@@ -176,9 +176,6 @@ video.hero-photo { object-position: center 48%; }
 .card-detail[open] p { margin-top: 0; }
 .feature .card-detail[open] p,
 .feature .card-detail[open] ul { color: #d7e3ef; }
-/* Steps as small tags, so they take two lines at most */
-.card-detail[open] .flow { gap: 5px; margin: 2px 0 6px; }
-.card-detail[open] .flow li { padding: 3px 9px; border-radius: 6px; font-size: .72rem; font-weight: 600; }
 @keyframes card-detail-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes card-detail-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(14px); } }
 
@@ -465,18 +462,18 @@ video.hero-photo { object-position: center 48%; }
 .tech-logo:nth-child(20n+20) { --tile: #254031; }
 .tech-logo span { font-size: clamp(.42rem, .85vw, .74rem); font-weight: 600; line-height: 1.1; text-align: center; }
 
-.tech-layout { display: grid; grid-template-columns: 1.16fr 1fr; gap: 16px; }
+.tech-layout { display: grid; grid-template-columns: 1.16fr 1fr; gap: clamp(28px, 5vw, 72px); }
 .tech-stack,
 .tech-practice {
   min-width: 0;
-  padding: clamp(20px, 3.25vw, 38px);
-  border: 1px solid #69d4ff3b;
-  border-radius: 24px;
-  background: #0e1c2ce8;
+  /* Open columns on the section background: no box, no border */
+  padding: 0;
+  border: 0;
+  background: none;
 }
 .tech-stack h3,
 .tech-practice h3 { margin-bottom: 19px; }
-.tech-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tech-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .tech-tiles > div {
   min-width: 0;
   display: flex;
