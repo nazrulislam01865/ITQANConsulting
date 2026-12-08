@@ -566,6 +566,8 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .media-drop-text { font-size: .88rem; }
 .media-browse { color: var(--admin-blue-2); font-weight: 900; text-decoration: underline; text-underline-offset: 3px; }
 .media-hint { color: var(--admin-muted); font-size: .76rem; }
+.media-recommend { margin: 0 0 10px; color: var(--admin-muted); font-size: .8rem; }
+.media-recommend strong { color: #d7e1ee; }
 /* The real file input stays in the page for keyboard and screen readers, but is not drawn. */
 .field .media-input,
 .media-input {

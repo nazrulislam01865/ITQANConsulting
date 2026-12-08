@@ -16,7 +16,7 @@
             <div><label>Buggy meters/min</label><input name="buggy_meters_per_minute" type="number" value="{{ $map->buggy_meters_per_minute }}" required></div>
         </div>
         <div style="margin-top:10px"><label>Current map file</label><input name="map_file" value="{{ $map->map_file }}" placeholder="Built-in template is used when blank"></div>
-        <div style="margin-top:10px"><label>Upload new map image</label><input name="map_upload" type="file" accept="image/*"></div>
+        <div style="margin-top:10px"><label>Upload new map image</label><input name="map_upload" type="file" accept="image/*"><p class="small"><strong>Recommended size:</strong> the exact width and height above, ratio 16:10 where possible</p></div>
         <p class="small">The width and height must match the coordinate system used by saved places and paths.</p>
         <p><button class="btn" type="submit">Save Map Settings</button></p>
     </form>

@@ -48,7 +48,7 @@
         'removeInput' => 'remove_image',
         'uploadedUrl' => $insight->uploadedImageUrl() ?? $insight->defaultImageUrl(),
         'placeholderUrl' => \App\Support\MediaUrl::placeholder(),
-        'help' => '16:10, for example 1600 × 1000 px',
+        'recommended' => '1600 × 1000 px · ratio 16:10',
       ])
     </div>
     <label class="check-row"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $insight->is_featured))> Featured story (shown at the top)</label>

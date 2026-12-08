@@ -18,12 +18,14 @@
     $types        allowed extensions, e.g. ['jpg','jpeg','png','webp']
     $maxKb        size limit in KB (default 5 MB)
     $help         extra help line
+    $recommended  recommended size and ratio, e.g. "1600 × 1000 px · ratio 16:10" (images; this is the default)
     $previewClass extra class for the thumbnail, e.g. "is-logo"
     $typeSentence wording for a wrong type, e.g. "an ICO, PNG, WEBP or JPG file"
     $currentBadge badge text when the file cannot be told apart as default or upload (favicon)
 --}}
 @php
   $kind = $kind ?? 'image';
+  $recommended = $recommended ?? ($kind === 'image' ? '1600 × 1000 px · ratio 16:10' : null);
   $types = $types ?? ($kind === 'audio' ? ['mp3', 'wav', 'ogg', 'm4a'] : ['jpg', 'jpeg', 'png', 'webp']);
   $maxKb = $maxKb ?? \App\Support\AdminUpload::MAX_KB;
   $uploadedUrl = $uploadedUrl ?? null;
@@ -47,6 +49,9 @@
           data-type-sentence="{{ $typeSentence }}" data-max-bytes="{{ $maxKb * 1024 }}"
           @if($serverBytes) data-server-bytes="{{ $serverBytes }}" data-server-label="{{ \App\Support\AdminUpload::serverLimitLabel() }}" @endif>
   <legend>{{ $label }}</legend>
+  @if($recommended)
+    <p class="media-recommend"><strong>Recommended size:</strong> {{ $recommended }}</p>
+  @endif
 
   @if($placeholderUrl)
     {{--

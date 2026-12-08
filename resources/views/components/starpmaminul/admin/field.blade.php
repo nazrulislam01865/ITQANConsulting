@@ -123,6 +123,7 @@
             <label class="image-upload-control" for="{{ $inputId }}">
                 <strong>{{ $value ? 'Replace image' : 'Upload image' }}</strong>
                 <small>JPG, PNG or WebP · up to 5 MB</small>
+                <small>Recommended size: {{ $field['size'] ?? '1600 × 1000 px · ratio 16:10' }}</small>
                 <input id="{{ $inputId }}" type="file" name="{{ $fileInputName }}" accept="image/jpeg,image/png,image/webp" data-image-input>
             </label>
         </div>

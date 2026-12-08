@@ -32,7 +32,7 @@
         <div class="social-upload-inline">
           <span class="social-admin-icon-placeholder">Auto</span>
           <input name="icon_image" type="file" accept="image/png,image/jpeg,image/webp">
-          <span class="help">Optional. If empty, known platforms (LinkedIn, WhatsApp, Facebook...) use a built-in white icon; others use the link's favicon.</span>
+          <span class="help"><strong>Recommended size:</strong> 128 × 128 px · ratio 1:1. Optional. If empty, known platforms (LinkedIn, WhatsApp, Facebook...) use a built-in white icon; others use the link's favicon.</span>
         </div>
       </div>
       <label class="check-row"><input type="checkbox" name="is_active" value="1" checked> Active</label>
@@ -65,6 +65,7 @@
                 <div class="social-icon-control">
                   <strong>{{ $item->iconSourceLabel() }}</strong>
                   <input name="icon_image" type="file" accept="image/png,image/jpeg,image/webp">
+                  <small>Recommended: 128 × 128 px · ratio 1:1</small>
                   @if($item->uploadedIconUrl())
                     <label class="check-row compact"><input type="checkbox" name="remove_icon" value="1"> Remove uploaded icon</label>
                   @endif

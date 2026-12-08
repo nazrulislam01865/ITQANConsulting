@@ -39,6 +39,7 @@
         'missing' => ! empty($settings?->logo_path) && ! $settings?->logoUrl(),
         'defaultUrl' => \App\Models\SiteSetting::defaultLogoUrl(),
         'previewClass' => 'is-logo',
+        'recommended' => '568 × 168 px · wide logo, about 10:3',
         'help' => 'transparent PNG or WEBP works best',
       ])
     </div>
@@ -56,6 +57,7 @@
         'typeSentence' => 'an ICO, PNG, WEBP or JPG file',
         'maxKb' => 1024,
         'previewClass' => 'is-logo',
+        'recommended' => '512 × 512 px · ratio 1:1 (square)',
         'help' => 'the icon in browser tabs',
       ])
     </div>
