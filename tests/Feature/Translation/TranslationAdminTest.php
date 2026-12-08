@@ -56,6 +56,22 @@ class TranslationAdminTest extends TranslationTestCase
         $this->asAdmin()->get(route('admin.translations.memory'))->assertOk()->assertSee('[中文演示]');
     }
 
+    public function test_translation_pages_link_back_to_the_section_being_edited(): void
+    {
+        [$source] = $this->changedFaq();
+        $section = \App\Models\HomeSection::query()->where('section_key', 'landing_faq')->firstOrFail();
+        $edit = route('admin.home.sections.edit', $section);
+
+        $this->asAdmin()->get($edit)->assertSee(route('admin.translations.list', ['group' => 'landing_faq']), false);
+        $this->asAdmin()->get(route('admin.translations.list', ['group' => 'landing_faq']))
+            ->assertSee('href="' . $edit . '"', false)
+            ->assertSee('Back to Questions (FAQ)');
+        $this->asAdmin()->get(route('admin.translations.show', ['source' => $source, 'locale' => 'bn']))
+            ->assertSee('href="' . $edit . '"', false);
+        $this->asAdmin()->get(route('admin.translations.list', ['group' => 'header_menu']))
+            ->assertSee('Back to Header menu');
+    }
+
     public function test_accept_in_one_language_leaves_the_other_waiting(): void
     {
         [$source, $bn, $zh] = $this->changedFaq();

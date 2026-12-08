@@ -806,3 +806,6 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 }
 .admin-alert-anchor{scroll-margin-top:90px}
 .content[aria-busy=true]{opacity:.65;transition:opacity .15s ease;pointer-events:none}
+.tr-back{display:flex;flex-wrap:wrap;gap:8px 20px}
+.tr-back a{display:inline-flex;align-items:center;min-height:36px}
+.tr-back a:hover{text-decoration:underline;text-underline-offset:3px}

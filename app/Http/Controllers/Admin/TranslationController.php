@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Console\Commands\Translation\RetryFailedCommand;
 use App\Http\Controllers\Controller;
+use App\Models\HomeSection;
 use App\Models\Language;
 use App\Models\Translation;
 use App\Models\TranslationMemory;
@@ -334,6 +335,28 @@ class TranslationController extends Controller
             $source->setAttribute('pending_suggestion', $suggestion);
             $source->setAttribute('state', self::state($source, $translation, $suggestion, $request));
         }
+    }
+
+    /**
+     * The admin page where the English of this part of the site is edited,
+     * for the "Back to …" link. Null for an unknown part.
+     *
+     * @return array{url:string,label:string}|null
+     */
+    public static function editPageFor(?string $group): ?array
+    {
+        if ($group === null || $group === '') {
+            return null;
+        }
+
+        return match ($group) {
+            'header_menu' => ['url' => route('admin.header-menu.index'), 'label' => 'Header menu'],
+            'footer_menu' => ['url' => route('admin.footer-menu.index'), 'label' => 'Footer menu'],
+            'site_settings' => ['url' => route('admin.site-settings.edit'), 'label' => 'Site settings'],
+            default => ($section = HomeSection::query()->where('section_key', $group)->first(['id', 'section_key', 'admin_title']))
+                ? ['url' => route('admin.home.sections.edit', $section), 'label' => $section->admin_title]
+                : null,
+        };
     }
 
     /** Where a translation came from, in plain words. */

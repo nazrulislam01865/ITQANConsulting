@@ -9,7 +9,12 @@
   $isList = in_array($source->content_format, ['lines', 'pairs'], true);
 @endphp
 
-<p class="tr-back"><a href="{{ $back }}">← All translations</a></p>
+<p class="tr-back">
+  <a href="{{ $back }}">← All translations</a>
+  @if($editPage = \App\Http\Controllers\Admin\TranslationController::editPageFor($source->group_key))
+    <a href="{{ $editPage['url'] }}">← Back to {{ $editPage['label'] }}</a>
+  @endif
+</p>
 
 <header class="tr-field-head">
   <p class="tr-kicker">{{ $source->label }}</p>
