@@ -23,6 +23,9 @@ class DispatchPendingTranslations implements ShouldQueue
             return 0;
         }
 
+        // Fixed page wording changes only with a deploy: pick it up here.
+        $manager->syncPageText();
+
         $now = now();
 
         $due = TranslationRequest::query()

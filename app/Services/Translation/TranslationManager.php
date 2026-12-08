@@ -115,6 +115,37 @@ class TranslationManager
         }
     }
 
+    /**
+     * The fixed wording of the page templates (config/ui_text.php): new or
+     * changed English is registered (and queued when $queue is true), removed
+     * entries stop being translated. Cheap when nothing changed.
+     *
+     * @return list<TranslationRequest> the work it queued
+     */
+    public function syncPageText(bool $queue = true): array
+    {
+        if (! self::ready()) {
+            return [];
+        }
+
+        $created = [];
+        $seen = [];
+
+        foreach ($this->registry->pageTextFields() as $field) {
+            array_push($created, ...$this->syncField($field, $queue));
+            $seen[] = $field->sourceKey;
+        }
+
+        TranslationSource::query()
+            ->where('source_type', TranslationRegistry::TYPE_PAGE_TEXT)
+            ->whereNotIn('source_key', $seen ?: [''])
+            ->where('active', true)
+            ->get()
+            ->each(fn (TranslationSource $source) => $this->deactivate($source));
+
+        return $created;
+    }
+
     /** A deleted record: its fields stop being translated; history is kept. */
     public function removeModel(Model $model): void
     {

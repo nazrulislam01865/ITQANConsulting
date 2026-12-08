@@ -16,7 +16,7 @@
 
             @if(!empty($item['settings']['details_blocks']) || !empty($item['settings']['steps']))
               <details class="inline-detail card-detail">
-                <summary>{{ $item['settings']['details_title'] ?: 'Read the case study' }}</summary>
+                <summary>{{ $item['settings']['details_title'] ?: app(\App\Services\Translation\TranslationResolver::class)->pageText('cards.read_case_study') }}</summary>
                 @if(!empty($item['settings']['steps']))
                   <ol class="flow">
                     @foreach($item['settings']['steps'] as $step)

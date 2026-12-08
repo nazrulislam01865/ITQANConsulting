@@ -79,6 +79,25 @@ class TranslationResolver
         return $model;
     }
 
+    /**
+     * Fixed wording of the page templates ("contact.name" in config/ui_text.php)
+     * in the page's language: the published translation, else the English.
+     */
+    public function pageText(string $key, ?string $locale = null): string
+    {
+        $locale ??= SiteLocale::current();
+        $entry = config('ui_text.' . $key);
+        $english = is_array($entry) ? (string) ($entry[0] ?? '') : $key;
+
+        if ($locale === SiteLocale::source()) {
+            return $english;
+        }
+
+        $value = $this->values($locale)[TranslationRegistry::TYPE_PAGE_TEXT][$key]['text'] ?? $english;
+
+        return LocalDigits::apply($value, $locale);
+    }
+
     /** @return array<string,array<string,array<string,string>>> type => key => field => value */
     private function values(string $locale): array
     {

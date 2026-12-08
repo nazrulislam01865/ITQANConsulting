@@ -687,7 +687,8 @@
       var playing = !!sayAudio && !sayAudio.paused && !sayAudio.ended;
       sayButton.classList.toggle('is-playing', playing);
       sayButton.setAttribute('aria-pressed', String(playing));
-      sayButton.setAttribute('aria-label', playing ? 'Stop pronunciation' : 'Hear how to say ITQAN');
+      // Words in the page's language, from the button's data-say-* attributes
+      sayButton.setAttribute('aria-label', playing ? (sayButton.getAttribute('data-say-stop') || 'Stop pronunciation') : (sayButton.getAttribute('data-say-play') || 'Hear how to say ITQAN'));
     };
 
     sayButton.hidden = false;
@@ -708,7 +709,7 @@
       if (started && started.catch) {
         started.catch(function (error) {
           if (error.name === 'AbortError' || !sayStatus) return;
-          sayStatus.textContent = 'Audio could not play. ITQAN is pronounced it-kahn.';
+          sayStatus.textContent = sayButton.getAttribute('data-say-failed') || 'Audio could not play. ITQAN is pronounced it-kahn.';
         });
       }
     });

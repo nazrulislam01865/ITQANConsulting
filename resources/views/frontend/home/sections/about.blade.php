@@ -65,13 +65,13 @@
           @if(!empty($about['journey_help']))
             <p id="journey-help">{{ $about['journey_help'] }}</p>
           @endif
-          <div class="about-journey-controls" role="group" aria-label="Timeline navigation">
-            <button type="button" aria-label="Previous milestone" title="Previous milestone" data-timeline-prev disabled>{{ \App\Support\Icon::svg('chevron-up', 20) }}</button>
-            <output aria-label="Timeline position" data-timeline-position>{{ \App\Support\LocalDigits::apply('1 / ' . count($milestones), app()->getLocale()) }}</output>
-            <button type="button" aria-label="Next milestone" title="Next milestone" data-timeline-next>{{ \App\Support\Icon::svg('chevron-down', 20) }}</button>
+          <div class="about-journey-controls" role="group" aria-label="@ui('about.timeline')">
+            <button type="button" aria-label="@ui('about.previous_milestone')" title="@ui('about.previous_milestone')" data-timeline-prev disabled>{{ \App\Support\Icon::svg('chevron-up', 20) }}</button>
+            <output aria-label="@ui('about.timeline_position')" data-timeline-position>{{ \App\Support\LocalDigits::apply('1 / ' . count($milestones), app()->getLocale()) }}</output>
+            <button type="button" aria-label="@ui('about.next_milestone')" title="@ui('about.next_milestone')" data-timeline-next>{{ \App\Support\Icon::svg('chevron-down', 20) }}</button>
           </div>
         </div>
-        <div class="about-journey-window" tabindex="0" role="region" aria-label="Company milestones" aria-describedby="journey-help" data-timeline-window>
+        <div class="about-journey-window" tabindex="0" role="region" aria-label="@ui('about.milestones')" aria-describedby="journey-help" data-timeline-window>
           <ol class="about-journey-events">
             @foreach($milestones as $item)
               <li @class(['active' => $loop->first])>

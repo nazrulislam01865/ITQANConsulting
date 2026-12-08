@@ -19,11 +19,11 @@
             @endif
             <p>{{ $item['text'] }}</p>
 
-            @include('frontend.partials.site.laptop', ['image' => $item['image_url'], 'alt' => $item['title'] . ' preview'])
+            @include('frontend.partials.site.laptop', ['image' => $item['image_url'], 'alt' => $item['title']])
 
             @if(!empty($item['settings']['features']) || !empty($item['settings']['details_blocks']))
               <details class="inline-detail">
-                <summary>{{ $item['settings']['details_title'] ?: 'Explore the features' }}</summary>
+                <summary>{{ $item['settings']['details_title'] ?: app(\App\Services\Translation\TranslationResolver::class)->pageText('cards.explore_features') }}</summary>
                 @if(!empty($item['settings']['features']))
                   <ol class="flow">
                     @foreach($item['settings']['features'] as $feature)

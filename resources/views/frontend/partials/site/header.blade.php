@@ -43,7 +43,7 @@
         @endforeach
 
         <div class="lang" data-dropdown>
-          <button class="lang-toggle" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="Language: {{ $currentLanguage['name'] }}" data-dropdown-toggle>
+          <button class="lang-toggle" type="button" aria-expanded="false" aria-controls="lang-list" aria-label="@ui('header.language'): {{ $currentLanguage['name'] }}" data-dropdown-toggle>
             {{ \App\Support\Icon::svg('globe', 17) }}
             <span lang="{{ \App\Support\SiteLocale::htmlLang($currentLanguage['code']) }}">{{ $currentLanguage['short'] }}</span>
             {{ \App\Support\Icon::svg('chevron-down', 14, 'lang-chevron') }}
@@ -60,7 +60,7 @@
                     @unless($language['public'])<small class="lang-badge" lang="en" title="Only admins can see this language for now">Preview</small>@endunless
                   </a>
                 @else
-                  <span class="lang-soon" lang="{{ $htmlLang }}">{{ $language['name'] }} <small lang="en">Coming soon</small></span>
+                  <span class="lang-soon" lang="{{ $htmlLang }}">{{ $language['name'] }} <small>@ui('header.coming_soon')</small></span>
                 @endif
               </li>
             @endforeach
@@ -88,13 +88,13 @@
       @endif
 
       <button class="menu" type="button" aria-expanded="false" aria-controls="header-tools" data-menu-toggle>
-        Menu {{ \App\Support\Icon::svg('menu', 16) }}
+        @ui('general.menu') {{ \App\Support\Icon::svg('menu', 16) }}
       </button>
     </div>
   </div>
 
   @if($sectionLinks)
-    <nav class="header-sub" aria-label="Sections">
+    <nav class="header-sub" aria-label="@ui('header.sections')">
       <div class="wrap sub-nav" data-section-nav>
         @foreach($sectionLinks as $link)
           <a href="{{ $link['href'] }}">@include('frontend.partials.site.nav-icon', ['href' => $link['href']])<span>{{ $link['label'] }}</span></a>

@@ -31,7 +31,7 @@
   @stack('styles')
 </head>
 <body id="top">
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">@ui('general.skip_to_content')</a>
 
   @include('frontend.partials.site.header')
 
@@ -53,7 +53,7 @@
     </aside>
   @endif
 
-  <a class="back-to-top" href="#top" aria-label="Back to top" data-back-to-top>{{ \App\Support\Icon::svg('arrow-up', 20) }}</a>
+  <a class="back-to-top" href="#top" aria-label="@ui('general.back_to_top')" data-back-to-top>{{ \App\Support\Icon::svg('arrow-up', 20) }}</a>
 
   <script src="{{ asset('assets/js/site.js') }}?v={{ config('landing.asset_version') }}" defer></script>
   @stack('scripts')

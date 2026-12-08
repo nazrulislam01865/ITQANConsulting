@@ -25,6 +25,9 @@ class TranslationRegistry
     public const TYPE_HEADER = 'navigation_menu_item';
     public const TYPE_FOOTER = 'footer_menu_item';
     public const TYPE_SITE = 'site_setting';
+    /** Fixed wording of the page templates (config/ui_text.php): no record, the key is "group.name". */
+    public const TYPE_PAGE_TEXT = 'page_text';
+    public const PAGE_TEXT_GROUP = 'page_text';
 
     /** Field types from config/landing.php that hold words. */
     private const TEXT_TYPES = ['text', 'textarea', 'html', 'lines', 'pairs'];
@@ -83,6 +86,32 @@ class TranslationRegistry
 
         if ($site = SiteSetting::current()) {
             array_push($fields, ...$this->siteFields($site));
+        }
+
+        array_push($fields, ...$this->pageTextFields());
+
+        return $fields;
+    }
+
+    /** @return list<TranslatableField> the fixed wording of the page templates */
+    public function pageTextFields(): array
+    {
+        $fields = [];
+
+        foreach ((array) config('ui_text', []) as $group => $entries) {
+            foreach ((array) $entries as $name => [$text, $where]) {
+                $fields[] = $this->make(
+                    self::TYPE_PAGE_TEXT,
+                    $group . '.' . $name,
+                    'text',
+                    (string) $text,
+                    // Tells the translator where it is shown (column holds 80 characters).
+                    ['type' => 'text', 'context' => mb_substr('page: ' . $where, 0, 80)],
+                    true,
+                    self::PAGE_TEXT_GROUP,
+                    'Page wording › ' . $where
+                );
+            }
         }
 
         return $fields;

@@ -3,7 +3,8 @@
      site.js shows the button and plays one Audio object; without an audio file nothing is rendered. --}}
 @if(!empty($site['pronunciation_audio_url']))
   <button class="pronunciation-button" type="button" data-pronunciation="{{ $site['pronunciation_audio_url'] }}"
-          aria-label="Hear how to say ITQAN" aria-pressed="false" title="Hear how to say ITQAN" hidden>
+          aria-label="@ui('header.hear_name')" aria-pressed="false" title="@ui('header.hear_name')" hidden
+          data-say-play="@ui('header.hear_name')" data-say-stop="@ui('header.stop_name')" data-say-failed="@ui('header.audio_failed')">
     <span class="pronunciation-play" aria-hidden="true">{{ \App\Support\Icon::svg('play', 13) }}</span>
     <span class="pronunciation-stop" aria-hidden="true">{{ \App\Support\Icon::svg('square', 13) }}</span>
   </button>

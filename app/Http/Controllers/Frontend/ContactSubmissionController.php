@@ -35,14 +35,17 @@ class ContactSubmissionController extends Controller
                 'g-recaptcha-response' => ['nullable', 'string', 'max:4096'],
             ]);
         } catch (ValidationException $exception) {
-            // Show the errors next to the enquiry form, not at the top of the page.
-            throw $exception->redirectTo($this->formPage() . '#contact');
+            // Show the errors next to the enquiry form, in the visitor's language:
+            // keys of config/ui_text.php, turned into words by the form.
+            return redirect()->to($this->formPage() . '#contact')
+                ->withInput($request->except('g-recaptcha-response'))
+                ->withErrors(self::errorKeys($exception->validator->failed()));
         }
 
         if (! $captchaVerifier->verify($request->input('g-recaptcha-response'), $request->ip())) {
             return redirect()->to($this->formPage() . '#contact')
                 ->withInput($request->except('g-recaptcha-response'))
-                ->withErrors(['captcha' => 'Please complete the CAPTCHA verification and try again.']);
+                ->withErrors(['captcha' => 'contact.error_captcha']);
         }
 
         $submission = ContactSubmission::query()->create([
@@ -81,7 +84,30 @@ class ContactSubmissionController extends Controller
         }
 
         // Back to the enquiry form on the home page, where the thank-you message is shown.
-        return redirect()->to($this->formPage() . '#contact')->with('status', 'Thank you. Your message has been received. ITQAN will contact you soon.');
+        return redirect()->to($this->formPage() . '#contact')->with('status', 'contact.thanks');
+    }
+
+    /**
+     * One message key per field that failed (config/ui_text.php, contact.error_*).
+     *
+     * @param array<string,array<string,mixed>> $failed field => failed rules
+     * @return array<string,string>
+     */
+    public static function errorKeys(array $failed): array
+    {
+        $keys = [];
+
+        foreach ($failed as $field => $rules) {
+            $keys[$field] = match (true) {
+                isset($rules['Max']) => 'contact.error_too_long',
+                $field === 'name' => 'contact.error_name',
+                $field === 'email' => 'contact.error_email',
+                $field === 'message' => 'contact.error_message',
+                default => 'contact.error_other',
+            };
+        }
+
+        return $keys ?: ['form' => 'contact.error_other'];
     }
 
     /** The home page the form was sent from (English, Bangla or Chinese), so the visitor stays in their language. */

@@ -37,6 +37,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // @ui('contact.name'): fixed page wording in the page's language (config/ui_text.php), escaped.
+        \Illuminate\Support\Facades\Blade::directive('ui', fn (string $key) => '<?php echo e(app(\App\Services\Translation\TranslationResolver::class)->pageText(' . $key . ')); ?>');
+
         Mail::extend('e2a', static function (array $config): E2aTransport {
             return new E2aTransport(
                 (string) ($config['api_key'] ?? ''),

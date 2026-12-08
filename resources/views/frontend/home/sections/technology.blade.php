@@ -12,7 +12,7 @@
       </div>
 
       @if(!empty($section['items']['logo']))
-        <div class="tech-logo-wall" aria-label="Technologies we use">
+        <div class="tech-logo-wall" aria-label="@ui('technology.logos')">
           @foreach($section['items']['logo'] as $index => $item)
             <div class="tech-logo" style="--i: {{ $index }}">
               @if($item['image_url'])

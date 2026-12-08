@@ -418,7 +418,7 @@ class TranslationController extends Controller
     /** @return array<string,string> group key => readable name */
     private function groups(): array
     {
-        $names = ['header_menu' => 'Header menu', 'footer_menu' => 'Footer menu', 'site_settings' => 'Site settings'];
+        $names = ['header_menu' => 'Header menu', 'footer_menu' => 'Footer menu', 'site_settings' => 'Site settings', 'page_text' => 'Page wording (forms, buttons, messages)'];
 
         foreach (config('landing.sections', []) as $key => $section) {
             $names[$key] = 'Home › ' . ($section['admin_title'] ?? $key);

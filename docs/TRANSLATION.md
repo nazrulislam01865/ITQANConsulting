@@ -35,7 +35,7 @@ Never sent to the translator: links, images, icons, choices, phone numbers, tech
 2. Accept, edit or keep translations in **Review**. The page changes as soon as you accept.
 3. When it is ready, tick **Show Bangla on the website** (or Chinese) in **Admin > Translations**. Visitors can then pick it in the language menu.
 
-Fixed words written in the page templates (form labels, "Back to top", the contact form messages) are still English. Insights stories are English only.
+**Page wording** (form labels, buttons such as "Back to top", the contact form's thank-you and error messages, screen-reader labels) is listed in `config/ui_text.php` and used in the templates as `@ui('contact.name')`. It is translated like everything else and appears in **Admin > Translations > All translations**, group "Page wording". After a deploy that adds or changes wording, it is translated within about five minutes by the scheduler (or at once with `php artisan translation:backfill`). Insights stories are English only.
 
 ## Commands
 

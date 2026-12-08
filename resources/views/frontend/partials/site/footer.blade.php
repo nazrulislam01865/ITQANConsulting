@@ -24,6 +24,6 @@
 
   <div class="wrap footer-bottom">
     <span>{{ $footer['copyright'] ?? '' }}@if(!empty($site['address'])) · {{ $site['address'] }}@endif</span>
-    <a href="#top" data-footer-top>Back to top {{ \App\Support\Icon::svg('arrow-up', 14) }}</a>
+    <a href="#top" data-footer-top>@ui('general.back_to_top') {{ \App\Support\Icon::svg('arrow-up', 14) }}</a>
   </div>
 </footer>

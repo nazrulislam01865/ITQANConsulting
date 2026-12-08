@@ -5,7 +5,7 @@
 
     @if($quotes)
       <div class="story-layout" data-stories>
-        <div class="quote-track" tabindex="0" role="region" aria-label="Testimonials" data-story-track>
+        <div class="quote-track" tabindex="0" role="region" aria-label="@ui('testimonials.region')" data-story-track>
           @foreach($quotes as $index => $item)
             <figure class="quote" id="story-{{ $item['id'] }}" data-story="{{ $item['id'] }}">
               <div class="story-media">
@@ -45,8 +45,8 @@
             @endforeach
           </div>
           <div class="quote-controls">
-            <button type="button" aria-label="Previous testimonial" data-story-prev>{{ \App\Support\Icon::svg('arrow-left') }}</button>
-            <button type="button" aria-label="Next testimonial" data-story-next>{{ \App\Support\Icon::svg('arrow-right') }}</button>
+            <button type="button" aria-label="@ui('testimonials.previous')" data-story-prev>{{ \App\Support\Icon::svg('arrow-left') }}</button>
+            <button type="button" aria-label="@ui('testimonials.next')" data-story-next>{{ \App\Support\Icon::svg('arrow-right') }}</button>
           </div>
         </div>
       </div>
