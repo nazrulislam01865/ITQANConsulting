@@ -67,7 +67,7 @@
           @endif
           <div class="about-journey-controls" role="group" aria-label="Timeline navigation">
             <button type="button" aria-label="Previous milestone" title="Previous milestone" data-timeline-prev disabled>{{ \App\Support\Icon::svg('chevron-up', 20) }}</button>
-            <output aria-label="Timeline position" data-timeline-position>1 / {{ count($milestones) }}</output>
+            <output aria-label="Timeline position" data-timeline-position>{{ \App\Support\LocalDigits::apply('1 / ' . count($milestones), app()->getLocale()) }}</output>
             <button type="button" aria-label="Next milestone" title="Next milestone" data-timeline-next>{{ \App\Support\Icon::svg('chevron-down', 20) }}</button>
           </div>
         </div>
@@ -90,7 +90,7 @@
         <h3>{{ $about['stats_title'] ?? '' }}</h3>
         <div class="about-metrics">
           @foreach($section['items']['stat'] as $item)
-            @php($counts = preg_match('/^(\d+)(\D*)$/', trim((string) $item['title']), $match))
+            @php($counts = preg_match('/^(\d+)(\D*)$/', \App\Support\LocalDigits::toLatin(trim((string) $item['title'])), $match))
             <article>
               <strong @if($counts) data-count="{{ $match[1] }}" @if($match[2] !== '') data-suffix="{{ $match[2] }}" @endif @endif>{{ $item['title'] }}</strong>
               <p>{{ $item['text'] }}</p>

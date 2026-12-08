@@ -7,6 +7,14 @@
 
   document.documentElement.classList.add('js');
 
+  // Numbers in the page language's own digits (Bangla ০-৯; others 0-9),
+  // matching App\Support\LocalDigits on the server.
+  var PAGE_DIGITS = { bn: '০১২৩৪৫৬৭৮৯' }[(document.documentElement.lang || '').toLowerCase()] || null;
+  function localDigits(value) {
+    var text = String(value);
+    return PAGE_DIGITS ? text.replace(/[0-9]/g, function (d) { return PAGE_DIGITS.charAt(Number(d)); }) : text;
+  }
+
   // Clean address bar --------------------------------------------------------
   // Section links (#services, #contact...) still jump to their section, but the
   // #name is taken off the address afterwards, so it reads itqanconsulting.com/.
@@ -594,7 +602,7 @@
 
       tlPrev.disabled = tlWindow.scrollTop <= 2;
       tlNext.disabled = atEnd;
-      tlPosition.value = (tlItems.indexOf(active) + 1) + ' / ' + tlItems.length;
+      tlPosition.value = localDigits((tlItems.indexOf(active) + 1) + ' / ' + tlItems.length);
       tlItems.forEach(function (item) { item.classList.toggle('active', item === active); });
     };
     var stepTimeline = function (direction) {
@@ -619,7 +627,7 @@
         var start = performance.now();
         var frame = function (now) {
           var time = Math.min(1, (now - start) / 650);
-          el.textContent = Math.round(end * (1 - Math.pow(1 - time, 3))) + suffix;
+          el.textContent = localDigits(Math.round(end * (1 - Math.pow(1 - time, 3)))) + suffix;
           if (time < 1) requestAnimationFrame(frame);
         };
         requestAnimationFrame(frame);
@@ -752,7 +760,7 @@
     });
 
     if (count) {
-      count.textContent = shown + ' ' + (shown === 1 ? count.dataset.singular : count.dataset.plural);
+      count.textContent = localDigits(shown) + ' ' + (shown === 1 ? count.dataset.singular : count.dataset.plural);
     }
   }
 

@@ -24,6 +24,7 @@ class TranslationWorker
         private readonly TranslationManager $manager,
         private readonly TranslationMemoryService $memory,
         private readonly TranslationValidator $validator,
+        private readonly TranslationGlossary $glossary,
     ) {
     }
 
@@ -66,7 +67,9 @@ class TranslationWorker
         if (! $request->force) {
             [$candidate, $origin] = $this->fromHistory($source, $request->locale);
 
-            if ($candidate === null && ($saved = $this->memory->find($memoryKey))) {
+            // Saved memory that changes a glossary word is not reused; it is translated again.
+            if ($candidate === null && ($saved = $this->memory->find($memoryKey))
+                && $this->glossary->missing($source->source_text, (string) $saved->value) === []) {
                 $this->memory->markUsed($saved);
                 [$candidate, $origin] = [$saved->value, 'memory'];
             }
@@ -143,7 +146,8 @@ class TranslationWorker
         }
 
         try {
-            if (! $request->force && ($saved = $this->memory->find($memoryKey))) {
+            if (! $request->force && ($saved = $this->memory->find($memoryKey))
+                && $this->glossary->missing($source->source_text, (string) $saved->value) === []) {
                 $this->memory->markUsed($saved);
 
                 return [$saved->value, 'memory', null];
@@ -160,7 +164,7 @@ class TranslationWorker
                 config('translation.source_locale', 'en'),
                 $request->locale,
                 [
-                    'glossary' => config('translation.glossary', []),
+                    'glossary' => $this->glossary->terms(),
                     'correlation_id' => $request->correlation_id,
                     'reference' => 'translation_request:' . $request->id . ' (' . $request->locale . ')',
                 ]
@@ -175,14 +179,23 @@ class TranslationWorker
             $value = str_replace(["\r\n", "\r"], "\n", trim($value));
             $problems = $this->validator->problems($source->source_text, $value, $source->content_format, $request->locale);
 
+            foreach ($this->glossary->missing($source->source_text, $value) as $term) {
+                $problems[] = 'It must keep the glossary word "' . $term . '" exactly as written.';
+            }
+
             if ($problems !== []) {
                 throw new TranslationProviderException('The translation was rejected: ' . implode(' ', $problems), category: 'rejected');
             }
 
             $origin = $result['provider'] === 'fake' ? 'fake' : 'ai';
 
-            // A forced fresh translation never replaces the saved memory entry.
-            if (! $request->force || ! $this->memory->find($memoryKey)) {
+            $saved = $this->memory->find($memoryKey);
+
+            if ($saved && $this->glossary->missing($source->source_text, (string) $saved->value) !== []) {
+                // The saved entry changed a glossary word: the new, correct one replaces it.
+                $saved->forceFill(['value' => $value, 'provider' => $result['provider'], 'model' => $result['model'] ?? null, 'origin' => $result['provider'] === 'fake' ? 'fake' : 'ai'])->save();
+            } elseif (! $request->force || ! $saved) {
+                // A forced fresh translation never replaces the saved memory entry.
                 $this->memory->remember($source, $request->locale, $value, $result['provider'], $result['model'] ?? null, [
                     'request_id' => $request->id,
                     'source_id' => $source->id,

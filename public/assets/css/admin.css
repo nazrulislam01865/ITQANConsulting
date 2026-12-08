@@ -853,3 +853,23 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
   .api-status-head .button-row .btn{width:100%}
   .api-notice{flex-direction:column;gap:8px}
 }
+/* Translation glossary */
+.gl-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:12px 14px;align-items:end;margin:0 0 18px}
+.gl-add .field{margin:0}
+.gl-add .btn{min-height:50px}
+.gl-help{grid-column:1/-1;margin:0}
+.gl-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 230px}
+.gl-term{margin:0;font-family:"Space Grotesk",Inter,sans-serif;font-size:1.15rem;font-weight:800;color:#fff;overflow-wrap:anywhere}
+.gl-examples{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:.84rem;line-height:1.45}
+.gl-examples a{color:#cfe9ff;text-decoration:underline;text-decoration-color:rgba(207,233,255,.35);text-underline-offset:3px;overflow-wrap:anywhere}
+.gl-examples a:hover,.gl-examples a:focus-visible{text-decoration-color:currentColor}
+.gl-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;align-items:center}
+.gl-actions form{margin:0}
+@media(max-width:760px){
+  .gl-add{grid-template-columns:1fr}
+  .gl-add .btn{width:100%}
+  .gl-row{grid-template-columns:1fr}
+  .gl-actions{justify-content:flex-end}
+  .gl-actions form:has(.primary){flex:1 1 140px}
+  .gl-actions .btn{width:100%;min-height:44px}
+}

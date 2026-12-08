@@ -6,6 +6,7 @@
     ['route' => 'admin.translations.index', 'label' => 'Overview', 'active' => request()->routeIs('admin.translations.index')],
     ['route' => 'admin.translations.review', 'label' => 'Review', 'count' => $pendingTotal, 'active' => request()->routeIs('admin.translations.review')],
     ['route' => 'admin.translations.list', 'label' => 'All translations', 'active' => request()->routeIs('admin.translations.list', 'admin.translations.show')],
+    ['route' => 'admin.translations.glossary', 'label' => 'Glossary', 'active' => request()->routeIs('admin.translations.glossary')],
     ['route' => 'admin.translations.memory', 'label' => 'Memory', 'active' => request()->routeIs('admin.translations.memory')],
     ['route' => 'admin.translations.translator', 'label' => 'Translator', 'count' => $problemTotal, 'countLabel' => 'problems', 'active' => request()->routeIs('admin.translations.translator')],
   ];

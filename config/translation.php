@@ -46,7 +46,8 @@ return [
     // Longer than the API deadline in config/integrations.php.
     'lease_seconds' => 240,
 
-    // Words the translator must keep exactly as written.
+    // Words the translator must keep exactly as written. Only used until the
+    // glossary table exists: the glossary is edited in Admin > Translations > Glossary.
     'glossary' => [
         'ITQAN',
         'ITQAN Consulting',

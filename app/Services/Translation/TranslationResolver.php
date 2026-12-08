@@ -3,6 +3,7 @@
 namespace App\Services\Translation;
 
 use App\Models\Translation;
+use App\Support\LocalDigits;
 use App\Support\SiteLocale;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
@@ -44,6 +45,17 @@ class TranslationResolver
 
         $type = $this->registry->typeOf($model);
         $values = $type ? ($this->values($locale)[$type][(string) $model->getKey()] ?? []) : [];
+
+        if ($type && LocalDigits::uses($locale)) {
+            // Numbers in the language's own digits, also in fields that are only numbers (never sent to the translator).
+            foreach ($this->registry->fieldsFor($model) as $field) {
+                if (! array_key_exists($field->field, $values) && ! $field->hasWords() && preg_match('/[0-9]/', $field->text)) {
+                    $values[$field->field] = $field->text;
+                }
+            }
+
+            $values = array_map(fn (string $value) => LocalDigits::apply($value, $locale), $values);
+        }
 
         if ($values === []) {
             return $model;

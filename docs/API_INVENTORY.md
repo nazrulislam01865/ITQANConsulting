@@ -44,6 +44,7 @@ The rest of this page covers the translation API. The other APIs are older; they
 | Date | Change | By |
 |---|---|---|
 | 2026-12-09 | OpenAI translator added (step 3), off until switched to `openai` | Developer |
+| 2026-12-10 | Instructions changed: glossary words must not be translated (glossary now edited in the admin and checked); Bangla answers use Bangla digits | Developer |
 
 ### Incidents and causes
 

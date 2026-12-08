@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\InsightController as AdminInsightController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\TranslationController;
+use App\Http\Controllers\Admin\TranslationGlossaryController;
 use App\Http\Controllers\Admin\TranslatorApiController;
 use App\Http\Controllers\Admin\ContactSubmissionController as AdminContactSubmissionController;
 use App\Http\Controllers\Frontend\InsightController;
@@ -105,6 +106,10 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/review', [TranslationController::class, 'review'])->name('review');
             Route::get('/memory', [TranslationController::class, 'memory'])->name('memory');
             Route::patch('/memory/{memory}', [TranslationController::class, 'toggleMemory'])->name('memory.toggle');
+            Route::get('/glossary', [TranslationGlossaryController::class, 'index'])->name('glossary');
+            Route::post('/glossary', [TranslationGlossaryController::class, 'store'])->name('glossary.store');
+            Route::delete('/glossary/{term}', [TranslationGlossaryController::class, 'destroy'])->name('glossary.destroy');
+            Route::post('/glossary/{term}/again', [TranslationGlossaryController::class, 'retranslate'])->middleware('throttle:10,1')->name('glossary.retranslate');
             Route::get('/fields/{source}', [TranslationController::class, 'show'])->name('show');
             Route::put('/fields/{source}/{locale}', [TranslationController::class, 'update'])->name('update');
             Route::post('/fields/{source}/{locale}/fresh', [TranslationController::class, 'regenerate'])->name('regenerate');

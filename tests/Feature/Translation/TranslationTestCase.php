@@ -78,6 +78,19 @@ class CountingFakeProvider extends FakeTranslationProvider
             $this->texts[] = $targetLocale . ':' . $item['text'];
         }
 
-        return parent::translate($items, $sourceLocale, $targetLocale, $context);
+        $this->contexts[] = $context;
+        $result = parent::translate($items, $sourceLocale, $targetLocale, $context);
+
+        if ($this->rewrite) {
+            $result['items'] = array_map($this->rewrite, $result['items']);
+        }
+
+        return $result;
     }
+
+    /** @var list<array<string,mixed>> what was sent besides the text (glossary…) */
+    public array $contexts = [];
+
+    /** Changes every answer, to imitate a translator that breaks a rule. */
+    public ?\Closure $rewrite = null;
 }

@@ -191,13 +191,16 @@ class OpenAiTranslationProvider implements TranslationProvider
     {
         $language = self::LANGUAGES[$targetLocale] ?? $targetLocale;
         $keep = $glossary !== [] ? implode(', ', $glossary) : 'none';
+        $numbers = \App\Support\LocalDigits::uses($targetLocale)
+            ? 'write numbers with the language\'s own digits (' . implode('', \App\Support\LocalDigits::DIGITS[$targetLocale]) . '), except inside names, codes, web and email addresses'
+            : 'write numbers with the digits 0-9';
 
         return <<<TXT
         You translate the website of ITQAN Consulting, a business consulting and technology company in Bangladesh, from English into {$language}.
 
         Rules:
         1. Write natural, clear, professional {$language} for business readers. Keep the meaning and tone; do not translate word for word, and do not add or leave out information.
-        2. Keep these words exactly as written, in Latin letters: {$keep}. Also keep company and product names, email addresses, web addresses, numbers (use the digits 0-9) and symbols such as %, +, ® and © as they are.
+        2. Never translate or transliterate these glossary words; copy them exactly as written, in Latin letters: {$keep}. Also keep company, product and people's names, email addresses, web addresses and symbols such as %, +, ® and © as they are. Numbers: {$numbers}.
         3. HTML: keep every tag (for example <br>, <em>, <strong>) exactly as written and in the same order. Translate only the words between tags.
         4. "where" tells you where the text is shown. Button labels, menu items and tags must stay short.
         5. Format "lines": the same number of lines, each line translated on its own line. Format "pairs": every line is "heading | text"; keep " | " between them and the same number of lines. Format "text" and "html": one piece of text.

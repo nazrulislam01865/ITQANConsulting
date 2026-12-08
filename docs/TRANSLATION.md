@@ -25,6 +25,9 @@ Never sent to the translator: links, images, icons, choices, phone numbers, tech
 - **English changed back to an earlier text, or the same text used elsewhere:** the saved translation is reused with no new translator call.
 - **Every published version is kept.** Any older one can be put back with "Restore this version".
 - **The translator is never called while visitors browse.**
+- **Glossary (Admin > Translations > Glossary):** words never translated (brand, product and people's names). They are sent with every call; a machine translation that changes one is turned down, and saved memory that changes one is not reused. Hand-written translations are not checked. The page shows published translations that change a word, with **Translate again** (the new versions wait in Review). Adding or removing a word is recorded in the Translator's settings history.
+- **Names kept as they are:** a short name, brand or web address (or a glossary word) that the translator leaves in English is accepted.
+- **Numbers:** Bangla pages show Bangla digits (০-৯), the usual practice for Bangla (Unicode CLDR). Chinese and English keep 0-9. This happens when the page is shown, so numbers that are never translated (stats, step numbers) change too, and the counters count in Bangla. Web and email addresses, HTML and codes such as B2B, HTML5 or ISO9001 are left alone (`app/Support/LocalDigits.php`).
 
 ## Showing a language on the website
 

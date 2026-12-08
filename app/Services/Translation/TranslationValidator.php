@@ -28,7 +28,7 @@ class TranslationValidator
         }
 
         // Names, brands and web addresses are rightly kept exactly as in English.
-        $keptAsIs = trim($value) === trim(str_replace(["\r\n", "\r"], "\n", $source)) && $this->looksLikeName($source);
+        $keptAsIs = trim($value) === trim(str_replace(["\r\n", "\r"], "\n", $source)) && ($this->looksLikeName($source) || app(TranslationGlossary::class)->isTerm($source));
 
         if (isset(self::SCRIPTS[$locale]) && TranslatableField::textHasWords($source) && ! $keptAsIs
             && ! preg_match(self::SCRIPTS[$locale], strip_tags($value))) {

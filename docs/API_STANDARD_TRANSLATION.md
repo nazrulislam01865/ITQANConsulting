@@ -23,13 +23,13 @@ How the OpenAI translator (step 3) meets each of the 50 practices of the ITQAN A
 | 15 | Graceful failure | M | Done | Visitors never wait for the API (it only runs in the queue). Log or email failures never break a page. |
 | 16 | API security | M | Done | Key only in `.env`, sent only to `https://api.openai.com`; admin shows the last 4 characters only. |
 | 17 | Rate limits | M | Done | 429 + `Retry-After` is followed; a long wait is not done inside the job, the work waits instead. "No credit" 429s are not retried. |
-| 18 | Response validation | M | Done | Finished answer, valid JSON, every item back, no unknown items; then the translation checker (right script, length, lines, HTML tags, links). |
+| 18 | Response validation | M | Done | Finished answer, valid JSON, every item back, no unknown items; then the translation checker (right script, length, lines, HTML tags, links, glossary words kept). |
 | 19 | Developer testing | M | Done | `tests/Feature/Translation/OpenAiTranslatorTest.php`: success, retries, Retry-After, give-up, time-out, wrong key, no credit, bad answers, rule-breaking text, switched off, budget, circuit breaker, unsafe address, connection test, settings audit, estimate and test batch. |
 | 20 | API documentation | M | Done | `docs/TRANSLATION.md`, `docs/API_INVENTORY.md`, this file. |
 | 21 | Circuit breaker | F | Done | 5 failed calls in a row pause calls for 10 minutes; "Resume now" in the admin. |
 | 22 | Usage and cost monitoring | M | Done | Tokens and cost per call and per month on the Translator page. |
 | 23 | Centralized API management | M | Done | `app/Services/Integrations/ApiClient.php` is the one place outside calls go through; providers only build requests and read answers. |
-| 24 | Configuration panel | M | Done | Owner, alert email, budget, prices; validated and recorded in the settings history. Key, model and address stay in `.env` on purpose (secrets). |
+| 24 | Configuration panel | M | Done | Owner, alert email, budget, prices, and the glossary (its own tab); validated and recorded in the settings history. Key, model and address stay in `.env` on purpose (secrets). |
 | 25 | Enable/disable | M | Done | "Switch off / on" on the Translator page; only translation stops. |
 | 26 | Connection testing | M | Done | "Test connection" button and `php artisan translation:test-connection` (free: reads the model's details, translates nothing). |
 | 27 | Request queue | M | Done | Laravel queue `translations`; one job per piece of work. |
