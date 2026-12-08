@@ -27,10 +27,10 @@ class ContactSubmissionTest extends TestCase
     {
         Mail::fake();
 
-        $response = $this->from(route('contact'))->post(route('contact.submit'), $this->validPayload());
+        $response = $this->from(route('home'))->post(route('contact.submit'), $this->validPayload());
 
         $response
-            ->assertRedirect(route('contact'))
+            ->assertRedirect(route('home') . '#contact')
             ->assertSessionHas('status');
 
         $this->assertDatabaseHas('contact_submissions', [
@@ -49,7 +49,7 @@ class ContactSubmissionTest extends TestCase
     {
         Mail::fake();
 
-        $this->from(route('contact'))->post(route('contact.submit'), $this->validPayload())
+        $this->from(route('home'))->post(route('contact.submit'), $this->validPayload())
             ->assertSessionHas('status');
 
         $this->assertDatabaseCount('contact_submissions', 1);
@@ -61,7 +61,7 @@ class ContactSubmissionTest extends TestCase
         Mail::fake();
         config(['itqan_contact.recipient_email' => 'not-an-email']);
 
-        $this->from(route('contact'))->post(route('contact.submit'), $this->validPayload())
+        $this->from(route('home'))->post(route('contact.submit'), $this->validPayload())
             ->assertSessionHas('status');
 
         $this->assertDatabaseCount('contact_submissions', 1);
@@ -75,7 +75,7 @@ class ContactSubmissionTest extends TestCase
         $this->enableCaptcha();
         config(['itqan_contact.captcha.secret_key' => null]);
 
-        $this->from(route('contact'))->post(route('contact.submit'), [
+        $this->from(route('home'))->post(route('contact.submit'), [
             ...$this->validPayload(),
             'g-recaptcha-response' => 'some-token',
         ])->assertSessionHasErrors('captcha');
@@ -91,7 +91,7 @@ class ContactSubmissionTest extends TestCase
         Http::fake();
         $this->enableCaptcha();
 
-        $this->from(route('contact'))->post(route('contact.submit'), $this->validPayload())
+        $this->from(route('home'))->post(route('contact.submit'), $this->validPayload())
             ->assertSessionHasErrors('captcha');
 
         $this->assertDatabaseCount('contact_submissions', 0);
@@ -111,13 +111,13 @@ class ContactSubmissionTest extends TestCase
             ], 200),
         ]);
 
-        $response = $this->from(route('contact'))->post(route('contact.submit'), [
+        $response = $this->from(route('home'))->post(route('contact.submit'), [
             ...$this->validPayload(),
             'g-recaptcha-response' => 'invalid-token',
         ]);
 
         $response
-            ->assertRedirect(route('contact'))
+            ->assertRedirect(route('home') . '#contact')
             ->assertSessionHasErrors('captcha');
 
         $this->assertDatabaseCount('contact_submissions', 0);
@@ -136,13 +136,13 @@ class ContactSubmissionTest extends TestCase
             ], 200),
         ]);
 
-        $response = $this->from(route('contact'))->post(route('contact.submit'), [
+        $response = $this->from(route('home'))->post(route('contact.submit'), [
             ...$this->validPayload(),
             'g-recaptcha-response' => 'valid-token',
         ]);
 
         $response
-            ->assertRedirect(route('contact'))
+            ->assertRedirect(route('home') . '#contact')
             ->assertSessionHas('status');
 
         $this->assertDatabaseCount('contact_submissions', 1);
