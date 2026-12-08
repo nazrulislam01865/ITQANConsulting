@@ -49,9 +49,6 @@
           data-type-sentence="{{ $typeSentence }}" data-max-bytes="{{ $maxKb * 1024 }}"
           @if($serverBytes) data-server-bytes="{{ $serverBytes }}" data-server-label="{{ \App\Support\AdminUpload::serverLimitLabel() }}" @endif>
   <legend>{{ $label }}</legend>
-  @if($recommended)
-    <p class="media-recommend"><strong>Recommended size:</strong> {{ $recommended }}</p>
-  @endif
 
   @if($placeholderUrl)
     {{--
@@ -147,6 +144,9 @@
     <span class="media-drop-text">
       <strong>Upload {{ $kind === 'audio' ? 'a file' : 'an image' }}</strong>: drag it here or <span class="media-browse">browse</span>
     </span>
+    @if($recommended)
+      <span class="media-recommend"><strong>Recommended size:</strong> @foreach(explode(' · ', $recommended) as $part)<span class="media-recommend-part">{{ $part }}</span>{{ $loop->last ? '' : ' · ' }}@endforeach</span>
+    @endif
     <span class="media-hint" id="{{ $id }}-hint">{{ $typeLabel }} · up to {{ intdiv($maxKb, 1024) ?: 1 }} MB @if(! empty($help))· {{ $help }}@endif</span>
   </label>
 
