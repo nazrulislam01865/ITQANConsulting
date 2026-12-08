@@ -27,6 +27,9 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/{locale}', [PageController::class, 'localizedHome'])->where('locale', 'bn|zh-cn')->name('home.localized');
 Route::get('/insights', [InsightController::class, 'index'])->name('insights.index');
 Route::get('/insights/{insight}', [InsightController::class, 'show'])->name('insights.show');
+// Insights in Bangla and Chinese (same preview rule as the home page).
+Route::get('/{locale}/insights', [InsightController::class, 'localizedIndex'])->where('locale', 'bn|zh-cn')->name('insights.localized.index');
+Route::get('/{locale}/insights/{insight}', [InsightController::class, 'localizedShow'])->where('locale', 'bn|zh-cn')->name('insights.localized.show');
 
 // The old separate pages are now sections of the one-page home. Their addresses
 // (bookmarks, search results, old links) move permanently to the matching section.
@@ -89,7 +92,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::get('/contact-responses', [AdminContactSubmissionController::class, 'index'])->name('contact-submissions.index');
         Route::delete('/contact-responses/bulk', [AdminContactSubmissionController::class, 'bulkDestroy'])->name('contact-submissions.bulk-destroy');
-        Route::get('/contact-responses/{contactSubmission}', [AdminContactSubmissionController::class, 'show'])->name('contact-submissions.show');
+        Route::post('/contact-responses/test-captcha', [AdminContactSubmissionController::class, 'testCaptcha'])->middleware('throttle:10,1')->name('contact-submissions.test-captcha');
+        Route::post('/contact-responses/{contactSubmission}/resend-email', [AdminContactSubmissionController::class, 'resendEmail'])->middleware('throttle:10,1')->name('contact-submissions.resend-email');
+        Route::get('/contact-responses/{contactSubmission}',[AdminContactSubmissionController::class, 'show'])->name('contact-submissions.show');
         Route::delete('/contact-responses/{contactSubmission}', [AdminContactSubmissionController::class, 'destroy'])->name('contact-submissions.destroy');
 
         Route::resource('insights', AdminInsightController::class)->except('show');

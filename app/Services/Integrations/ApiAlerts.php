@@ -22,6 +22,12 @@ class ApiAlerts
 
         $email = trim((string) $integration->alert_email);
 
+        // When the email API itself is failing, an alert email would go through
+        // the same failing API (and could loop), so it is only logged.
+        if ($integration->key === ApiIntegration::EMAIL && config('mail.default') === 'e2a') {
+            return;
+        }
+
         if ($email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return;
         }

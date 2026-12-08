@@ -33,20 +33,11 @@ class PageController extends Controller
      */
     public function localizedHome(Request $request, string $locale, SiteLayoutService $layout, LandingPageContentService $landing): Response
     {
-        $code = SiteLocale::SLUGS[$locale] ?? null;
-        $language = $code ? SiteLocale::find($code) : null;
-
-        abort_unless($language, 404);
-
-        $preview = ! $language->is_public;
-
-        abort_if($preview && ! $request->user()?->canAccessAdmin(), 404);
-
-        app()->setLocale($code);
+        $preview = SiteLocale::enter($locale);
 
         $response = response()->view('frontend.home.index', array_merge($layout->data(), [
             'sections' => $landing->sections(),
-            'languagePreview' => $preview ? $language : null,
+            'languagePreview' => $preview,
         ]));
 
         // A preview is for the signed-in admin only: never kept by a browser or proxy cache.

@@ -11,7 +11,7 @@
 @section('content')
   <section class="trends-intro article-intro">
     <div class="wrap">
-      <a class="breadcrumb" href="{{ route('insights.index') }}">{{ \App\Support\Icon::svg('arrow-left', 16) }} All stories</a>
+      <a class="breadcrumb" href="{{ \App\Support\SiteLocale::insightsUrl() }}">{{ \App\Support\Icon::svg('arrow-left', 16) }} @ui('insights.all_stories')</a>
       @include('frontend.insights.partials.meta', ['insight' => $insight])
       <h1>{{ $insight->title }}</h1>
       @if($insight->excerpt)
@@ -28,13 +28,13 @@
 
       @foreach($insight->bodyBlocks() as $block)
         @if($block['type'] === 'heading')
-          <h2>{{ $block['text'] }}</h2>
+          <h2>{{ \App\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</h2>
         @else
-          <p>{{ $block['text'] }}</p>
+          <p>{{ \App\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</p>
         @endif
       @endforeach
 
-      <a class="button blue" href="{{ route('insights.index') }}">Browse more stories {{ \App\Support\Icon::svg('arrow-up-right', 16) }}</a>
+      <a class="button blue" href="{{ \App\Support\SiteLocale::insightsUrl() }}">@ui('insights.more') {{ \App\Support\Icon::svg('arrow-up-right', 16) }}</a>
     </div>
   </article>
 @endsection

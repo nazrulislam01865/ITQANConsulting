@@ -66,6 +66,27 @@ return [
         'next' => ['Next testimonial', 'Right arrow button of the testimonials'],
     ],
 
+    'insights' => [
+        'title' => ['Insights', 'Heading and browser tab title of the Insights page'],
+        'lead' => ['Practical articles and lessons from our work in software delivery, AI, and business operations.', 'Introduction under the Insights page heading'],
+        'featured' => ['FEATURED STORY', 'Small label above the featured story'],
+        'read_story' => ['Read the story', 'Button that opens the featured story'],
+        'browse' => ['Browse stories', 'Heading above the list of stories'],
+        'empty' => ['No stories yet. Please check back soon.', 'Shown when there are no stories'],
+        'filter' => ['Filter by category', 'Screen-reader label of the category buttons'],
+        'all' => ['All', 'Category button that shows every story'],
+        'news' => ['News', 'Story category'],
+        'trends' => ['Trends', 'Story category'],
+        'articles' => ['Articles', 'Story category'],
+        'search' => ['Search stories', 'Label of the search box'],
+        'search_hint' => ['Type a word', 'Hint inside the search box'],
+        'story' => ['story', 'After a number: 1 story'],
+        'stories' => ['stories', 'After a number: 5 stories'],
+        'all_stories' => ['All stories', 'Link back to the list of stories'],
+        'more' => ['Browse more stories', 'Button at the end of a story'],
+        'min_read' => ['min read', 'After a number of minutes: 5 min read'],
+    ],
+
     'contact' => [
         'form_title' => ['Send an enquiry', 'Default heading above the enquiry form'],
         'name' => ['Your name', 'Enquiry form field label'],

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ApiIntegration;
 use App\Models\ContactSubmission;
+use App\Services\Frontend\ContactNotifier;
+use App\Services\Frontend\RecaptchaVerifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +22,15 @@ class ContactSubmissionController extends Controller
             'items' => ContactSubmission::query()->latestFirst()->paginate(20),
             'totalCount' => ContactSubmission::query()->count(),
             'unreadCount' => ContactSubmission::query()->where('status', 'unread')->count(),
+            'emailFailedCount' => Schema::hasColumn('contact_submissions', 'email_status')
+                ? ContactSubmission::query()->where('email_status', ContactSubmission::EMAIL_FAILED)->count()
+                : 0,
+            // Health of the two outside APIs the contact form uses (ITQAN API standard).
+            'services' => Schema::hasTable('api_integrations')
+                ? collect([ApiIntegration::RECAPTCHA, ApiIntegration::EMAIL])->map(fn (string $key) => ApiIntegration::for($key))
+                : collect(),
+            'captchaOn' => (bool) config('itqan_contact.captcha.enabled'),
+            'mailer' => (string) config('mail.default'),
         ]);
     }
 
@@ -31,6 +43,26 @@ class ContactSubmissionController extends Controller
         return view('admin.contact-submissions.show', [
             'submission' => $contactSubmission,
         ]);
+    }
+
+    /** Sends the notification email for one response again. */
+    public function resendEmail(ContactSubmission $contactSubmission, ContactNotifier $notifier): RedirectResponse
+    {
+        $sent = $notifier->send($contactSubmission);
+
+        return redirect()
+            ->route('admin.contact-submissions.show', $contactSubmission)
+            ->with('status', $sent ? 'The email was sent.' : 'The email could not be sent. The reason is shown below; it will be tried again automatically.');
+    }
+
+    /** Checks that Google reCAPTCHA answers and accepts the secret key. */
+    public function testCaptcha(RecaptchaVerifier $verifier): RedirectResponse
+    {
+        $result = $verifier->testConnection();
+
+        return redirect()
+            ->route('admin.contact-submissions.index')
+            ->with('status', ($result['ok'] ? 'Spam check test passed: ' : 'Spam check test failed: ').$result['message']);
     }
 
     public function bulkDestroy(Request $request): RedirectResponse

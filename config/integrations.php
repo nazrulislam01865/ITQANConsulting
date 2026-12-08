@@ -44,5 +44,32 @@ return [
             'allowed_hosts' => ['api.openai.com'],
             'timeout' => (int) env('TRANSLATION_API_TIMEOUT', 30),
         ],
+
+        // Contact form spam check. A visitor is waiting, so calls are short:
+        // one quick retry, and the whole check ends within 10 seconds.
+        // If Google cannot be reached the form is not accepted (fails closed).
+        'google_recaptcha' => [
+            'allowed_hosts' => ['www.google.com', 'www.recaptcha.net'],
+            'connect_timeout' => 3,
+            'timeout' => (int) env('RECAPTCHA_TIMEOUT', 5),
+            'retry_delays' => [1],
+            'deadline' => 10,
+            'max_retry_after' => 2,
+            'circuit_failures' => 5,
+            'circuit_cooldown' => 120,
+        ],
+
+        // Contact form email (e2a mail API). Two quick retries; an email that
+        // still fails is kept on the contact response and sent again later
+        // by contact:retry-emails (every 15 minutes) or from the admin panel.
+        'e2a_email' => [
+            'allowed_hosts' => ['api.e2a.dev'],
+            'timeout' => (int) env('E2A_TIMEOUT', 20),
+            'retry_delays' => [2, 5],
+            'deadline' => 45,
+            'max_retry_after' => 10,
+            'circuit_failures' => 5,
+            'circuit_cooldown' => 300,
+        ],
     ],
 ];

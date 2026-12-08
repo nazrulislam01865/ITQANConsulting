@@ -43,6 +43,8 @@ class ApiClient
      *   url: string,
      *   token: ?string,
      *   payload?: array<string,mixed>,
+     *   body?: string,
+     *   bearer?: bool,
      *   reference?: ?string,
      *   correlation_id?: ?string,
      *   guard?: bool,
@@ -75,12 +77,19 @@ class ApiClient
             $response = null;
 
             try {
-                $response = Http::withToken($token)
+                // Most APIs take the key as a Bearer header and a JSON body; some
+                // (Google reCAPTCHA) take the key inside a form body instead.
+                $request = ($call['bearer'] ?? true) ? Http::withToken($token) : Http::withOptions([]);
+                $form = ($call['body'] ?? 'json') === 'form';
+                if ($form) {
+                    $request = $request->asForm();
+                }
+                $response = $request
                     ->acceptJson()
                     ->withHeaders(['X-Client-Request-Id' => $correlationId])
                     ->connectTimeout($settings['connect_timeout'])
                     ->timeout($timeout)
-                    ->send($call['method'], $call['url'], isset($call['payload']) ? ['json' => $call['payload']] : []);
+                    ->send($call['method'], $call['url'], isset($call['payload']) ? [$form ? 'form_params' : 'json' => $call['payload']] : []);
 
                 $error = $response->successful() ? null : $this->fromResponse($response, $token);
             } catch (ConnectionException $e) {
@@ -197,7 +206,7 @@ class ApiClient
         }
 
         if (! $integration->enabled) {
-            throw new ApiCallException('Switched off in Admin > Translations > Translator.', ApiCallException::PAUSED, deferred: true, retryAfterSeconds: 900, correlationId: $correlationId);
+            throw new ApiCallException('Switched off in the admin panel.', ApiCallException::PAUSED, deferred: true, retryAfterSeconds: 900, correlationId: $correlationId);
         }
 
         if ($integration->circuitOpen()) {

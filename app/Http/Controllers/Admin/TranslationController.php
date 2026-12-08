@@ -384,6 +384,7 @@ class TranslationController extends Controller
             'header_menu' => ['url' => route('admin.header-menu.index'), 'label' => 'Header menu'],
             'footer_menu' => ['url' => route('admin.footer-menu.index'), 'label' => 'Footer menu'],
             'site_settings' => ['url' => route('admin.site-settings.edit'), 'label' => 'Site settings'],
+            'insights' => ['url' => route('admin.insights.index'), 'label' => 'Insights'],
             default => ($section = HomeSection::query()->where('section_key', $group)->first(['id', 'section_key', 'admin_title']))
                 ? ['url' => route('admin.home.sections.edit', $section), 'label' => $section->admin_title]
                 : null,
@@ -418,7 +419,7 @@ class TranslationController extends Controller
     /** @return array<string,string> group key => readable name */
     private function groups(): array
     {
-        $names = ['header_menu' => 'Header menu', 'footer_menu' => 'Footer menu', 'site_settings' => 'Site settings', 'page_text' => 'Page wording (forms, buttons, messages)'];
+        $names = ['header_menu' => 'Header menu', 'footer_menu' => 'Footer menu', 'site_settings' => 'Site settings', 'page_text' => 'Page wording (forms, buttons, messages)', 'insights' => 'Insights stories'];
 
         foreach (config('landing.sections', []) as $key => $section) {
             $names[$key] = 'Home › ' . ($section['admin_title'] ?? $key);

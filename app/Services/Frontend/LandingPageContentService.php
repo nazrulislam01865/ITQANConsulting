@@ -98,7 +98,8 @@ class LandingPageContentService
             ->orderByDesc('published_on')
             ->orderByDesc('id')
             ->limit(in_array($count, [3, 6], true) ? $count : 3)
-            ->get();
+            ->get()
+            ->each(fn (Insight $insight) => app(TranslationResolver::class)->apply($insight));
     }
 
     /** @param array<string,mixed> $fields */

@@ -29,7 +29,9 @@ class FakeTranslationProvider implements TranslationProvider
 
         foreach ($items as $item) {
             $out[$item['id']] = match ($item['format']) {
-                'lines' => $this->eachLine($item['text'], fn (string $line) => $marker . ' ' . $line),
+                'lines' => $this->eachLine($item['text'], fn (string $line) => str_starts_with($line, '## ')
+                    ? '## ' . $marker . ' ' . substr($line, 3) // a story heading keeps its mark first
+                    : $marker . ' ' . $line),
                 'pairs' => $this->eachLine($item['text'], fn (string $line) => implode(' | ', array_map(
                     fn (string $part) => $marker . ' ' . trim($part),
                     explode('|', $line)

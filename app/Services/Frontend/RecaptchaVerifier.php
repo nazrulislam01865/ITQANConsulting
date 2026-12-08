@@ -2,12 +2,28 @@
 
 namespace App\Services\Frontend;
 
-use Illuminate\Support\Facades\Http;
+use App\Models\ApiIntegration;
+use App\Services\Integrations\ApiCallException;
+use App\Services\Integrations\ApiClient;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 
+/**
+ * Google reCAPTCHA v2 check for the contact form (docs/API_STANDARD_RECAPTCHA.md).
+ *
+ * The call goes through ApiClient, so it has time limits, one quick retry,
+ * a call log with a tracking ID, the circuit breaker and alerts.
+ * It fails closed: if the check cannot be done, the form is not accepted.
+ */
 class RecaptchaVerifier
 {
+    /** Google error codes that mean our own setup is wrong, not the visitor. */
+    private const SETUP_ERRORS = ['missing-input-secret', 'invalid-input-secret'];
+
+    public function __construct(private readonly ApiClient $client)
+    {
+    }
+
     public function isEnabled(): bool
     {
         return (bool) config('itqan_contact.captcha.enabled', false);
@@ -22,6 +38,7 @@ class RecaptchaVerifier
         if (trim((string) config('itqan_contact.captcha.site_key')) === ''
             || trim((string) config('itqan_contact.captcha.secret_key')) === '') {
             Log::error('Contact form reCAPTCHA is enabled but its keys are not configured.');
+
             return false;
         }
 
@@ -31,44 +48,92 @@ class RecaptchaVerifier
         }
 
         try {
-            $response = Http::asForm()
-                ->acceptJson()
-                ->timeout((int) config('itqan_contact.captcha.timeout_seconds', 5))
-                ->post((string) config('itqan_contact.captcha.verify_url'), array_filter([
-                    'secret' => (string) config('itqan_contact.captcha.secret_key'),
-                    'response' => $token,
-                    'remoteip' => $ipAddress,
-                ], static fn ($value): bool => $value !== null && $value !== ''));
-
-            if (! $response->successful() || ! (bool) $response->json('success', false)) {
-                Log::notice('Contact form reCAPTCHA verification was rejected.', [
-                    'status' => $response->status(),
-                    'error_codes' => $response->json('error-codes', []),
-                ]);
-
-                return false;
-            }
-
-            $expectedHostname = trim((string) config('itqan_contact.captcha.expected_hostname'));
-            if ($expectedHostname !== '') {
-                $actualHostname = strtolower(trim((string) $response->json('hostname', '')));
-                if ($actualHostname !== strtolower($expectedHostname)) {
-                    Log::warning('Contact form reCAPTCHA hostname did not match.', [
-                        'expected' => $expectedHostname,
-                        'actual' => $actualHostname,
-                    ]);
-
-                    return false;
-                }
-            }
-
-            return true;
-        } catch (Throwable $exception) {
-            Log::warning('Contact form reCAPTCHA verification could not be completed.', [
-                'message' => $exception->getMessage(),
+            $result = $this->check($token, $ipAddress, 'verify');
+        } catch (ApiCallException $e) {
+            Log::warning('Contact form reCAPTCHA check could not be done, so the form was not accepted.', [
+                'category' => $e->category,
+                'correlation_id' => $e->correlationId,
             ]);
 
             return false;
         }
+
+        if (! (bool) ($result['success'] ?? false)) {
+            Log::notice('Contact form reCAPTCHA said no.', ['error_codes' => $result['error-codes'] ?? []]);
+
+            return false;
+        }
+
+        $expectedHostname = strtolower(trim((string) config('itqan_contact.captcha.expected_hostname')));
+        if ($expectedHostname !== '' && strtolower(trim((string) ($result['hostname'] ?? ''))) !== $expectedHostname) {
+            Log::warning('Contact form reCAPTCHA hostname did not match.', [
+                'expected' => $expectedHostname,
+                'actual' => (string) ($result['hostname'] ?? ''),
+            ]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Connection test for the admin panel: sends a dummy answer. Google then
+     * says "invalid answer", which proves the address and secret key work.
+     *
+     * @return array{ok:bool,message:string}
+     */
+    public function testConnection(): array
+    {
+        if (trim((string) config('itqan_contact.captcha.secret_key')) === '') {
+            return ['ok' => false, 'message' => 'RECAPTCHA_SECRET_KEY is not set in .env.'];
+        }
+
+        try {
+            $result = $this->check('connection-test', null, 'connection_test', false);
+        } catch (ApiCallException $e) {
+            return ['ok' => false, 'message' => ApiCallException::label($e->category) . ': ' . $e->getMessage()];
+        }
+
+        $codes = (array) ($result['error-codes'] ?? []);
+
+        return ['ok' => true, 'message' => 'Google answered and accepted the secret key' . ($codes !== [] ? ' (test answer refused as expected: ' . implode(', ', $codes) . ').' : '.')];
+    }
+
+    /** @return array<string,mixed> */
+    private function check(string $token, ?string $ipAddress, string $operation, bool $guard = true): array
+    {
+        $secret = (string) config('itqan_contact.captcha.secret_key');
+
+        $call = $this->client->send(ApiIntegration::RECAPTCHA, [
+            'operation' => $operation,
+            'method' => 'POST',
+            'url' => (string) config('itqan_contact.captcha.verify_url'),
+            'token' => $secret,
+            'bearer' => false,
+            'body' => 'form',
+            'guard' => $guard,
+            'payload' => array_filter([
+                'secret' => $secret,
+                'response' => $token,
+                'remoteip' => $ipAddress,
+            ], static fn ($value): bool => $value !== null && $value !== ''),
+            'validate' => static function (Response $response): array {
+                $data = $response->json();
+
+                if (! is_array($data) || ! array_key_exists('success', $data)) {
+                    throw new ApiCallException('Google sent an answer without a "success" field.', ApiCallException::INVALID_RESPONSE);
+                }
+
+                // A wrong secret key is our problem: it is logged and alerted, not blamed on the visitor.
+                if (array_intersect((array) ($data['error-codes'] ?? []), self::SETUP_ERRORS) !== []) {
+                    throw new ApiCallException('Google did not accept the secret key (RECAPTCHA_SECRET_KEY).', ApiCallException::AUTH, false, null, $response->status());
+                }
+
+                return $data;
+            },
+        ]);
+
+        return $call['data'];
     }
 }

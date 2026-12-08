@@ -14,8 +14,8 @@
   @if(! empty($languagePreview))
     {{-- A language that is not public yet: only admins see it, search engines must not list it --}}
     <meta name="robots" content="noindex, nofollow">
-  @elseif(request()->routeIs('home', 'home.localized') && ($alternates = \App\Support\SiteLocale::menu()->where('public', true))->count() > 1)
-    {{-- The same home page in the other public languages, for search engines --}}
+  @elseif(request()->routeIs('home', 'home.localized', 'insights.*') && ($alternates = \App\Support\SiteLocale::menu()->where('public', true))->count() > 1)
+    {{-- The same page in the other public languages, for search engines --}}
     @foreach($alternates as $alternate)
       <link rel="alternate" hreflang="{{ \App\Support\SiteLocale::htmlLang($alternate['code']) }}" href="{{ $alternate['url'] }}">
     @endforeach

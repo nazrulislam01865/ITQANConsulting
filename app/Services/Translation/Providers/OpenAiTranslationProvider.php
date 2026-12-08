@@ -203,7 +203,7 @@ class OpenAiTranslationProvider implements TranslationProvider
         2. Never translate or transliterate these glossary words; copy them exactly as written, in Latin letters: {$keep}. Also keep company, product and people's names, email addresses, web addresses and symbols such as %, +, ® and © as they are. Numbers: {$numbers}.
         3. HTML: keep every tag (for example <br>, <em>, <strong>) exactly as written and in the same order. Translate only the words between tags.
         4. "where" tells you where the text is shown. Button labels, menu items and tags must stay short.
-        5. Format "lines": the same number of lines, each line translated on its own line. Format "pairs": every line is "heading | text"; keep " | " between them and the same number of lines. Format "text" and "html": one piece of text.
+        5. Format "lines": the same number of lines, each line translated on its own line; a line starting with "## " is a heading and keeps "## " at the start. Format "pairs": every line is "heading | text"; keep " | " between them and the same number of lines. Format "text" and "html": one piece of text.
         6. Do not add notes, quotes or explanations.
 
         Answer only with a JSON object of this form, with one entry for each item you were given:

@@ -5,9 +5,11 @@ namespace App\Services\Translation;
 use App\Models\FooterMenuItem;
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
+use App\Models\Insight;
 use App\Models\NavigationMenuItem;
 use App\Models\SiteSetting;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
@@ -25,6 +27,7 @@ class TranslationRegistry
     public const TYPE_HEADER = 'navigation_menu_item';
     public const TYPE_FOOTER = 'footer_menu_item';
     public const TYPE_SITE = 'site_setting';
+    public const TYPE_INSIGHT = 'insight';
     /** Fixed wording of the page templates (config/ui_text.php): no record, the key is "group.name". */
     public const TYPE_PAGE_TEXT = 'page_text';
     public const PAGE_TEXT_GROUP = 'page_text';
@@ -50,6 +53,7 @@ class TranslationRegistry
             self::TYPE_HEADER => NavigationMenuItem::class,
             self::TYPE_FOOTER => FooterMenuItem::class,
             self::TYPE_SITE => SiteSetting::class,
+            self::TYPE_INSIGHT => Insight::class,
         ];
     }
 
@@ -86,6 +90,12 @@ class TranslationRegistry
 
         if ($site = SiteSetting::current()) {
             array_push($fields, ...$this->siteFields($site));
+        }
+
+        if (Schema::hasTable('insights')) {
+            foreach (Insight::query()->orderBy('id')->get() as $insight) {
+                array_push($fields, ...$this->insightFields($insight));
+            }
         }
 
         array_push($fields, ...$this->pageTextFields());
@@ -126,6 +136,7 @@ class TranslationRegistry
             $model instanceof NavigationMenuItem => $this->headerFields($model),
             $model instanceof FooterMenuItem => $this->footerFields($model),
             $model instanceof SiteSetting => $this->siteFields($model),
+            $model instanceof Insight => $this->insightFields($model),
             default => [],
         };
     }
@@ -223,6 +234,30 @@ class TranslationRegistry
         }
 
         return $fields;
+    }
+
+    /**
+     * An Insights story. Hidden stories are kept but not translated. The body
+     * is sent one paragraph per line (blank lines left out); lines starting
+     * with "## " are headings and must keep that mark.
+     *
+     * @return list<TranslatableField>
+     */
+    private function insightFields(Insight $insight): array
+    {
+        $title = (string) $insight->getOriginal('title') ?: (string) $insight->title;
+        $where = 'Insights › ' . Str::limit($title, 60) . ' › ';
+        $body = implode("\n", array_values(array_filter(
+            array_map('trim', preg_split('/\r\n|\r|\n/', (string) $insight->body) ?: []),
+            fn (string $line) => $line !== ''
+        )));
+
+        return [
+            $this->make(self::TYPE_INSIGHT, (string) $insight->id, 'title', (string) $insight->title, ['type' => 'text', 'context' => 'article_title'], (bool) $insight->is_active, 'insights', $where . 'Title'),
+            $this->make(self::TYPE_INSIGHT, (string) $insight->id, 'topic', (string) $insight->topic, ['type' => 'text', 'context' => 'tag_label'], (bool) $insight->is_active, 'insights', $where . 'Topic'),
+            $this->make(self::TYPE_INSIGHT, (string) $insight->id, 'excerpt', (string) $insight->excerpt, ['type' => 'textarea', 'context' => 'article_summary'], (bool) $insight->is_active, 'insights', $where . 'Summary'),
+            $this->make(self::TYPE_INSIGHT, (string) $insight->id, 'body', $body, ['type' => 'lines', 'context' => 'article_body: one paragraph per line; keep "## " at the start of heading lines'], (bool) $insight->is_active, 'insights', $where . 'Story text'),
+        ];
     }
 
     /** @param array<string,mixed> $definition */

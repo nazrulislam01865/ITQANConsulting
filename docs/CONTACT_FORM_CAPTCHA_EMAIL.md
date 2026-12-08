@@ -43,4 +43,8 @@ php artisan config:cache
 
 - Invalid or missing CAPTCHA (or missing CAPTCHA keys when enabled): the form is not saved and the visitor is returned to the final form step with an error.
 - Valid CAPTCHA: the inquiry is saved in `contact_submissions`, so it remains visible in Admin > Contact Responses.
-- Email delivery failure: the saved inquiry is retained, the visitor still receives the normal success message, and the mail failure is logged. Check the E2A message status for final delivery because API acceptance does not prove inbox delivery.
+- Google cannot be reached: one quick retry, then the form is not accepted (the visitor's answers are kept so they can send again).
+- Email delivery failure: the saved inquiry is retained, the visitor still receives the normal success message, and the response is marked "Email not sent" in Admin > Contact messages with the reason and a tracking ID. `contact:retry-emails` (scheduler, every 15 minutes) sends it again up to 5 times within 48 hours; "Send email again" on the response does it by hand. Check the E2A message status for final delivery because API acceptance does not prove inbox delivery.
+- Both services show their health on Admin > Contact messages. Details: `API_STANDARD_RECAPTCHA.md`, `API_STANDARD_EMAIL.md`.
+
+After deploying this change run `php artisan migrate` once (adds the email tracking columns).

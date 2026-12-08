@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ContactSubmission extends Model
 {
+    public const EMAIL_SENT = 'sent';
+    public const EMAIL_FAILED = 'failed';
+    public const EMAIL_NOT_SENT = 'not_sent';
+
     protected $fillable = [
         'name',
         'company_name',
@@ -26,6 +30,8 @@ class ContactSubmission extends Model
     protected $casts = [
         'areas' => 'array',
         'support_types' => 'array',
+        'email_sent_at' => 'datetime',
+        'email_last_tried_at' => 'datetime',
     ];
 
     public function scopeLatestFirst(Builder $query): Builder

@@ -14,3 +14,6 @@ Schedule::job(new DispatchPendingTranslations())->everyFiveMinutes()->withoutOve
 
 // Outside API call logs are kept for 90 days (config/integrations.php).
 Schedule::command('api:prune-logs')->dailyAt('03:15')->withoutOverlapping();
+
+// Contact form emails that failed are sent again (docs/API_STANDARD_EMAIL.md).
+Schedule::command('contact:retry-emails')->everyFifteenMinutes()->withoutOverlapping();

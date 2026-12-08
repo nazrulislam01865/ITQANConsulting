@@ -54,6 +54,14 @@ class TranslationValidator
                         break;
                     }
                 }
+            } else {
+                // Story text: a heading line starts with "## " and must stay a heading.
+                foreach ($sourceLines as $i => $line) {
+                    if (str_starts_with(ltrim($line), '## ') !== str_starts_with(ltrim($valueLines[$i]), '## ')) {
+                        $problems[] = 'Line ' . ($i + 1) . ' must ' . (str_starts_with(ltrim($line), '## ') ? 'keep' : 'not have') . ' the "## " heading mark, like the English.';
+                        break;
+                    }
+                }
             }
         }
 

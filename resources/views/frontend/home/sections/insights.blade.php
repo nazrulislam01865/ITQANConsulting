@@ -14,7 +14,7 @@
 
       {{-- Normally the button shows just above Contact (insights-button.blade.php). It stays here only when Contact is hidden. --}}
       @if(!empty($section['button']) && !isset($sections['contact']))
-        <a class="button blue home-insights-more" href="{{ $section['button']['url'] ?: route('insights.index') }}">
+        <a class="button blue home-insights-more" href="{{ $section['button']['url'] ?: \App\Support\SiteLocale::insightsUrl() }}">
           {{ $section['button']['text'] }} {{ \App\Support\Icon::svg('arrow-up-right', 16) }}
         </a>
       @endif

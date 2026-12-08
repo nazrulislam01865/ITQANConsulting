@@ -8,6 +8,16 @@
   .contact-bulk-toolbar .muted{font-size:.85rem}
   .contact-bulk-toolbar .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
   .admin-table th.contact-select-col,.admin-table td.contact-select-col{width:52px;text-align:center;padding-inline:12px}
+  .contact-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin:0 0 22px}
+  .contact-service{display:grid;gap:10px;align-content:start;border:1px solid var(--admin-line);border-radius:20px;padding:16px 18px;background:rgba(255,255,255,.04)}
+  .contact-service-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .contact-service .help{margin:0}
+  .contact-service form{margin:0}
+  .contact-service-state{border-radius:999px;padding:4px 10px;font-size:.74rem;font-weight:900;white-space:nowrap}
+  .contact-service-state.is-good{background:rgba(52,211,153,.14);color:#b7f5dc}
+  .contact-service-state.is-bad{background:rgba(255,92,108,.14);color:#ffd3da}
+  .contact-service-state.is-idle{background:rgba(255,255,255,.08);color:var(--admin-muted)}
+  .contact-email-flag{display:inline-block;margin-top:6px;font-size:.74rem;font-weight:800;color:#ffb4bf}
   .admin-table input.contact-response-checkbox{appearance:auto;width:18px;height:18px;margin:0;padding:0;border:0;border-radius:4px;vertical-align:middle;accent-color:var(--admin-blue);cursor:pointer}
 </style>
 
@@ -19,8 +29,54 @@
   <div class="button-row">
     <span class="pill">{{ $totalCount }} total</span>
     <span class="pill {{ $unreadCount > 0 ? '' : 'off' }}">{{ $unreadCount }} unread</span>
+    @if($emailFailedCount > 0)
+      <span class="pill off">{{ $emailFailedCount }} {{ $emailFailedCount === 1 ? 'email' : 'emails' }} not sent yet</span>
+    @endif
   </div>
 </div>
+
+@if($services->isNotEmpty())
+  {{-- Health of the outside services the form uses (docs/API_STANDARD_RECAPTCHA.md, API_STANDARD_EMAIL.md) --}}
+  <section class="contact-services" aria-label="Contact form services">
+    @foreach($services as $service)
+      @php
+        $isCaptcha = $service->key === \App\Models\ApiIntegration::RECAPTCHA;
+        $inUse = $isCaptcha ? $captchaOn : $mailer === 'e2a';
+        $paused = $service->circuitOpen();
+        $failing = ! $paused && $service->last_failure_at && (! $service->last_success_at || $service->last_failure_at->gt($service->last_success_at));
+        [$label, $tone] = match (true) {
+          ! $inUse => ['Not in use', 'idle'],
+          $paused => ['Paused until ' . $service->circuit_open_until->format('H:i'), 'bad'],
+          $failing => ['Last call failed', 'bad'],
+          $service->last_success_at !== null => ['Working', 'good'],
+          default => ['No calls yet', 'idle'],
+        };
+      @endphp
+      <div class="contact-service">
+        <div class="contact-service-head">
+          <strong>{{ $service->name }}</strong>
+          <span class="contact-service-state is-{{ $tone }}">{{ $label }}</span>
+        </div>
+        <p class="help">
+          @if(! $inUse)
+            {{ $isCaptcha ? 'Switched off (CONTACT_CAPTCHA_ENABLED in .env).' : 'Emails go through the "' . $mailer . '" mailer instead.' }}
+          @else
+            Last worked: {{ $service->last_success_at?->diffForHumans() ?? 'never' }}.
+            @if($failing && $service->last_error)
+              <br>Last problem: {{ \Illuminate\Support\Str::limit($service->last_error, 160) }}
+            @endif
+          @endif
+        </p>
+        @if($isCaptcha)
+          <form method="POST" action="{{ route('admin.contact-submissions.test-captcha') }}">
+            @csrf
+            <button class="btn small" type="submit">Test the spam check</button>
+          </form>
+        @endif
+      </div>
+    @endforeach
+  </section>
+@endif
 
 @if($items->count())
   <form id="contact-bulk-form" class="contact-bulk-toolbar" method="POST" action="{{ route('admin.contact-submissions.bulk-destroy') }}">
@@ -68,7 +124,12 @@
           </td>
           <td>{{ collect($item->support_types ?? [])->filter()->join(', ') ?: ($item->need ?: '—') }}</td>
           <td>{{ \Illuminate\Support\Str::limit($item->message, 90) }}</td>
-          <td><span class="pill {{ $item->status === 'unread' ? '' : 'off' }}">{{ ucfirst($item->status) }}</span></td>
+          <td>
+            <span class="pill {{ $item->status === 'unread' ? '' : 'off' }}">{{ ucfirst($item->status) }}</span>
+            @if(in_array($item->email_status, [\App\Models\ContactSubmission::EMAIL_FAILED, \App\Models\ContactSubmission::EMAIL_NOT_SENT], true))
+              <br><span class="contact-email-flag">Email not sent</span>
+            @endif
+          </td>
           <td class="button-row">
             <a class="btn small primary" href="{{ route('admin.contact-submissions.show', $item) }}">View</a>
             <form class="danger-inline" method="POST" action="{{ route('admin.contact-submissions.destroy', $item) }}" onsubmit="return confirm('Delete this contact response?')">

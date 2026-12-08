@@ -41,6 +41,46 @@
   <p style="white-space:pre-line">{{ $submission->message }}</p>
 </div>
 
+@php
+  $emailState = match ($submission->email_status) {
+    \App\Models\ContactSubmission::EMAIL_SENT => ['Sent', ''],
+    \App\Models\ContactSubmission::EMAIL_FAILED => ['Not sent yet', 'off'],
+    \App\Models\ContactSubmission::EMAIL_NOT_SENT => ['Not sent', 'off'],
+    default => ['Not recorded', 'off'],
+  };
+@endphp
+<div class="card" style="margin-top:18px">
+  <div class="section-card" style="flex-wrap:wrap">
+    <div>
+      <h3>Notification email <span class="pill {{ $emailState[1] }}">{{ $emailState[0] }}</span></h3>
+      <p>
+        @if($submission->email_status === \App\Models\ContactSubmission::EMAIL_SENT)
+          Sent {{ $submission->email_sent_at?->format('d M Y, h:i A') }} to {{ config('itqan_contact.recipient_email') }}.
+        @elseif($submission->email_status === \App\Models\ContactSubmission::EMAIL_FAILED)
+          Tried {{ $submission->email_attempts }} {{ $submission->email_attempts === 1 ? 'time' : 'times' }}, last {{ $submission->email_last_tried_at?->diffForHumans() }}.
+          @if($submission->email_attempts < \App\Services\Frontend\ContactNotifier::MAX_ATTEMPTS && $submission->created_at?->gt(now()->subHours(\App\Services\Frontend\ContactNotifier::RETRY_HOURS)))
+            It is tried again automatically every 15 minutes.
+          @else
+            Automatic retries have stopped; use the button to try again.
+          @endif
+        @elseif($submission->email_status === null)
+          This response was saved before email tracking existed.
+        @endif
+      </p>
+      @if($submission->email_error)
+        <p class="help" style="margin-top:8px">Reason: {{ $submission->email_error }}</p>
+      @endif
+      @if($submission->email_correlation_id)
+        <p class="help">Tracking ID: <code>{{ $submission->email_correlation_id }}</code></p>
+      @endif
+    </div>
+    <form method="POST" action="{{ route('admin.contact-submissions.resend-email', $submission) }}">
+      @csrf
+      <button class="btn small {{ $submission->email_status === \App\Models\ContactSubmission::EMAIL_SENT ? '' : 'primary' }}" type="submit">Send email again</button>
+    </form>
+  </div>
+</div>
+
 <div class="card" style="margin-top:18px">
   <h3>Technical Info</h3>
   <p><strong>IP:</strong> {{ $submission->ip_address ?: '—' }}</p>

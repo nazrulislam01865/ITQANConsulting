@@ -11,6 +11,15 @@ use Illuminate\Database\Eloquent\Model;
 class ApiIntegration extends Model
 {
     public const TRANSLATION = 'openai_translation';
+    public const RECAPTCHA = 'google_recaptcha';
+    public const EMAIL = 'e2a_email';
+
+    /** Display name and provider of each known API. */
+    public const KNOWN = [
+        self::TRANSLATION => ['Website translation (OpenAI)', 'openai'],
+        self::RECAPTCHA => ['Contact form spam check (Google reCAPTCHA)', 'google'],
+        self::EMAIL => ['Contact form email (e2a)', 'e2a'],
+    ];
 
     protected $fillable = [
         'key',
@@ -47,8 +56,8 @@ class ApiIntegration extends Model
     public static function for(string $key): self
     {
         return self::query()->firstOrCreate(['key' => $key], [
-            'name' => $key === self::TRANSLATION ? 'Website translation (OpenAI)' : $key,
-            'provider' => $key === self::TRANSLATION ? 'openai' : 'unknown',
+            'name' => self::KNOWN[$key][0] ?? $key,
+            'provider' => self::KNOWN[$key][1] ?? 'unknown',
             'enabled' => true,
         ]);
     }

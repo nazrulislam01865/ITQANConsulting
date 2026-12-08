@@ -3,20 +3,17 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
-use App\Mail\ContactInquiryReceived;
 use App\Models\ContactSubmission;
+use App\Services\Frontend\ContactNotifier;
 use App\Services\Frontend\RecaptchaVerifier;
 use App\Support\SiteLocale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class ContactSubmissionController extends Controller
 {
-    public function store(Request $request, RecaptchaVerifier $captchaVerifier): RedirectResponse
+    public function store(Request $request, RecaptchaVerifier $captchaVerifier, ContactNotifier $notifier): RedirectResponse
     {
         try {
             $validated = $request->validate([
@@ -64,24 +61,9 @@ class ContactSubmissionController extends Controller
             'user_agent' => substr((string) $request->userAgent(), 0, 1000),
         ]);
 
-        $recipient = trim((string) config('itqan_contact.recipient_email', 'aminul@itqanconsulting.com'));
-
-        if (! filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
-            Log::warning('Contact inquiry notification recipient is not a valid email address.', [
-                'submission_id' => $submission->id,
-                'recipient' => $recipient,
-            ]);
-        } else {
-            try {
-                Mail::to($recipient)->send(new ContactInquiryReceived($submission));
-            } catch (Throwable $exception) {
-                Log::error('Contact inquiry was saved but the notification email could not be sent.', [
-                    'submission_id' => $submission->id,
-                    'recipient' => $recipient,
-                    'message' => $exception->getMessage(),
-                ]);
-            }
-        }
+        // Saved first, so the enquiry is never lost. A failed email is kept on
+        // the response and sent again later (ContactNotifier).
+        $notifier->send($submission);
 
         // Back to the enquiry form on the home page, where the thank-you message is shown.
         return redirect()->to($this->formPage() . '#contact')->with('status', 'contact.thanks');

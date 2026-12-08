@@ -52,7 +52,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureRateLimiting();
 
         // English edits are tracked for translation (config/translation.php).
-        foreach ([HomeSection::class, HomeSectionItem::class, NavigationMenuItem::class, FooterMenuItem::class, SiteSetting::class] as $model) {
+        foreach ([HomeSection::class, HomeSectionItem::class, NavigationMenuItem::class, FooterMenuItem::class, SiteSetting::class, \App\Models\Insight::class] as $model) {
             $model::observe(TranslatableContentObserver::class);
         }
 

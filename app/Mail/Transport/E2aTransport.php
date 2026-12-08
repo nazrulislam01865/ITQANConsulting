@@ -2,15 +2,31 @@
 
 namespace App\Mail\Transport;
 
-use Illuminate\Support\Facades\Http;
+use App\Models\ApiIntegration;
+use App\Services\Integrations\ApiCallException;
+use App\Services\Integrations\ApiClient;
+use Illuminate\Http\Client\Response;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
+/**
+ * Sends mail through the e2a mail API (docs/API_STANDARD_EMAIL.md).
+ *
+ * The call goes through ApiClient: time limits, retries, a call log with a
+ * tracking ID, the circuit breaker and alerts. A failure is thrown as a
+ * TransportException whose message carries the tracking ID.
+ */
 class E2aTransport extends AbstractTransport
 {
+    /** e2a answers that mean the message was taken. API acceptance is not inbox delivery. */
+    private const ACCEPTED = ['accepted', 'sent', 'pending_review', 'scheduled', 'review_approved'];
+
+    /** Tracking ID of the last send (or failed send), so the caller can store it. */
+    public static ?string $lastCorrelationId = null;
+
     public function __construct(
         private readonly string $apiKey,
         private readonly string $senderEmail,
@@ -22,6 +38,8 @@ class E2aTransport extends AbstractTransport
 
     protected function doSend(SentMessage $message): void
     {
+        self::$lastCorrelationId = null;
+
         if ($this->apiKey === '' || ! filter_var($this->senderEmail, FILTER_VALIDATE_EMAIL)) {
             throw new TransportException('E2A API key or sender email is not configured.');
         }
@@ -63,18 +81,28 @@ class E2aTransport extends AbstractTransport
                 : array_map(static fn (Address $address): string => $address->toString(), $replyTo);
         }
 
-        $response = Http::withToken($this->apiKey)
-            ->acceptJson()
-            ->timeout(max(1, $this->timeout))
-            ->post(rtrim($this->apiUrl, '/').'/agents/'.rawurlencode($this->senderEmail).'/messages', $payload);
+        try {
+            $call = app(ApiClient::class)->send(ApiIntegration::EMAIL, [
+                'operation' => 'send_email',
+                'method' => 'POST',
+                'url' => rtrim($this->apiUrl, '/').'/agents/'.rawurlencode($this->senderEmail).'/messages',
+                'token' => $this->apiKey,
+                'payload' => $payload,
+                'validate' => static function (Response $response): string {
+                    $status = (string) $response->json('status');
+                    if (! in_array($status, self::ACCEPTED, true)) {
+                        throw new ApiCallException('e2a did not accept the message (status: '.($status !== '' ? $status : 'none').').', ApiCallException::INVALID_RESPONSE);
+                    }
 
-        $status = (string) $response->json('status');
-        if (! $response->successful() || ! in_array($status, [
-            'accepted', 'sent', 'pending_review', 'scheduled', 'review_approved',
-        ], true)) {
-            $errorCode = $response->json('error.code');
-            $errorDetail = is_string($errorCode) && $errorCode !== '' ? ' ('.$errorCode.')' : '';
-            throw new TransportException('E2A rejected the message [HTTP '.$response->status().']'.$errorDetail.'.');
+                    return $status;
+                },
+            ]);
+
+            self::$lastCorrelationId = $call['correlation_id'];
+        } catch (ApiCallException $e) {
+            self::$lastCorrelationId = $e->correlationId;
+
+            throw new TransportException('e2a: '.$e->getMessage(), 0, $e);
         }
     }
 
