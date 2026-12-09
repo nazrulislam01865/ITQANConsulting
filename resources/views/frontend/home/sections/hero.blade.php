@@ -1,11 +1,10 @@
 <section class="hero">
   @if(!empty($section['settings']['video']))
-    {{-- The video file is only loaded by site.js when the hero is on screen and motion is allowed. --}}
-    <video class="hero-photo" data-hero-video data-src="{{ $section['settings']['video'] }}"
-           @if(!empty($section['settings']['image'])) poster="{{ $section['settings']['image'] }}" @endif
-           muted loop playsinline preload="none" aria-hidden="true"></video>
-  @elseif(!empty($section['settings']['image']))
-    <img class="hero-photo" src="{{ $section['settings']['image'] }}" alt="" fetchpriority="high">
+    {{-- Video only: no still picture first. It starts loading at once and fades in on its
+         first frame (site.js); until then the hero's dark background shows. site.js pauses it
+         when it is off screen or the visitor's system asks for less motion. --}}
+    <video class="hero-photo" data-hero-video src="{{ $section['settings']['video'] }}"
+           muted loop playsinline preload="auto" aria-hidden="true"></video>
   @endif
   <div class="hero-shade"></div>
 

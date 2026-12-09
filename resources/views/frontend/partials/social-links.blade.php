@@ -6,7 +6,8 @@
       $normalizedKey = str_replace([' ', '-', '.', '/'], '_', $normalizedKey);
       $path = $socialIconPaths[$normalizedKey] ?? '<circle cx="12" cy="12" r="7"/>';
 
-      return '<svg class="social-inline-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="'.e($label).'">'.$path.'</svg>';
+      // social-icon-<platform> gives the icon its brand colour (base.css).
+      return '<svg class="social-inline-icon social-icon social-icon-'.e(\App\Support\SocialIcon::key($key)).'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="'.e($label).'">'.$path.'</svg>';
   };
 @endphp
 

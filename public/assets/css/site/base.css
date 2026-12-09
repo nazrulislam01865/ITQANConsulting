@@ -231,3 +231,14 @@ details p { margin-top: 8px; color: var(--text-soft); font-size: .91rem; }
 
 /* Read by screen readers, not shown */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Social icons keep their own brand colours everywhere (header, footer, contact).
+   Hover effects stay: they lift, and the circle or text around them changes. */
+.social-icon-linkedin { color: #0a66c2; }
+.social-icon-facebook { color: #1877f2; }
+.social-icon-whatsapp { color: #25d366; }
+.social-icon-youtube { color: #ff0000; }
+.social-icon-instagram { color: #e4405f; }
+.social-icon { transition: filter .2s, transform .2s; }
+a:hover > .social-icon,
+a:focus-visible > .social-icon { filter: brightness(1.2); }

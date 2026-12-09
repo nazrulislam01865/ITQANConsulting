@@ -660,6 +660,13 @@
     if (playing && playing.catch) playing.catch(function () {});
   }
 
+  // The video fades in on its first frame; no still picture is shown before it.
+  if (heroVideo) {
+    var showVideo = function () { heroVideo.classList.add('is-ready'); };
+    if (heroVideo.readyState >= 2) showVideo();
+    else heroVideo.addEventListener('loadeddata', showVideo, { once: true });
+  }
+
   function setMotion() {
     document.documentElement.classList.toggle('motion-off', reduceMotion.matches);
     updateHeroVideo();

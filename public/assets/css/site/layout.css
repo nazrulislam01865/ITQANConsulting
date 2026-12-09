@@ -380,3 +380,33 @@
 /* Play triangle on the "hear how to say ITQAN" button, filled and nudged to look centred */
 .pronunciation-button .icon { width: 11px; height: 11px; }
 .pronunciation-play .icon { fill: currentColor; transform: translateX(1px); }
+
+/* Navbar type and icons -----------------------------------------------------
+   Both rows use the same font size and the same regular (not bold) weight.
+   Icons are 2px smaller than before. */
+.top-link,
+.lang-toggle,
+.sub-nav a { font-size: .92rem; font-weight: 500; }
+.top-link strong { font-weight: 500; }
+.top-link .nav-icon,
+.sub-nav a .nav-icon,
+.lang-toggle > .icon:first-child { width: 14px; height: 14px; }
+.top-link-arrow,
+.lang-chevron { width: 12px; height: 12px; }
+.header-socials .social-icon { width: 16px; height: 16px; }
+@media (max-width: 1180px) { .sub-nav a { font-size: .86rem; } }
+@media (max-width: 1100px) { .top-link, .lang-toggle { font-size: .95rem; } }
+@media (max-width: 760px) { .sub-nav a { font-size: .84rem; } }
+
+/* Logo: the picture's "g" hangs below the rest, which made the logo sit about 2px
+   high. Moved down so the space above and below it looks the same. */
+.brand img { translate: 0 2px; }
+
+/* "Hear how to say ITQAN" button: small, right beside the word "Consulting" */
+.brand-with-pronunciation { gap: 8px; }
+.pronunciation-button { width: 18px; height: 18px; translate: 0 9px; }
+.pronunciation-button .icon { width: 8px; height: 8px; }
+@media (max-width: 360px) { .pronunciation-button { width: 16px; height: 16px; translate: 0 7px; } }
+/* The button looks small but is still easy to tap: an invisible 34px touch area. */
+.pronunciation-button { position: relative; }
+.pronunciation-button::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }

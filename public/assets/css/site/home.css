@@ -21,7 +21,8 @@
   object-position: center 45%;
   animation: photo-in 1.6s ease both;
 }
-video.hero-photo { object-position: center 48%; }
+video.hero-photo { object-position: center 48%; opacity: 0; transition: opacity .6s ease; }
+video.hero-photo.is-ready { opacity: 1; }
 .hero-shade {
   background:
     linear-gradient(90deg, #050713 0%, #050713f0 13%, #050713af 46%, #00102825 100%),
