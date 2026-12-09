@@ -119,6 +119,10 @@ class TranslatorApiController extends Controller
             'api_key' => ['nullable', 'string', 'max:500'],
         ]);
 
+        if (! \Illuminate\Support\Facades\Schema::hasTable('translator_settings')) {
+            return $this->back()->withErrors(['translator' => 'These settings cannot be saved yet: the database needs updating first (php artisan migrate).'])->withInput($request->except('api_key'));
+        }
+
         $service = $data['service'];
         $url = trim((string) ($data['api_url'] ?? ''));
         $key = trim((string) ($data['api_key'] ?? ''));

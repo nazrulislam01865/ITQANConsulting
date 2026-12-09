@@ -102,6 +102,16 @@ class TranslatorSettingsTest extends TranslationTestCase
         $this->save([])->assertSessionHas('status', 'Nothing changed.');
     }
 
+    public function test_the_page_still_opens_before_the_migration_has_run(): void
+    {
+        \Illuminate\Support\Facades\Schema::drop('translator_settings');
+
+        $this->actingAs($this->admin)->withSession(['admin_last_activity_at' => now()->timestamp])
+            ->get(route('admin.translations.translator'))->assertOk()->assertSee('From .env on the server');
+
+        $this->save(['api_key' => 'sk-secret-abcd'])->assertSessionHasErrors('translator');
+    }
+
     public function test_only_admins_can_save(): void
     {
         $this->put(route('admin.translations.translator.connection'), ['making' => 'on', 'service' => 'openai'])->assertRedirect();

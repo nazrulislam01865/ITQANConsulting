@@ -73,7 +73,11 @@ class TranslatorSettings
     /** "admin", ".env" or null: where the key in use comes from. */
     public static function keySource(string $slot = TranslatorSetting::PRIMARY): ?string
     {
-        $stored = TranslatorSetting::query()->where('slot', $slot)->first();
+        try {
+            $stored = TranslatorSetting::query()->where('slot', $slot)->first();
+        } catch (Throwable) {
+            $stored = null; // Table not made yet (migrations not run): only .env counts.
+        }
 
         if ($stored && (string) $stored->api_key !== '') {
             return 'admin';
