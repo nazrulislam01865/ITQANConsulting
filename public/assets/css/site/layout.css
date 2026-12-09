@@ -390,8 +390,8 @@
 .sub-nav a { font-size: .92rem; }
 .top-link,
 .lang-toggle { font-weight: 400; } /* top row regular */
-.sub-nav a { font-weight: 700; } /* second row bold */
-.top-link strong { font-weight: 400; }
+.sub-nav a { font-weight: 400; }
+.top-link strong { font-weight: 400; font-style: italic; } /* PMWaypoint.com name */
 .lang-list a { font-weight: 400; }
 .top-link .nav-icon,
 .sub-nav a .nav-icon,
