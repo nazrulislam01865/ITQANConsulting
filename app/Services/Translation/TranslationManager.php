@@ -334,6 +334,38 @@ class TranslationManager
     }
 
     /**
+     * Catches up after translation was switched off: English that changed while it
+     * was off has no work waiting, so no review would ever appear. Queues work for
+     * every field that already has a translation of older English. Fields never
+     * translated are left to the backfill command, so this cannot start a big bill.
+     *
+     * @return list<TranslationRequest>
+     */
+    public function queueOutdated(): array
+    {
+        if (! self::ready() || ! $this->enabled()) {
+            return [];
+        }
+
+        $created = [];
+
+        TranslationSource::query()
+            ->where('active', true)
+            ->whereExists(fn ($q) => $q->selectRaw('1')->from('translations')
+                ->whereColumn('translations.source_id', 'translation_sources.id')
+                ->whereColumn('translations.source_hash', '!=', 'translation_sources.source_hash'))
+            ->chunkById(100, function ($sources) use (&$created): void {
+                foreach ($sources as $source) {
+                    foreach ($this->queueMissing($source) as $request) {
+                        $created[] = $request;
+                    }
+                }
+            });
+
+        return $created;
+    }
+
+    /**
      * An admin asks for a fresh suggestion, skipping saved memory (spec 3.6).
      */
     public function requestFresh(TranslationSource $source, string $locale): TranslationRequest

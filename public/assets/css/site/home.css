@@ -84,6 +84,7 @@ video.hero-photo.is-ready { opacity: 1; }
 
 /* Services --------------------------------------------------------------- */
 .services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.services.has-open { align-items: start; } /* while a card is open, the others keep their own height */
 .service {
   position: relative;
   isolation: isolate;
@@ -852,7 +853,6 @@ a.about-download-button:hover { background: #c7e8ff; }
 .contact-links .textlink span { display: inline-flex; align-items: center; gap: 4px; }
 /* Same box for every mark; the Facebook glyph is drawn smaller inside its box, so it is scaled up a little */
 .contact-links .social-icon { flex: none; width: 18px; height: 18px; }
-.contact-links .social-icon-facebook { transform: scale(1.18); }
 .contact-links .social-icon-linkedin { transform: scale(1.04); }
 .contact-links .textlink:focus-visible { outline-offset: 2px; }
 .contact-embed { overflow: hidden; border: 1px solid #dbe1e5; border-radius: 22px; background: #fbfaf7; }

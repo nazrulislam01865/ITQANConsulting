@@ -181,6 +181,15 @@ class TranslatorApiController extends Controller
         $integration->forceFill(['enabled' => $on] + ($on ? ['circuit_open_until' => null, 'consecutive_failures' => 0] : []))->save();
         $this->audit($request, 'enabled', $on ? 'off' : 'on', $on ? 'on' : 'off');
 
+        if ($on) {
+            // Config was loaded before this save; refresh so enabled() sees "on", then
+            // catch up on English that was edited while translation was off.
+            \App\Services\Translation\TranslatorSettings::forget();
+            \App\Services\Translation\TranslatorSettings::apply();
+            $manager = app(\App\Services\Translation\TranslationManager::class);
+            $manager->dispatch($manager->queueOutdated());
+        }
+
         return $this->back()->with('status', $on
             ? 'Translator switched on. Waiting work starts within 5 minutes.'
             : 'Translator switched off. Nothing is sent; work waits until you switch it on.');

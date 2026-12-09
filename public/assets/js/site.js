@@ -337,6 +337,24 @@
     });
 
     if (isCard) {
+      // Opening one card must not move the others in its row: they keep the height
+      // they have now while it grows, and go back to equal heights once all are closed.
+      var grid = details.closest('.services');
+      if (grid) {
+        summary.addEventListener('click', function () {
+          if (details.open) return;
+          grid.querySelectorAll(':scope > .service').forEach(function (c) { c.style.minHeight = c.offsetHeight + 'px'; });
+          grid.classList.add('has-open');
+        });
+        details.addEventListener('toggle', function () {
+          if (details.open || grid.querySelector('details.card-detail[open]')) return;
+          grid.classList.remove('has-open');
+          grid.querySelectorAll(':scope > .service').forEach(function (c) { c.style.minHeight = ''; });
+        });
+      }
+    }
+
+    if (isCard) {
       // Only one case study open at a time, and an open one closes by itself
       // once its card scrolls out of view, so it is closed when you come back.
       details.addEventListener('toggle', function () {

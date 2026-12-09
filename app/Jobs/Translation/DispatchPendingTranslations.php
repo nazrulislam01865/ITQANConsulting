@@ -26,6 +26,9 @@ class DispatchPendingTranslations implements ShouldQueue
         // Fixed page wording changes only with a deploy: pick it up here.
         $manager->syncPageText();
 
+        // English changed while translation was switched off: start that work now.
+        $manager->dispatch($manager->queueOutdated());
+
         $now = now();
 
         $due = TranslationRequest::query()

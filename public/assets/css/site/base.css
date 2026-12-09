@@ -241,5 +241,8 @@ details p { margin-top: 8px; color: var(--text-soft); font-size: .91rem; }
 .social-icon-youtube { color: #ff0000; }
 .social-icon-instagram { color: #e4405f; }
 .social-icon { transition: filter .2s, transform .2s; }
+/* The Facebook circle and Instagram square are drawn smaller inside their box than the other logos; scaled so all icons look the same size */
+.social-icon-facebook,
+.social-icon-instagram { scale: 1.2; }
 a:hover > .social-icon,
 a:focus-visible > .social-icon { filter: brightness(1.2); }
