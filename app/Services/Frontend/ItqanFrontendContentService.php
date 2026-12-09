@@ -98,6 +98,10 @@ class ItqanFrontendContentService
             ->get()
             ->each(fn (FooterMenuItem $item) => app(TranslationResolver::class)->apply($item))
             ->groupBy('group_key')
+            // Fixed column order on the site: "Get in touch" goes after Services, as the last column.
+            ->sortBy(fn ($items, $key) => match ($key) {
+                'company' => 0, 'services' => 1, 'explore' => 2, 'contact' => 3, default => 4,
+            }, SORT_REGULAR, false)
             ->map(fn ($items) => [
                 'title' => $items->first()->group_title,
                 'items' => $items->map(fn (FooterMenuItem $item): array => [
