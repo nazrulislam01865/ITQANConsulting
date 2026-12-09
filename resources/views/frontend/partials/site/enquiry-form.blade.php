@@ -10,6 +10,13 @@
 <form id="enquiry-form" method="POST" action="{{ route('contact.submit') }}#contact">
   @csrf
 
+  {{-- Spam traps. The first field is hidden from visitors (bots fill it); the second
+       says when the form was shown, so a message sent in under a second is caught. --}}
+  <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+    <label>Leave this empty <input type="text" name="trap_url" value="" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <input type="hidden" name="form_started" value="{{ \App\Services\Frontend\ContactSpamGuard::startToken() }}">
+
   @if($status)
     <p class="form-status success" role="status">{{ $status }}</p>
   @endif

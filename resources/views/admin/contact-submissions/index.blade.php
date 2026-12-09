@@ -35,7 +35,17 @@
   </div>
 </div>
 
-@if($services->isNotEmpty())
+<nav class="tr-tabs" aria-label="Contact responses">
+  <a href="{{ route('admin.contact-submissions.index') }}" class="{{ $showSpam ? '' : 'active' }}" @if(! $showSpam) aria-current="page" @endif>Inbox</a>
+  <a href="{{ route('admin.contact-submissions.index', ['view' => 'spam']) }}" class="{{ $showSpam ? 'active' : '' }}" @if($showSpam) aria-current="page" @endif>
+    Spam @if($spamCount > 0)<span class="nav-count" aria-label="{{ $spamCount }} kept as spam">{{ $spamCount }}</span>@endif
+  </a>
+</nav>
+@if($showSpam)
+  <p class="help" style="margin:0 0 16px;max-width:760px">The spam filters kept these messages apart. No email was sent for them. If a real person ended up here, open it and press <strong>This is not spam</strong>: it moves to the inbox and the email is sent.</p>
+@endif
+
+@if(! $showSpam && $services->isNotEmpty())
   {{-- Health of the outside services the form uses (docs/API_STANDARD_RECAPTCHA.md, API_STANDARD_EMAIL.md) --}}
   <section class="contact-services" aria-label="Contact form services">
     @foreach($services as $service)
@@ -76,6 +86,14 @@
       </div>
     @endforeach
   </section>
+@endif
+
+@if($showSpam && $spamCount > 0)
+  <form class="contact-bulk-toolbar" method="POST" action="{{ route('admin.contact-submissions.destroy-spam') }}" onsubmit="return confirm('Permanently delete all {{ $spamCount }} spam messages? This cannot be undone.')">
+    @csrf
+    @method('DELETE')
+    <button class="btn small danger" type="submit">Delete all {{ $spamCount }} spam</button>
+  </form>
 @endif
 
 @if($items->count())
@@ -126,6 +144,9 @@
           <td>{{ \Illuminate\Support\Str::limit($item->message, 90) }}</td>
           <td>
             <span class="pill {{ $item->status === 'unread' ? '' : 'off' }}">{{ ucfirst($item->status) }}</span>
+            @if($item->status === 'spam' && $item->spam_reason)
+              <br><span class="muted" style="font-size:.78rem">{{ \Illuminate\Support\Str::limit($item->spam_reason, 90) }}</span>
+            @endif
             @if(in_array($item->email_status, [\App\Models\ContactSubmission::EMAIL_FAILED, \App\Models\ContactSubmission::EMAIL_NOT_SENT], true))
               <br><span class="contact-email-flag">Email not sent</span>
             @endif
@@ -140,7 +161,7 @@
           </td>
         </tr>
       @empty
-        <tr><td colspan="8">No contact responses yet.</td></tr>
+        <tr><td colspan="8">{{ $showSpam ? 'No spam kept. Nothing was caught by the filters.' : 'No contact responses yet.' }}</td></tr>
       @endforelse
     </tbody>
   </table>

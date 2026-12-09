@@ -25,7 +25,7 @@ class DashboardController extends Controller
             'shownHomeSections' => (clone $sections)->where('is_active', true)->count(),
             'insights' => Insight::query()->count(),
             'visibleInsights' => Insight::query()->where('is_active', true)->count(),
-            'messages' => Schema::hasTable('contact_submissions') ? ContactSubmission::query()->count() : 0,
+            'messages' => Schema::hasTable('contact_submissions') ? ContactSubmission::query()->where('status', '!=', 'spam')->count() : 0,
             'unreadMessages' => Schema::hasTable('contact_submissions') ? ContactSubmission::query()->where('status', 'unread')->count() : 0,
             'headerMenuItems' => NavigationMenuItem::query()->where('is_active', true)->count(),
             'footerMenuItems' => FooterMenuItem::query()->where('is_active', true)->count(),

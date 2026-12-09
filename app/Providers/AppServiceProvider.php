@@ -96,13 +96,18 @@ class AppServiceProvider extends ServiceProvider
     private function configureRateLimiting(): void
     {
         RateLimiter::for('contact-form', function (Request $request) {
-            return Limit::perMinutes(5, 5)->by('contact-form:'.$request->ip())
-                ->response(function () {
-                    // Back to the enquiry form on the home page, where the error is shown.
-                    return redirect()->to(route('home') . '#contact')
-                        ->withInput()
-                        ->withErrors(['message' => 'Too many contact messages. Please wait a few minutes and try again.']);
-                });
+            $tooMany = function () {
+                // Back to the enquiry form on the home page, where the error is shown.
+                return redirect()->to(route('home') . '#contact')
+                    ->withInput()
+                    ->withErrors(['message' => 'Too many contact messages. Please wait a few minutes and try again.']);
+            };
+
+            // A short burst, and a stricter limit over a day: one visitor rarely needs more.
+            return [
+                Limit::perMinutes(5, 5)->by('contact-form:'.$request->ip())->response($tooMany),
+                Limit::perDay(10)->by('contact-form-day:'.$request->ip())->response($tooMany),
+            ];
         });
 
         RateLimiter::for('admin-login', function (Request $request) {

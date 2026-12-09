@@ -64,10 +64,14 @@ class RecaptchaVerifier
             return false;
         }
 
-        $expectedHostname = strtolower(trim((string) config('itqan_contact.captcha.expected_hostname')));
-        if ($expectedHostname !== '' && strtolower(trim((string) ($result['hostname'] ?? ''))) !== $expectedHostname) {
+        // One hostname, or several separated by commas (for example itqanconsulting.com,www.itqanconsulting.com).
+        $expectedHostnames = array_values(array_filter(array_map(
+            static fn (string $host): string => strtolower(trim($host)),
+            explode(',', (string) config('itqan_contact.captcha.expected_hostname')),
+        )));
+        if ($expectedHostnames !== [] && ! in_array(strtolower(trim((string) ($result['hostname'] ?? ''))), $expectedHostnames, true)) {
             Log::warning('Contact form reCAPTCHA hostname did not match.', [
-                'expected' => $expectedHostname,
+                'expected' => implode(', ', $expectedHostnames),
                 'actual' => (string) ($result['hostname'] ?? ''),
             ]);
 

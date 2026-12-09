@@ -9,7 +9,13 @@
     <p>Submitted on {{ $submission->created_at?->format('d M Y, h:i A') }}.</p>
   </div>
   <div class="button-row">
-    <a class="btn" href="{{ route('admin.contact-submissions.index') }}">Back to Responses</a>
+    <a class="btn" href="{{ route('admin.contact-submissions.index', $submission->isSpam() ? ['view' => 'spam'] : []) }}">Back to {{ $submission->isSpam() ? 'Spam' : 'Responses' }}</a>
+    @unless($submission->isSpam())
+      <form method="POST" action="{{ route('admin.contact-submissions.spam', $submission) }}" onsubmit="return confirm('Move this message to Spam?')">
+        @csrf
+        <button class="btn" type="submit">Mark as spam</button>
+      </form>
+    @endunless
     <form class="danger-inline" method="POST" action="{{ route('admin.contact-submissions.destroy', $submission) }}" onsubmit="return confirm('Delete this contact response?')">
       @csrf
       @method('DELETE')
@@ -17,6 +23,21 @@
     </form>
   </div>
 </div>
+
+@if($submission->isSpam())
+  <div class="card" style="margin-bottom:18px;border-color:rgba(255,184,77,.45)">
+    <div class="section-card" style="flex-wrap:wrap">
+      <div>
+        <h3>Kept as spam <span class="pill off">No email sent</span></h3>
+        <p>{{ $submission->spam_reason ?: 'The spam filters kept this message apart.' }}</p>
+      </div>
+      <form method="POST" action="{{ route('admin.contact-submissions.not-spam', $submission) }}">
+        @csrf
+        <button class="btn small primary" type="submit">This is not spam</button>
+      </form>
+    </div>
+  </div>
+@endif
 
 <div class="grid two">
   <div class="card light">

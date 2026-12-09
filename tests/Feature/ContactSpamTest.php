@@ -1,0 +1,187 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\ContactInquiryReceived;
+use App\Models\ContactSubmission;
+use App\Models\User;
+use App\Services\Frontend\ContactSpamGuard;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+/**
+ * Spam that gets past the CAPTCHA: kept in the Spam tab with the reason and not
+ * emailed, while real messages are saved and emailed as before.
+ */
+class ContactSpamTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Mail::fake();
+
+        config([
+            'itqan_contact.captcha.enabled' => false,
+            'itqan_contact.spam.enabled' => true,
+            'itqan_contact.spam.min_seconds' => 3,
+            'itqan_contact.recipient_email' => 'aminul@itqanconsulting.com',
+        ]);
+    }
+
+    /** A message as sent by a person who opened the form 20 seconds ago. */
+    private function send(array $overrides = [], int $afterSeconds = 20): void
+    {
+        $token = ContactSpamGuard::startToken();
+        $this->travel($afterSeconds)->seconds();
+
+        $this->post(route('contact.submit'), array_merge([
+            'name' => 'Real Person',
+            'email' => 'person@example.com',
+            'message' => 'We would like help to improve our order process, please call us.',
+            ContactSpamGuard::STARTED => $token,
+            ContactSpamGuard::TRAP => '',
+        ], $overrides))->assertSessionHas('status', 'contact.thanks');
+    }
+
+    public function test_a_normal_message_is_saved_and_emailed(): void
+    {
+        $this->send();
+
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+        Mail::assertSent(ContactInquiryReceived::class);
+    }
+
+    public function test_link_tags_like_the_screenshot_spam_are_kept_as_spam_and_not_emailed(): void
+    {
+        $this->send(['message' => 'Which way would you remove artifacts from audio[url=https://spam.example.top]fix[/url] before processing? Thanks for the answer.']);
+
+        $row = ContactSubmission::query()->sole();
+        $this->assertSame('spam', $row->status);
+        $this->assertStringContainsString('link tags', (string) $row->spam_reason);
+        Mail::assertNothingSent();
+    }
+
+    public function test_the_hidden_trap_field_marks_a_bot(): void
+    {
+        $this->send([ContactSpamGuard::TRAP => 'http://bot.example']);
+
+        $this->assertSame('spam', ContactSubmission::query()->sole()->status);
+        Mail::assertNothingSent();
+    }
+
+    public function test_sending_faster_than_a_person_can_type_is_spam(): void
+    {
+        $this->send([], 1);
+
+        $row = ContactSubmission::query()->sole();
+        $this->assertSame('spam', $row->status);
+        $this->assertStringContainsString('seconds of opening the form', (string) $row->spam_reason);
+    }
+
+    public function test_a_disposable_email_address_is_spam(): void
+    {
+        $this->send(['email' => 'lenk44@pokamail.com']);
+
+        $this->assertSame('spam', ContactSubmission::query()->sole()->status);
+    }
+
+    public function test_one_link_in_a_real_message_is_fine(): void
+    {
+        $this->send(['message' => 'Our current process is described at https://example.com/process and we need help improving it.']);
+
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+        Mail::assertSent(ContactInquiryReceived::class);
+    }
+
+    public function test_a_missing_form_timer_alone_does_not_flag_a_message(): void
+    {
+        $this->post(route('contact.submit'), ['name' => 'Real Person', 'email' => 'person@example.com', 'message' => 'Please contact us about a small project.'])
+            ->assertSessionHas('status', 'contact.thanks');
+
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+    }
+
+    public function test_the_same_long_message_twice_is_spam_the_second_time(): void
+    {
+        $this->send();
+        $this->send(['email' => 'someone-else@example.com']);
+
+        $this->assertSame(['unread', 'spam'], ContactSubmission::query()->orderBy('id')->pluck('status')->all());
+    }
+
+    public function test_the_filter_can_be_switched_off(): void
+    {
+        config(['itqan_contact.spam.enabled' => false]);
+
+        $this->send(['message' => 'See [url=https://x.example]this[/url] for details about what we need.']);
+
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+    }
+
+    public function test_the_form_carries_the_trap_and_the_timer(): void
+    {
+        $html = view('frontend.partials.site.enquiry-form', ['section' => [], 'errors' => new \Illuminate\Support\ViewErrorBag()])->render();
+
+        $this->assertStringContainsString('name="trap_url"', $html);
+        $this->assertStringContainsString('name="form_started"', $html);
+        // The timer value is one the server can read back.
+        preg_match('/name="form_started" value="([^"]+)"/', $html, $m);
+        $this->assertNotEmpty($m[1]);
+        $this->assertSame((string) now()->timestamp, \Illuminate\Support\Facades\Crypt::decryptString(html_entity_decode($m[1])));
+    }
+
+    public function test_the_admin_keeps_spam_apart_and_can_move_messages_both_ways(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+        $real = ContactSubmission::query()->create(['name' => 'Real', 'email' => 'real@example.com', 'message' => 'A real message about a project.', 'status' => 'unread']);
+        $spam = ContactSubmission::query()->create(['name' => 'Bot', 'email' => 'bot@example.com', 'message' => 'Buy things', 'status' => 'spam', 'spam_reason' => 'Link tags such as [url=...].']);
+
+        $this->actingAs($admin);
+
+        // Inbox: the real one only, and unread counts ignore spam.
+        $this->get(route('admin.contact-submissions.index'))->assertOk()
+            ->assertSee('A real message')
+            ->assertDontSee('Buy things')
+            ->assertSee('1 total');
+
+        // Spam tab: the spam with the reason.
+        $this->get(route('admin.contact-submissions.index', ['view' => 'spam']))->assertOk()
+            ->assertSee('Buy things')
+            ->assertDontSee('A real message')
+            ->assertSee('Link tags such as [url=...].');
+
+        $this->get(route('admin.contact-submissions.show', $spam))->assertOk()->assertSee('This is not spam');
+        $this->assertSame('spam', $spam->fresh()->status, 'opening spam does not mark it as read');
+
+        // Not spam: moves back and the email is sent now.
+        $this->post(route('admin.contact-submissions.not-spam', $spam))->assertRedirect();
+        $this->assertSame('unread', $spam->fresh()->status);
+        Mail::assertSent(ContactInquiryReceived::class);
+
+        // Mark as spam.
+        $this->post(route('admin.contact-submissions.spam', $real))->assertRedirect();
+        $this->assertSame('spam', $real->fresh()->status);
+
+        // Delete all spam.
+        $this->delete(route('admin.contact-submissions.destroy-spam'))->assertRedirect();
+        $this->assertSame(1, ContactSubmission::query()->count());
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+    }
+
+    public function test_the_cleanup_command_moves_old_spam_and_changes_nothing_in_a_dry_run(): void
+    {
+        $spam = ContactSubmission::query()->create(['name' => 'Sophiebog', 'email' => 'lenk44@pokamail.com', 'message' => 'remove artifacts [url=https://vocaltexturefix.top]fix[/url] before processing', 'status' => 'unread']);
+        $real = ContactSubmission::query()->create(['name' => 'Real', 'email' => 'real@example.com', 'message' => 'A real message about a project.', 'status' => 'unread']);
+
+        $this->artisan('contact:flag-spam', ['--dry-run' => true])->expectsOutputToContain('1 message(s) would move to Spam')->assertSuccessful();
+        $this->assertSame('unread', $spam->fresh()->status);
+
+        $this->artisan('contact:flag-spam')->expectsOutputToContain('1 message(s) moved to Spam')->assertSuccessful();
+        $this->assertSame('spam', $spam->fresh()->status);
+        $this->assertNotEmpty($spam->fresh()->spam_reason);
+        $this->assertSame('unread', $real->fresh()->status);
+    }
+}

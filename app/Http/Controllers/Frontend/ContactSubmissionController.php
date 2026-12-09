@@ -5,15 +5,17 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\ContactSubmission;
 use App\Services\Frontend\ContactNotifier;
+use App\Services\Frontend\ContactSpamGuard;
 use App\Services\Frontend\RecaptchaVerifier;
 use App\Support\SiteLocale;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class ContactSubmissionController extends Controller
 {
-    public function store(Request $request, RecaptchaVerifier $captchaVerifier, ContactNotifier $notifier): RedirectResponse
+    public function store(Request $request, RecaptchaVerifier $captchaVerifier, ContactNotifier $notifier, ContactSpamGuard $guard): RedirectResponse
     {
         try {
             $validated = $request->validate([
@@ -45,6 +47,12 @@ class ContactSubmissionController extends Controller
                 ->withErrors(['captcha' => 'contact.error_captcha']);
         }
 
+        // Besides the CAPTCHA (which paid solving services can pass): hidden trap
+        // field, form timer, link tags, repeat senders. Spam is kept, not emailed.
+        $spamReason = ContactSpamGuard::enabled()
+            ? $guard->inspect($validated, true, (string) $request->input(ContactSpamGuard::TRAP), $request->input(ContactSpamGuard::STARTED))
+            : null;
+
         $submission = ContactSubmission::query()->create([
             'name' => $validated['name'],
             'company_name' => $validated['company'] ?? null,
@@ -56,14 +64,19 @@ class ContactSubmissionController extends Controller
             'budget_range' => $validated['budget'] ?? null,
             'preferred_contact_method' => $validated['method'] ?? null,
             'message' => $validated['message'],
-            'status' => 'unread',
+            'status' => $spamReason ? 'spam' : 'unread',
+            'spam_reason' => $spamReason,
             'ip_address' => $request->ip(),
             'user_agent' => substr((string) $request->userAgent(), 0, 1000),
         ]);
 
-        // Saved first, so the enquiry is never lost. A failed email is kept on
-        // the response and sent again later (ContactNotifier).
-        $notifier->send($submission);
+        if ($spamReason) {
+            Log::notice('Contact message kept as spam.', ['submission_id' => $submission->id, 'reason' => $spamReason, 'ip' => $request->ip()]);
+        } else {
+            // Saved first, so the enquiry is never lost. A failed email is kept on
+            // the response and sent again later (ContactNotifier).
+            $notifier->send($submission);
+        }
 
         // Back to the enquiry form on the home page, where the thank-you message is shown.
         return redirect()->to($this->formPage() . '#contact')->with('status', 'contact.thanks');

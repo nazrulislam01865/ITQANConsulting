@@ -23,6 +23,7 @@ class ContactSubmission extends Model
         'preferred_contact_method',
         'message',
         'status',
+        'spam_reason',
         'ip_address',
         'user_agent',
     ];
@@ -37,6 +38,17 @@ class ContactSubmission extends Model
     public function scopeLatestFirst(Builder $query): Builder
     {
         return $query->latest('created_at')->latest('id');
+    }
+
+    /** Real messages only: spam is kept apart. */
+    public function scopeNotSpam(Builder $query): Builder
+    {
+        return $query->where('status', '!=', 'spam');
+    }
+
+    public function isSpam(): bool
+    {
+        return $this->status === 'spam';
     }
 
     public function isUnread(): bool

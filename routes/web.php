@@ -91,6 +91,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::delete('/footer-menu/{menuItem}', [FooterMenuController::class, 'destroy'])->name('footer-menu.destroy');
 
         Route::get('/contact-responses', [AdminContactSubmissionController::class, 'index'])->name('contact-submissions.index');
+        Route::delete('/contact-responses-spam', [AdminContactSubmissionController::class, 'destroySpam'])->name('contact-submissions.destroy-spam');
+        Route::post('/contact-responses/{contactSubmission}/spam', [AdminContactSubmissionController::class, 'markSpam'])->name('contact-submissions.spam');
+        Route::post('/contact-responses/{contactSubmission}/not-spam', [AdminContactSubmissionController::class, 'notSpam'])->middleware('throttle:10,1')->name('contact-submissions.not-spam');
         Route::delete('/contact-responses/bulk', [AdminContactSubmissionController::class, 'bulkDestroy'])->name('contact-submissions.bulk-destroy');
         Route::post('/contact-responses/test-captcha', [AdminContactSubmissionController::class, 'testCaptcha'])->middleware('throttle:10,1')->name('contact-submissions.test-captcha');
         Route::post('/contact-responses/{contactSubmission}/resend-email', [AdminContactSubmissionController::class, 'resendEmail'])->middleware('throttle:10,1')->name('contact-submissions.resend-email');
