@@ -101,6 +101,27 @@ class MemoryAcrossPlacesTest extends TranslationTestCase
         $this->assertSame(1, TranslationMemory::query()->where('reusable', false)->count(), 'the different translation is kept, switched off');
     }
 
+    public function test_leftover_copies_are_removed_but_entries_an_admin_switched_off_stay(): void
+    {
+        $row = fn (string $key, string $text, string $value, bool $reusable) => [
+            'memory_key' => $key, 'source_text' => $text, 'source_hash' => TranslationMemoryService::sourceHash($text),
+            'source_locale' => 'en', 'target_locale' => 'bn', 'context_key' => 'x', 'format' => 'text',
+            'value' => $value, 'provider' => 'openai', 'model' => 'gpt-6-luna', 'reusable' => $reusable,
+            'origin' => 'ai', 'hit_count' => 0, 'created_at' => now(), 'updated_at' => now(),
+        ];
+        $key = fn (string $text) => TranslationMemoryService::keyFor('en', 'bn', TranslationMemoryService::sourceHash(mb_strtolower($text)), 'text');
+
+        DB::table('translation_memory')->insert([
+            $row($key('Technology & AI'), 'TECHNOLOGY & AI', 'প্রযুক্তি ও AI', true),            // in use
+            $row(hash('sha256', 'retired:9'), 'Technology & AI', 'প্রযুক্তি ও এআই', false),      // leftover of a merge
+            $row($key('Contact us'), 'Contact us', 'যোগাযোগ', false),                           // switched off by an admin
+        ]);
+
+        (require base_path('database/migrations/2026_12_12_100003_remove_unusable_translation_memory_leftovers.php'))->up();
+
+        $this->assertSame(['Contact us', 'TECHNOLOGY & AI'], TranslationMemory::query()->orderBy('source_text')->pluck('source_text')->all());
+    }
+
     public function test_the_migration_merges_older_copies_made_one_per_place(): void
     {
         $hash = TranslationMemoryService::sourceHash('Testimonials');
