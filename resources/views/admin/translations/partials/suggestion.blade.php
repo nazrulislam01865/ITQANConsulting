@@ -11,7 +11,8 @@
   <header class="tr-review-head">
     <div>
       <p class="tr-kicker">{{ $suggestion->source->label ?? 'Field' }}</p>
-      <h3 id="{{ $formId }}-title">English content changed. Replace the {{ $language->name }} translation?</h3>
+      {{-- Only say the English changed when it really did; a "Translate again" gives a new suggestion for the same English. --}}
+      <h3 id="{{ $formId }}-title">{{ $englishChanged ? 'English content changed. ' : 'A new ' . $language->name . ' translation is ready. ' }}Replace the {{ $language->name }} translation?</h3>
       <p class="muted">A new translation was {{ in_array($suggestion->origin, ['memory', 'history'], true) ? 'recovered from saved memory' : 'generated' }}. The existing one stays live until you decide.</p>
     </div>
     @if(! empty($showOpen))

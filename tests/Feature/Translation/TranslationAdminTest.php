@@ -51,7 +51,7 @@ class TranslationAdminTest extends TranslationTestCase
 
         $this->asAdmin()->get(route('admin.translations.index'))->assertOk()->assertSee('Bangla')->assertSee('Demo');
         $this->asAdmin()->get(route('admin.translations.list', ['locale' => 'bn', 'status' => 'pending']))->assertOk()->assertSee('How quickly do you reply?');
-        $this->asAdmin()->get(route('admin.translations.review', ['locale' => 'zh-CN']))->assertOk()->assertSee('Accept &amp; replace', false);
+        $this->asAdmin()->get(route('admin.translations.review', ['locale' => 'zh-CN']))->assertOk()->assertSee('Accept &amp; replace', false)->assertSee('English content changed.');
         $this->asAdmin()->get(route('admin.translations.show', ['source' => $source, 'locale' => 'bn']))->assertOk()->assertSee('English before');
         $this->asAdmin()->get(route('admin.translations.memory'))->assertOk()->assertSee('[中文演示]');
     }
@@ -170,5 +170,10 @@ class TranslationAdminTest extends TranslationTestCase
         $this->assertSame($calls + 1, $this->provider->calls, 'memory is skipped on purpose');
         $this->assertSame('হাতে লেখা', Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->value('value'));
         $this->assertSame(1, TranslationSuggestion::query()->pending()->where('source_id', $source->id)->where('locale', 'bn')->count());
+
+        // The English did not change, so the review card must not say it did.
+        $this->asAdmin()->get(route('admin.translations.review', ['locale' => 'bn']))->assertOk()
+            ->assertSee('A new Bangla translation is ready.')
+            ->assertDontSee('English content changed.');
     }
 }
