@@ -16,14 +16,26 @@ class TranslationMemoryService
         return hash('sha256', $text);
     }
 
+    /**
+     * One saved translation per exact English text, language and text type
+     * (plain text, lines, HTML...). Where the text appears on the page is NOT
+     * part of it: "Testimonials" in the menu, the footer and a screen-reader
+     * label share one translation (and one paid call). The place is still
+     * sent to the translator as a hint the first time, and kept on the entry.
+     * The same rule is used by the migration that merged the older entries.
+     */
     public function key(TranslationSource $source, string $locale): string
     {
+        return self::keyFor((string) config('translation.source_locale', 'en'), $locale, $source->source_hash, $source->content_format);
+    }
+
+    public static function keyFor(string $sourceLocale, string $targetLocale, string $sourceHash, string $format): string
+    {
         return hash('sha256', json_encode([
-            'source_locale' => config('translation.source_locale', 'en'),
-            'target_locale' => $locale,
-            'source_hash' => $source->source_hash,
-            'context' => $source->context_key,
-            'format' => $source->content_format,
+            'source_locale' => $sourceLocale,
+            'target_locale' => $targetLocale,
+            'source_hash' => $sourceHash,
+            'format' => $format,
         ], JSON_THROW_ON_ERROR));
     }
 
