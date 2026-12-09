@@ -28,3 +28,4 @@
     </a>
   @endforeach
 </nav>
+@include('admin.translations.partials.swap')

@@ -812,7 +812,8 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
   .tr-edit summary{width:100%}
 }
 .admin-alert-anchor{scroll-margin-top:90px}
-.content[aria-busy=true]{opacity:.65;transition:opacity .15s ease;pointer-events:none}
+.content{transition:opacity .12s ease}
+.content[aria-busy=true]{opacity:.7;transition:opacity .15s ease .18s;pointer-events:none}
 .tr-back{display:flex;flex-wrap:wrap;gap:8px 20px}
 .tr-back a{display:inline-flex;align-items:center;min-height:36px}
 .tr-back a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -891,6 +892,5 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 @view-transition{navigation:auto}
 .sidebar{view-transition-name:admin-sidebar}
 .admin-mobile-bar{view-transition-name:admin-mobile-bar}
-.tr-tabs{view-transition-name:tr-tabs}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
