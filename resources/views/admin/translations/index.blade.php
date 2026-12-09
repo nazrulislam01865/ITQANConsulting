@@ -12,6 +12,7 @@
 </div>
 
 @include('admin.translations.partials.nav')
+<div data-tr-live-region>
 
 @if($board['notices'] !== [] || $board['failedTotal'] > 0)
   @include('admin.translations.partials.notice-board', $board + ['compact' => true])
@@ -116,4 +117,6 @@
   </div>
   <a class="btn" href="{{ route('admin.translations.memory') }}">Open memory</a>
 </section>
+</div>
+@include('admin.translations.partials.live')
 @endsection

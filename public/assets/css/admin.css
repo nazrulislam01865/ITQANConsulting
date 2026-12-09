@@ -905,6 +905,13 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .tr-notice li.tr-notice-pending::before,.tr-notice li.tr-notice-queued::before{background:#f5b041}
 .tr-notice li.tr-notice-failed::before{background:#ff6b6b}
 .tr-notice .btn{margin-top:2px}
-.tr-notice:not(:has(.btn)) ul{margin-bottom:0}
+.tr-notice:not(:has(.btn:not([hidden]))) ul{margin-bottom:0}
 
 .field[hidden]{display:none}
+
+/* Loading indicators: work that is still being translated shows a small spinner. */
+@keyframes tr-spin{to{transform:rotate(360deg)}}
+.tr-notice li.tr-notice-queued::before{background:none;border:2px solid rgba(245,176,65,.3);border-top-color:#f5b041;border-radius:50%;animation:tr-spin .8s linear infinite;box-sizing:border-box}
+.tr-state-queued::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.45em;vertical-align:-.1em;border:2px solid rgba(191,238,255,.3);border-top-color:#bfeeff;border-radius:50%;animation:tr-spin .8s linear infinite;box-sizing:border-box}
+.tr-notice[aria-busy="true"] .tr-notice-title::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.5em;vertical-align:-.1em;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:tr-spin .8s linear infinite;box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){.tr-notice li.tr-notice-queued::before,.tr-state-queued::before,.tr-notice[aria-busy="true"] .tr-notice-title::after{animation:none}}

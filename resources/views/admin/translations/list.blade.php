@@ -12,6 +12,7 @@
 </div>
 
 @include('admin.translations.partials.nav')
+<div data-tr-live-region>
 @include('admin.translations.partials.languages', ['languages' => $languages, 'locale' => $locale])
 
 <nav class="tr-filters" aria-label="Filter by status">
@@ -77,4 +78,6 @@
 @if($sources->hasPages())
   {{ $sources->links('admin.partials.pagination') }}
 @endif
+</div>
+@include('admin.translations.partials.live')
 @endsection

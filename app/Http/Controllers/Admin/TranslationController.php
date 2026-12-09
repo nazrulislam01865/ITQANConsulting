@@ -491,6 +491,22 @@ class TranslationController extends Controller
             ->selectRaw('locale, count(*) as total')->groupBy('locale')->pluck('total', 'locale')->map(fn ($n) => (int) $n)->all();
     }
 
+    /**
+     * Live status for the loading indicators: how much work is still being done, and,
+     * for the fields named in ?ids=, what happened to each language so far.
+     * Read-only, cheap, and never contains text or keys.
+     */
+    public function progress(Request $request, \App\Services\Translation\ChangeReport $report): \Illuminate\Http\JsonResponse
+    {
+        $ids = collect(explode(',', (string) $request->query('ids')))
+            ->filter(fn ($id) => ctype_digit(trim($id)))->map(fn ($id) => (int) $id)->unique()->take(200)->values()->all();
+
+        return response()->json([
+            'open' => TranslationRequest::query()->whereIn('status', TranslationRequest::OPEN)->count(),
+            'summary' => $ids !== [] ? $report->summary($ids) : null,
+        ])->header('Cache-Control', 'no-store');
+    }
+
     /** @return array<string,mixed> what the admin may see about the setup (never the key itself) */
     private function settingsStatus(): array
     {

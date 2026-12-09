@@ -111,6 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::get('/', [TranslationController::class, 'index'])->name('index');
             Route::put('/languages/{language}', [TranslationController::class, 'updateLanguage'])->name('languages.update');
             Route::get('/all', [TranslationController::class, 'list'])->name('list');
+            Route::get('/progress', [TranslationController::class, 'progress'])->middleware('throttle:90,1')->name('progress');
             Route::get('/review', [TranslationController::class, 'review'])->name('review');
             Route::get('/memory', [TranslationController::class, 'memory'])->name('memory');
             Route::patch('/memory/{memory}', [TranslationController::class, 'toggleMemory'])->name('memory.toggle');

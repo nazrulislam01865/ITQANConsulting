@@ -90,16 +90,16 @@ class TranslationSectionContextTest extends TranslationTestCase
         $this->asAdmin()->post('/__test/save-english', ['title' => 'When do you reply?']);
         $this->asAdmin()->get(route('admin.home.sections.edit', $this->section))->assertOk()
             ->assertSee('English changed in 1 field. Translations:')
-            ->assertSee('<strong>Bangla:</strong> 1 new translation is waiting for your review', false)
-            ->assertSee('<strong>Chinese (Simplified):</strong> 1 new translation is waiting for your review', false)
+            ->assertSee('<strong>Bangla:</strong> <span>1 new translation is waiting for your review', false)
+            ->assertSee('<strong>Chinese (Simplified):</strong> <span>1 new translation is waiting for your review', false)
             ->assertSee('href="' . e(route('admin.translations.review', ['locale' => 'bn', 'group' => 'landing_faq'])) . '">Review now', false);
 
         // Back to the published wording: both languages are simply up to date again.
         $this->asAdmin()->post('/__test/save-english', ['title' => 'How fast do you reply?']);
         $this->asAdmin()->get(route('admin.home.sections.edit', $this->section))->assertOk()
-            ->assertSee('<strong>Bangla:</strong> Up to date.', false)
-            ->assertSee('<strong>Chinese (Simplified):</strong> Up to date.', false)
-            ->assertDontSee('Review now');
+            ->assertSee('<strong>Bangla:</strong> <span>Up to date.</span>', false)
+            ->assertSee('<strong>Chinese (Simplified):</strong> <span>Up to date.</span>', false)
+            ->assertSee('href="" hidden', false);
 
         // Saving without changing the English adds no note.
         $this->asAdmin()->post('/__test/save-english', ['title' => 'How fast do you reply?']);
