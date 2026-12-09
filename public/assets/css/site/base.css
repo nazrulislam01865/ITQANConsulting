@@ -234,7 +234,8 @@ details p { margin-top: 8px; color: var(--text-soft); font-size: .91rem; }
 
 /* Social icons keep their own brand colours everywhere (header, footer, contact).
    Hover effects stay: they lift, and the circle or text around them changes. */
-.social-icon-linkedin { color: #0a66c2; }
+/* LinkedIn as its real logo: white "in" on the blue square (the blue "in" alone was too dark on navy). */
+.social-icon-linkedin { box-sizing: border-box; padding: 2.5px; border-radius: 3px; background: #0a66c2; color: #fff; }
 .social-icon-facebook { color: #1877f2; }
 .social-icon-whatsapp { color: #25d366; }
 .social-icon-youtube { color: #ff0000; }
