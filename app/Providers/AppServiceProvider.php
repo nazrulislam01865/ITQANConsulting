@@ -30,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // One per request: the translations of a page are read in one query.
         $this->app->scoped(\App\Services\Translation\TranslationResolver::class);
+        // One per request: the English changed while saving, for the "what happened to the translations" note.
+        $this->app->scoped(\App\Services\Translation\TranslationChangeLog::class);
     }
 
     /**

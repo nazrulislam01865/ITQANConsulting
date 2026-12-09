@@ -292,6 +292,41 @@ class TranslationWorker
                 return 'unchanged';
             }
 
+            if ($origin === 'history') {
+                // The English was changed back to wording that already had a live
+                // translation in this language: bring that one back, the same way in
+                // every language, instead of asking to review it again.
+                TranslationSuggestion::query()
+                    ->where('source_id', $source->id)
+                    ->where('locale', $fresh->locale)
+                    ->where('status', TranslationSuggestion::PENDING)
+                    ->update(['status' => TranslationSuggestion::SUPERSEDED]);
+
+                $published->revisions()->whereNull('archived_at')->update(['archived_at' => now()]);
+                $next = $published->revision + 1;
+                $published->forceFill([
+                    'value' => $value,
+                    'source_hash' => $source->source_hash,
+                    'source_version' => $source->source_version,
+                    'source_text' => $source->source_text,
+                    'revision' => $next,
+                    'origin' => 'history',
+                    'published_at' => now(),
+                ])->save();
+                TranslationRevision::query()->create([
+                    'translation_id' => $published->id,
+                    'revision' => $next,
+                    'value' => $value,
+                    'source_hash' => $source->source_hash,
+                    'source_version' => $source->source_version,
+                    'source_text' => $source->source_text,
+                    'origin' => 'history',
+                ]);
+                $this->close($fresh, TranslationRequest::COMPLETED, 'restored', $origin, $memoryKey, $usage);
+
+                return 'restored';
+            }
+
             // Something is live already: never replace it, ask an admin instead.
             TranslationSuggestion::query()
                 ->where('source_id', $source->id)

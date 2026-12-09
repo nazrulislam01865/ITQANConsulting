@@ -76,6 +76,36 @@ class TranslationSectionContextTest extends TranslationTestCase
             ->assertSee('href="' . route('admin.home.sections.edit', $this->section) . '?from=', false);
     }
 
+    public function test_saving_english_says_what_happened_to_each_language(): void
+    {
+        $item = \App\Models\HomeSectionItem::query()->where('home_section_id', $this->section->id)->firstOrFail();
+        \Illuminate\Support\Facades\Route::middleware(['web', \App\Http\Middleware\ReportTranslationChanges::class])
+            ->post('/__test/save-english', function () use ($item) {
+                $item->update(['title' => request('title')]);
+
+                return redirect()->route('admin.home.sections.edit', $this->section)->with('success', 'Section saved.');
+            });
+
+        // New English: both languages get a suggestion waiting for review, with a link there.
+        $this->asAdmin()->post('/__test/save-english', ['title' => 'When do you reply?']);
+        $this->asAdmin()->get(route('admin.home.sections.edit', $this->section))->assertOk()
+            ->assertSee('English changed in 1 field. Translations:')
+            ->assertSee('<strong>Bangla:</strong> 1 new translation is waiting for your review', false)
+            ->assertSee('<strong>Chinese (Simplified):</strong> 1 new translation is waiting for your review', false)
+            ->assertSee('href="' . e(route('admin.translations.review', ['locale' => 'bn', 'group' => 'landing_faq'])) . '">Review now', false);
+
+        // Back to the published wording: both languages are simply up to date again.
+        $this->asAdmin()->post('/__test/save-english', ['title' => 'How fast do you reply?']);
+        $this->asAdmin()->get(route('admin.home.sections.edit', $this->section))->assertOk()
+            ->assertSee('<strong>Bangla:</strong> Up to date.', false)
+            ->assertSee('<strong>Chinese (Simplified):</strong> Up to date.', false)
+            ->assertDontSee('Review now');
+
+        // Saving without changing the English adds no note.
+        $this->asAdmin()->post('/__test/save-english', ['title' => 'How fast do you reply?']);
+        $this->asAdmin()->get(route('admin.home.sections.edit', $this->section))->assertDontSee('English changed in');
+    }
+
     public function test_the_english_edit_page_leads_back_to_the_review_the_admin_came_from(): void
     {
         $review = route('admin.translations.review', ['locale' => 'bn', 'page' => 1]);

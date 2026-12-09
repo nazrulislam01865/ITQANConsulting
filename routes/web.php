@@ -54,7 +54,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/login', [AdminLoginController::class, 'store'])->middleware('throttle:admin-login')->name('login.store');
     Route::get('/session-expired', [AdminLoginController::class, 'expired'])->name('session-expired');
 
-    Route::middleware(EnsureAdminAuthenticated::class)->group(function (): void {
+    Route::middleware([EnsureAdminAuthenticated::class, \App\Http\Middleware\ReportTranslationChanges::class])->group(function (): void {
         Route::post('/logout', [AdminLoginController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
 

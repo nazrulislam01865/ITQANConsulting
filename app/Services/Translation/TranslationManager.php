@@ -261,6 +261,10 @@ class TranslationManager
                     $source->save();
                 }
 
+                if ($changed && $source->active) {
+                    app(TranslationChangeLog::class)->add($source->id);
+                }
+
                 if (! $source->active) {
                     $this->supersedeOpenWork($source);
                 }

@@ -76,7 +76,9 @@ class TranslationAdminTest extends TranslationTestCase
     {
         [$source, $bn, $zh] = $this->changedFaq();
 
-        $this->asAdmin()->post(route('admin.translations.decide', $bn), ['decision' => 'accept'])->assertSessionHasNoErrors();
+        $this->asAdmin()->post(route('admin.translations.decide', $bn), ['decision' => 'accept'])->assertSessionHasNoErrors()
+            // The message says the other language still waits for this field.
+            ->assertSessionHas('status', fn ($s) => str_contains($s, 'Chinese (Simplified) still has a suggestion for this field waiting'));
 
         $live = Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->firstOrFail();
         $this->assertSame('[বাংলা ডেমো] How quickly do you reply?', $live->value);

@@ -91,6 +91,29 @@ class TranslationEngineTest extends TranslationTestCase
         $this->assertSame(0, TranslationSuggestion::query()->pending()->where('source_id', $source->id)->count());
     }
 
+    public function test_changing_english_back_treats_every_language_the_same_even_if_one_accepted_the_change(): void
+    {
+        $item = $this->faq($this->faqSection(), 'How fast do you reply?');
+        $item->update(['title' => 'How quickly do you reply?']);
+        $source = $this->source($item);
+
+        // Chinese accepts the new wording; Bangla leaves it waiting.
+        $zh = TranslationSuggestion::query()->pending()->where('source_id', $source->id)->where('locale', 'zh-CN')->firstOrFail();
+        app(\App\Services\Translation\TranslationApprovalService::class)->accept($zh, null);
+
+        // The English is changed back.
+        $item->update(['title' => 'How fast do you reply?']);
+
+        // Nothing waits for review in either language, and both show the earlier text again.
+        $this->assertSame(0, TranslationSuggestion::query()->pending()->where('source_id', $source->id)->count());
+        foreach (['bn' => '[বাংলা ডেমো] How fast do you reply?', 'zh-CN' => '[中文演示] How fast do you reply?'] as $locale => $text) {
+            $live = Translation::query()->where('source_id', $source->id)->where('locale', $locale)->firstOrFail();
+            $this->assertTrue($live->isCurrentFor($source->fresh()), $locale . ' is up to date');
+            $this->assertStringStartsWith(mb_substr($text, 0, 3), $live->value);
+            $this->assertStringEndsWith('How fast do you reply?', $live->value);
+        }
+    }
+
     public function test_switched_off_translation_tracks_english_but_queues_nothing(): void
     {
         config(['translation.enabled' => false]);

@@ -205,11 +205,21 @@ class TranslationController extends Controller
 
         $userId = $request->user()?->id;
 
-        return match ($data['decision']) {
-            'accept' => $this->attempt(fn () => $this->approvals->accept($suggestion, $userId), 'Suggestion accepted. It replaced the published translation.'),
-            'edit' => $this->attempt(fn () => $this->approvals->accept($suggestion, $userId, (string) $data['value']), 'Your edited translation replaced the published one.'),
-            'keep' => $this->attempt(fn () => $this->approvals->keepExisting($suggestion, $userId), 'Kept the existing translation. The suggestion was closed and will not be made again.'),
+        // Each language is decided on its own: say so when another one still waits for this field.
+        $others = TranslationSuggestion::query()->pending()
+            ->where('source_id', $suggestion->source_id)
+            ->where('locale', '!=', $suggestion->locale)
+            ->pluck('locale')->unique();
+        $also = $others->isEmpty() ? '' : ' ' . Language::query()->whereIn('code', $others)->ordered()->pluck('name')->join(', ', ' and ')
+            . ' still ' . ($others->count() === 1 ? 'has' : 'have') . ' a suggestion for this field waiting; switch language above to decide it.';
+
+        $response = match ($data['decision']) {
+            'accept' => $this->attempt(fn () => $this->approvals->accept($suggestion, $userId), 'Suggestion accepted. It replaced the published translation.' . $also),
+            'edit' => $this->attempt(fn () => $this->approvals->accept($suggestion, $userId, (string) $data['value']), 'Your edited translation replaced the published one.' . $also),
+            'keep' => $this->attempt(fn () => $this->approvals->keepExisting($suggestion, $userId), 'Kept the existing translation. The suggestion was closed and will not be made again.' . $also),
         };
+
+        return $response;
     }
 
     public function restore(Request $request, TranslationRevision $revision): RedirectResponse

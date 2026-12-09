@@ -894,3 +894,15 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .admin-mobile-bar{view-transition-name:admin-mobile-bar}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* After saving English: what happened to each language. */
+.tr-notice{margin:0 0 18px;padding:14px 18px;border-radius:18px;border:1px solid rgba(24,184,255,.3);background:rgba(24,184,255,.08);color:var(--admin-text);line-height:1.5}
+.tr-notice-title{margin:0 0 6px;font-weight:800}
+.tr-notice ul{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:4px}
+.tr-notice li{padding-left:18px;position:relative}
+.tr-notice li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:#7a8aa0}
+.tr-notice li.tr-notice-current::before{background:#43d39e}
+.tr-notice li.tr-notice-pending::before,.tr-notice li.tr-notice-queued::before{background:#f5b041}
+.tr-notice li.tr-notice-failed::before{background:#ff6b6b}
+.tr-notice .btn{margin-top:2px}
+.tr-notice:not(:has(.btn)) ul{margin-bottom:0}
