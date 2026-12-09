@@ -1,4 +1,4 @@
-<section class="section paper contact-section" id="contact">
+<section class="section contact-section" id="contact">
   <div class="wrap contact-grid">
     <div>
       @if(!empty($section['label']))

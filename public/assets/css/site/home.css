@@ -837,7 +837,12 @@ a.about-download-button:hover { background: #c7e8ff; }
 
 /* Contact ---------------------------------------------------------------- */
 .contact-grid { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); align-items: start; gap: clamp(24px, 5vw, 66px); }
-.contact-grid > div:first-child > p:not(.eyebrow) { margin: 16px 0; color: var(--text-soft); }
+/* Same dark background as Technology & AI; the form stays on its light card. */
+.contact-section { background: radial-gradient(ellipse at 20% 100%, #123354, transparent 60%), var(--ink); color: white; }
+.contact-grid > div:first-child > p:not(.eyebrow) { margin: 16px 0; color: var(--muted); }
+.contact-section .contact-location { color: white; }
+.contact-section .contact-embed { color: var(--navy); }
+.contact-section .contact-embed .textlink { color: var(--link-dark); }
 .contact-grid h2 { font-size: clamp(2.35rem, 4.6vw, 4.75rem); }
 .contact-location { font-weight: 700; }
 .contact-links { margin-top: 18px; padding: 6px 6px 6px 0; overflow: hidden; }
