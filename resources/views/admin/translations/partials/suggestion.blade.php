@@ -16,7 +16,7 @@
         <p class="tr-place">
           <span class="tr-place-section">Section: <strong>{{ $place['section'] }}</strong></span>
           <span class="tr-place-field">Field: <strong>{{ $place['field'] }}</strong></span>
-          @if($place['url'])<a href="{{ $place['url'] }}">Edit the English in {{ $place['section'] }} →</a>@endif
+          @if($place['url'])<a href="{{ $place['url'] . (str_contains($place['url'], '?') ? '&' : '?') . http_build_query(['from' => request()->fullUrl()]) }}">Edit the English in {{ $place['section'] }} →</a>@endif
         </p>
       @else
         <p class="tr-kicker">Field</p>

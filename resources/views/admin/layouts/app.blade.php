@@ -53,6 +53,7 @@
     <main class="admin-main">
       @include('admin.partials.topbar')
       <div class="content">
+        @include('admin.partials.return-link')
         @include('admin.partials.alerts')
         @yield('content')
       </div>

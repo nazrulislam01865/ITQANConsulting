@@ -12,7 +12,7 @@
 <p class="tr-back">
   <a href="{{ $back }}">← All translations</a>
   @if($editPage = \App\Http\Controllers\Admin\TranslationController::editPageFor($source->group_key))
-    <a href="{{ $editPage['url'] }}">← Back to {{ $editPage['label'] }}</a>
+    <a href="{{ $editPage['url'] . (str_contains($editPage['url'], '?') ? '&' : '?') . http_build_query(['from' => request()->fullUrl()]) }}">Edit the English in {{ $editPage['label'] }} →</a>
   @endif
 </p>
 

@@ -73,6 +73,27 @@ class TranslationSectionContextTest extends TranslationTestCase
             ->assertSee('Section: <strong>Questions (FAQ)</strong>', false)
             ->assertSee('Field: <strong>', false)
             ->assertSee('Edit the English in Questions (FAQ)')
-            ->assertSee('href="' . route('admin.home.sections.edit', $this->section) . '"', false);
+            ->assertSee('href="' . route('admin.home.sections.edit', $this->section) . '?from=', false);
+    }
+
+    public function test_the_english_edit_page_leads_back_to_the_review_the_admin_came_from(): void
+    {
+        $review = route('admin.translations.review', ['locale' => 'bn', 'page' => 1]);
+        $edit = route('admin.home.sections.edit', $this->section);
+
+        $this->asAdmin()->get($edit . '?' . http_build_query(['from' => $review]))->assertOk()
+            ->assertSee('href="' . e($review) . '">← Back to Review', false);
+
+        // Still there after a save sends the admin back to the same page.
+        $this->asAdmin()->get($edit)->assertOk()->assertSee('← Back to Review', false);
+
+        // Not on other pages, and gone once the admin is back in Translations.
+        $this->asAdmin()->get(route('admin.header-menu.index'))->assertOk()->assertDontSee('← Back to Review', false);
+        $this->asAdmin()->get($review)->assertOk();
+        $this->asAdmin()->get($edit)->assertOk()->assertDontSee('← Back to Review', false);
+
+        // Only addresses inside Translations are accepted.
+        $this->asAdmin()->get($edit . '?' . http_build_query(['from' => 'https://evil.example/admin/translations']))->assertOk()
+            ->assertDontSee('evil.example', false);
     }
 }

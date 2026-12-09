@@ -67,7 +67,7 @@ class TranslationAdminTest extends TranslationTestCase
             ->assertSee('href="' . $edit . '"', false)
             ->assertSee('Back to Questions (FAQ)');
         $this->asAdmin()->get(route('admin.translations.show', ['source' => $source, 'locale' => 'bn']))
-            ->assertSee('href="' . $edit . '"', false);
+            ->assertSee('href="' . $edit . '?from=', false);
         $this->asAdmin()->get(route('admin.translations.list', ['group' => 'header_menu']))
             ->assertSee('Back to Header menu');
     }
