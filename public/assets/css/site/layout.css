@@ -387,7 +387,10 @@
    Icons are 2px smaller than before. */
 .top-link,
 .lang-toggle,
-.sub-nav a { font-size: .92rem; font-weight: 700; } /* second row bold; top row stays regular */
+.sub-nav a { font-size: .92rem; }
+.top-link,
+.lang-toggle { font-weight: 400; } /* top row regular */
+.sub-nav a { font-weight: 700; } /* second row bold */
 .top-link strong { font-weight: 400; }
 .lang-list a { font-weight: 400; }
 .top-link .nav-icon,
