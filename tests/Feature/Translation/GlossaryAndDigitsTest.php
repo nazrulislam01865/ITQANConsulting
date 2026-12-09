@@ -111,7 +111,18 @@ class GlossaryAndDigitsTest extends TranslationTestCase
         $term = TranslationGlossaryTerm::query()->where('term', 'Fleetman PLUS')->firstOrFail();
         $this->assertTrue(ApiSettingChange::query()->where('field', 'glossary')->where('new_value', 'Fleetman PLUS')->exists());
 
-        $this->asAdmin()->post(route('admin.translations.glossary.store'), ['term' => 'fleetman plus'])->assertSessionHasErrors('term');
+        // The page (sent along) lists the taken words, so the browser can warn while typing.
+        $this->asAdmin()->get(route('admin.translations.glossary'))->assertOk()->assertSee('data-terms', false)->assertSee('fleetman plus', false);
+
+        // A taken word is explained under the field, not in the box at the top of the page.
+        $this->asAdmin()->from(route('admin.translations.glossary'))
+            ->followingRedirects()
+            ->post(route('admin.translations.glossary.store'), ['term' => 'fleetman plus'])
+            ->assertOk()
+            ->assertSee('id="gl-term-msg"', false)
+            ->assertSee('is already in the glossary.')
+            ->assertSee('aria-invalid="true"', false)
+            ->assertDontSee('Please fix the highlighted issues.');
 
         $this->asAdmin()->get(route('admin.translations.glossary'))->assertOk()
             ->assertSee('1 translation changes it')

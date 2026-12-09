@@ -5,7 +5,7 @@
 @if(session('status'))
   <div class="status" role="status">{{ session('status') }}</div>
 @endif
-@if($errors->any())
+@if($errors->any() && ! $__env->hasSection('inline_errors'))
   <div class="error-list" role="alert">
     <strong>Please fix the highlighted issues.</strong>
     <ul>

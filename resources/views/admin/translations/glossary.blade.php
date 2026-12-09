@@ -2,6 +2,9 @@
 
 @section('title', 'Translation glossary')
 
+{{-- Errors of this form are shown under the fields, not in the box at the top. --}}
+@section('inline_errors', '1')
+
 @section('content')
 <div class="page-head">
   <div>
@@ -12,17 +15,20 @@
 
 @include('admin.translations.partials.nav')
 
-<form class="card gl-add" method="POST" action="{{ route('admin.translations.glossary.store') }}">
+<form class="card gl-add" method="POST" action="{{ route('admin.translations.glossary.store') }}" data-gl-form data-terms="{{ json_encode($terms->pluck('term')->map(fn ($t) => mb_strtolower($t))->values()) }}">
   @csrf
   <div class="field">
     <label for="gl-term">Word or name</label>
-    <input id="gl-term" name="term" value="{{ old('term') }}" maxlength="100" required placeholder="For example Fleetman PLUS" autocomplete="off">
+    <input id="gl-term" name="term" value="{{ old('term') }}" maxlength="100" required placeholder="For example Fleetman PLUS" autocomplete="off" aria-describedby="gl-term-msg" data-gl-term @if($errors->has('term')) aria-invalid="true" @endif>
+    {{-- Filled by the page as you type; the server's answer is the starting text after a failed save. --}}
+    <p class="gl-msg" id="gl-term-msg" role="status" aria-live="polite" data-gl-msg data-server="{{ $errors->first('term') }}" data-server-value="{{ old('term') }}" @if(! $errors->has('term')) hidden @endif>{{ $errors->first('term') }}</p>
   </div>
   <div class="field">
     <label for="gl-note">Note <span class="muted">(optional)</span></label>
-    <input id="gl-note" name="note" value="{{ old('note') }}" maxlength="255" placeholder="For example our product name" autocomplete="off">
+    <input id="gl-note" name="note" value="{{ old('note') }}" maxlength="255" placeholder="For example our product name" autocomplete="off" @if($errors->has('note')) aria-invalid="true" aria-describedby="gl-note-msg" @endif>
+    @if($errors->has('note'))<p class="gl-msg" id="gl-note-msg">{{ $errors->first('note') }}</p>@endif
   </div>
-  <button class="btn primary" type="submit">Add to glossary</button>
+  <button class="btn primary" type="submit" data-gl-submit @if($errors->has('term')) disabled @endif>Add to glossary</button>
   <p class="help gl-help">Write it exactly as it should appear, with the same capitals. It is found in the English whatever the capitals, but only as a whole word (“ERP” does not match “ERPNext”).</p>
 </form>
 
@@ -74,4 +80,37 @@
 @else
   <div class="empty-list-card">The glossary is empty. Add names that must stay as they are.</div>
 @endif
+<script>
+(function () {
+  var form = document.querySelector('[data-gl-form]');
+  if (!form) return;
+  var input = form.querySelector('[data-gl-term]');
+  var msg = form.querySelector('[data-gl-msg]');
+  var button = form.querySelector('[data-gl-submit]');
+  var terms = [];
+  try { terms = JSON.parse(form.getAttribute('data-terms') || '[]'); } catch (e) {}
+  var serverText = msg.getAttribute('data-server') || '';
+  var serverValue = (msg.getAttribute('data-server-value') || '').trim();
+
+  // The same rule the server applies: a word is taken whatever its capitals.
+  function problem() {
+    var value = input.value.trim();
+    if (value !== '' && terms.indexOf(value.toLowerCase()) !== -1) return '“' + value + '” is already in the glossary.';
+    if (serverText !== '' && value === serverValue) return serverText;
+    return '';
+  }
+
+  function check() {
+    var text = problem();
+    msg.textContent = text;
+    msg.hidden = text === '';
+    button.disabled = text !== '';
+    if (text !== '') input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  }
+
+  input.addEventListener('input', check);
+  form.addEventListener('submit', function (event) { if (problem() !== '') { event.preventDefault(); input.focus(); } });
+  check();
+})();
+</script>
 @endsection
