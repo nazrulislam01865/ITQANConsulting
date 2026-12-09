@@ -235,7 +235,7 @@ class TranslationController extends Controller
         $this->assertTarget($locale);
 
         if (! $this->manager->enabled()) {
-            return $this->backToAlert()->withErrors(['translation' => 'Making translations is switched off (TRANSLATION_ENABLED=false).']);
+            return $this->backToAlert()->withErrors(['translation' => 'Making translations is switched off. Turn it on in Admin > Translations > Translator.']);
         }
 
         if (! $source->active) {
@@ -254,7 +254,7 @@ class TranslationController extends Controller
         }
 
         if (! $this->manager->enabled()) {
-            return $this->backToAlert()->withErrors(['translation' => 'Making translations is switched off (TRANSLATION_ENABLED=false).']);
+            return $this->backToAlert()->withErrors(['translation' => 'Making translations is switched off. Turn it on in Admin > Translations > Translator.']);
         }
 
         RetryFailedCommand::reset($translationRequest);

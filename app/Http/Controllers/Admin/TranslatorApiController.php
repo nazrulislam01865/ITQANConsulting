@@ -6,9 +6,11 @@ use App\Console\Commands\Translation\RetryFailedCommand;
 use App\Http\Controllers\Controller;
 use App\Models\ApiSettingChange;
 use App\Models\Language;
+use App\Models\TranslatorSetting;
 use App\Services\Integrations\TranslatorStatus;
 use App\Services\Translation\Providers\OpenAiTranslationProvider;
 use App\Services\Translation\TranslationManager;
+use App\Services\Translation\TranslatorSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,10 +57,19 @@ class TranslatorApiController extends Controller
                 'enabled' => (bool) config('translation.enabled'),
                 'driver' => (string) config('translation.driver'),
                 'model' => (string) config('translation.api.model'),
-                'key_hint' => $key !== '' ? '…' . substr($key, -4) : null,
+                'key_hint' => TranslatorSettings::hint($key),
+                'key_source' => TranslatorSettings::keySource(),
+                'service' => TranslatorSettings::currentService(),
+                'url' => (string) config('translation.api.url'),
                 'queue' => config('translation.queue.connection') ?: config('queue.default'),
             ],
-            'fields' => self::FIELDS,
+            'fields' => self::FIELDS + [
+                'making' => 'Making translations',
+                'service' => 'Service',
+                'api_url' => 'Service address',
+                'model' => 'Model',
+                'api_key' => 'API key',
+            ],
         ]);
     }
 
@@ -91,6 +102,70 @@ class TranslatorApiController extends Controller
         $integration->save();
 
         return $this->back()->with('status', $changed ? 'Settings saved (' . $changed . ' ' . ($changed === 1 ? 'change' : 'changes') . ', recorded in the history).' : 'Nothing changed.');
+    }
+
+    /**
+     * Service, model, address, API key and the master on/off. Saved values win over
+     * .env. The key is stored encrypted, never shown again and never written to the
+     * history (only "changed").
+     */
+    public function connection(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'making' => ['required', 'in:on,off'],
+            'service' => ['required', 'in:openai,compatible,demo'],
+            'api_url' => ['nullable', 'string', 'max:300'],
+            'model' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9._:\\/\\-]+$/'],
+            'api_key' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $service = $data['service'];
+        $url = trim((string) ($data['api_url'] ?? ''));
+        $key = trim((string) ($data['api_key'] ?? ''));
+
+        if ($service === 'compatible') {
+            if ($problem = TranslatorSettings::addressProblem($url)) {
+                return $this->back()->withErrors(['api_url' => $problem])->withInput($request->except('api_key'));
+            }
+        } else {
+            $url = '';
+        }
+
+        if ($key !== '' && preg_match('/\s/', $key)) {
+            return $this->back()->withErrors(['api_key' => 'The key must not contain spaces.'])->withInput($request->except('api_key'));
+        }
+
+        $row = TranslatorSetting::slot(TranslatorSetting::PRIMARY);
+        $changes = [
+            'making' => [$row->enabled === null ? null : ($row->enabled ? 'on' : 'off'), $data['making']],
+            'service' => [$row->service, $service],
+            'api_url' => [$row->api_url, $url !== '' ? $url : null],
+            'model' => [$row->model, trim((string) ($data['model'] ?? '')) ?: null],
+        ];
+
+        $row->enabled = $data['making'] === 'on';
+        $row->service = $service;
+        $row->api_url = $url !== '' ? $url : null;
+        $row->model = $changes['model'][1];
+
+        if ($key !== '') {
+            $changes['api_key'] = [TranslatorSettings::hint((string) $row->api_key), TranslatorSettings::hint($key)];
+            $row->api_key = $key;
+        }
+
+        $row->save();
+        TranslatorSettings::forget();
+        TranslatorSettings::apply();
+
+        $count = 0;
+        foreach ($changes as $field => [$old, $new]) {
+            if (! $this->same($old, $new)) {
+                $this->audit($request, $field, $old, $new);
+                $count++;
+            }
+        }
+
+        return $this->back()->with('status', $count ? 'Translator saved (' . $count . ' ' . ($count === 1 ? 'change' : 'changes') . ', recorded in the history). The next translation uses it.' : 'Nothing changed.');
     }
 
     /** Switch the translator off or on. Off keeps all work waiting; on also clears a pause after failures. */
@@ -134,7 +209,7 @@ class TranslatorApiController extends Controller
     public function retryFailed(TranslationManager $manager): RedirectResponse
     {
         if (! $manager->enabled()) {
-            return $this->back()->withErrors(['translator' => 'Making translations is switched off (TRANSLATION_ENABLED=false).']);
+            return $this->back()->withErrors(['translator' => 'Making translations is switched off. Turn it on in Admin > Translations > Translator.']);
         }
 
         $failed = $this->status->failedQuery()->get();

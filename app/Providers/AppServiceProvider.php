@@ -53,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
 
         $this->configureRateLimiting();
 
+        // Translator choices made in the admin win over .env. A long-running queue
+        // worker re-reads them before each job, so a change applies without a restart.
+        \App\Services\Translation\TranslatorSettings::apply();
+        \Illuminate\Support\Facades\Queue::before(static fn () => \App\Services\Translation\TranslatorSettings::apply());
+
         // English edits are tracked for translation (config/translation.php).
         foreach ([HomeSection::class, HomeSectionItem::class, NavigationMenuItem::class, FooterMenuItem::class, SiteSetting::class, \App\Models\Insight::class] as $model) {
             $model::observe(TranslatableContentObserver::class);

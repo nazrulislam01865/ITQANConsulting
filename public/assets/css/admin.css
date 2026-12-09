@@ -906,3 +906,5 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .tr-notice li.tr-notice-failed::before{background:#ff6b6b}
 .tr-notice .btn{margin-top:2px}
 .tr-notice:not(:has(.btn)) ul{margin-bottom:0}
+
+.field[hidden]{display:none}

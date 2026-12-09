@@ -127,6 +127,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             Route::post('/work/retry-failed', [TranslatorApiController::class, 'retryFailed'])->name('retry-failed');
             Route::get('/translator', [TranslatorApiController::class, 'show'])->name('translator');
             Route::put('/translator', [TranslatorApiController::class, 'update'])->name('translator.update');
+            Route::put('/translator/connection', [TranslatorApiController::class, 'connection'])->middleware('throttle:20,1')->name('translator.connection');
             Route::post('/translator/switch', [TranslatorApiController::class, 'toggle'])->name('translator.toggle');
             Route::post('/translator/resume', [TranslatorApiController::class, 'resume'])->name('translator.resume');
             Route::post('/translator/test', [TranslatorApiController::class, 'test'])->middleware('throttle:6,1')->name('translator.test');

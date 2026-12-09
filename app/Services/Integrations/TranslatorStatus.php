@@ -114,11 +114,11 @@ class TranslatorStatus
         $real = $driver === 'openai';
 
         if ($real && (string) config('translation.api.key') === '') {
-            $notices[] = ['level' => 'critical', 'title' => 'No API key', 'text' => 'TRANSLATION_API_KEY is empty in .env, so nothing can be translated. Work waits until it is set.'];
+            $notices[] = ['level' => 'critical', 'title' => 'No API key', 'text' => 'No API key is set (add it below under Service, model and key), so nothing can be translated. Work waits until it is set.'];
         }
 
         if ($real && (string) config('translation.api.model') === '') {
-            $notices[] = ['level' => 'critical', 'title' => 'No model', 'text' => 'TRANSLATION_API_MODEL is empty in .env.'];
+            $notices[] = ['level' => 'critical', 'title' => 'No model', 'text' => 'No model is chosen. Enter it below under Service, model and key.'];
         }
 
         $url = (string) config('translation.api.url');

@@ -66,7 +66,7 @@
     </div>
     <div>
       <dt>API key</dt>
-      <dd>{{ $env['key_hint'] ? 'Saved on the server (ends ' . $env['key_hint'] . ')' : 'Not set' }}<span class="help">Kept only in .env. Never shown here.</span></dd>
+      <dd>{{ $env['key_hint'] ? 'Saved on the server (ends ' . $env['key_hint'] . ')' : 'Not set' }}<span class="help">{{ $env['key_source'] === 'admin' ? 'Set in this page. Stored encrypted, never shown.' : ($env['key_source'] === '.env' ? 'From .env on the server. Never shown here.' : 'Add it in the form below.') }}</span></dd>
     </div>
     <div>
       <dt>Last success / failure</dt>
@@ -77,7 +77,7 @@
     </div>
     <div>
       <dt>Making translations</dt>
-      <dd>{{ $env['enabled'] ? 'On' : 'Off' }} <span class="help">{{ $env['enabled'] ? 'Queue: ' . $env['queue'] : 'TRANSLATION_ENABLED=false in .env' }}</span></dd>
+      <dd>{{ $env['enabled'] ? 'On' : 'Off' }} <span class="help">{{ $env['enabled'] ? 'Queue: ' . $env['queue'] : 'English edits are tracked; nothing is translated' }}</span></dd>
     </div>
   </dl>
 </section>
@@ -115,11 +115,54 @@
   </section>
 </div>
 
+<form class="form-card api-settings" method="POST" action="{{ route('admin.translations.translator.connection') }}" aria-labelledby="api-connection-title" autocomplete="off">
+  @csrf
+  @method('PUT')
+  <h3 id="api-connection-title">Service, model and key</h3>
+  <p class="help">What you save here is used instead of the server's .env file. Leave the key empty to keep the current one.</p>
+  <div class="form-grid">
+    <div class="field">
+      <label for="making">Making translations</label>
+      <select id="making" name="making">
+        <option value="on" @selected(old('making', $env['enabled'] ? 'on' : 'off') === 'on')>On: new and changed English is translated</option>
+        <option value="off" @selected(old('making', $env['enabled'] ? 'on' : 'off') === 'off')>Off: English edits are tracked, nothing is translated</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="service">Service</label>
+      <select id="service" name="service" onchange="document.getElementById('api-url-field').hidden = this.value !== 'compatible'">
+        @php($chosen = old('service', $env['service']))
+        <option value="openai" @selected($chosen === 'openai')>OpenAI</option>
+        <option value="compatible" @selected($chosen === 'compatible')>Another AI with an OpenAI-style API</option>
+        <option value="demo" @selected($chosen === 'demo')>Demo (free, not a real translation)</option>
+      </select>
+    </div>
+    <div class="field" id="api-url-field" @if($chosen !== 'compatible') hidden @endif>
+      <label for="api_url">Service address</label>
+      <input id="api_url" name="api_url" type="url" maxlength="300" value="{{ old('api_url', $env['service'] === 'compatible' ? $env['url'] : '') }}" placeholder="https://api.example.com/v1/chat/completions">
+      @error('api_url')<span class="help error">{{ $message }}</span>@enderror
+      <span class="help">Must be https:// and a real website name. The key is sent only to this website.</span>
+    </div>
+    <div class="field">
+      <label for="model">Model</label>
+      <input id="model" name="model" maxlength="120" value="{{ old('model', $env['model']) }}" placeholder="e.g. gpt-6-luna" autocapitalize="off" spellcheck="false">
+      @error('model')<span class="help error">{{ $message }}</span>@enderror
+    </div>
+    <div class="field">
+      <label for="api_key">API key</label>
+      <input id="api_key" name="api_key" type="password" maxlength="500" autocomplete="new-password" placeholder="{{ $env['key_hint'] ? 'Saved (ends ' . $env['key_hint'] . ')' : 'Paste the key' }}">
+      @error('api_key')<span class="help error">{{ $message }}</span>@enderror
+      <span class="help">Stored encrypted. It is never shown again, not even to admins.</span>
+    </div>
+  </div>
+  <div class="button-row"><button class="btn primary" type="submit">Save service settings</button></div>
+</form>
+
 <form class="form-card api-settings" method="POST" action="{{ route('admin.translations.translator.update') }}" aria-labelledby="api-settings-title">
   @csrf
   @method('PUT')
   <h3 id="api-settings-title">Settings</h3>
-  <p class="help">The key, model and address stay in .env on the server. Every change here is recorded below.</p>
+  <p class="help">Every change here is recorded in the history below.</p>
   <div class="form-grid">
     <div class="field">
       <label for="owner_name">Owner (responsible person)</label>

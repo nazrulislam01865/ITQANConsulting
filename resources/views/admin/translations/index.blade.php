@@ -24,7 +24,7 @@
       <dt>Making translations</dt>
       <dd>
         <span class="tr-state {{ $settings['enabled'] ? 'tr-state-current' : 'tr-state-missing' }}">{{ $settings['enabled'] ? 'On' : 'Off' }}</span>
-        @unless($settings['enabled'])<span class="help">English edits are still tracked. Turn on with TRANSLATION_ENABLED=true in .env.</span>@endunless
+        @unless($settings['enabled'])<span class="help">English edits are still tracked. Turn it on in Translations > Translator.</span>@endunless
       </dd>
     </div>
     <div>
