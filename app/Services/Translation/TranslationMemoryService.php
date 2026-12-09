@@ -26,7 +26,21 @@ class TranslationMemoryService
      */
     public function key(TranslationSource $source, string $locale): string
     {
-        return self::keyFor((string) config('translation.source_locale', 'en'), $locale, $source->source_hash, $source->content_format);
+        return self::keyFor((string) config('translation.source_locale', 'en'), $locale, self::hashFor($source->source_text, $locale, $source->source_hash), $source->content_format);
+    }
+
+    /**
+     * The text's fingerprint for matching. For a language without capital
+     * letters (Bangla, Chinese) "Testimonials" and "TESTIMONIALS" give the same
+     * translation, so capitals are ignored; for other languages they count.
+     */
+    public static function hashFor(string $text, string $locale, ?string $exactHash = null): string
+    {
+        if (in_array($locale, (array) config('translation.caseless_locales', []), true)) {
+            return self::sourceHash(mb_strtolower($text));
+        }
+
+        return $exactHash ?? self::sourceHash($text);
     }
 
     public static function keyFor(string $sourceLocale, string $targetLocale, string $sourceHash, string $format): string

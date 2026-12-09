@@ -62,6 +62,11 @@ return [
     // Longer than the API deadline in config/integrations.php.
     'lease_seconds' => 240,
 
+    // Languages whose writing has no capital letters. For these, the saved-translation
+    // memory ignores capitals in the English ("Testimonials" = "TESTIMONIALS").
+    // Do not add a language with capitals (French, Spanish...): their translation changes with them.
+    'caseless_locales' => ['bn', 'zh-CN'],
+
     // Words the translator must keep exactly as written. Only used until the
     // glossary table exists: the glossary is edited in Admin > Translations > Glossary.
     'glossary' => [

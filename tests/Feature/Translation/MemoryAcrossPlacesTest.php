@@ -51,6 +51,56 @@ class MemoryAcrossPlacesTest extends TranslationTestCase
         $this->assertNotSame($memory->key($source, 'bn'), $memory->key($source, 'zh-CN'));
     }
 
+    public function test_capitals_do_not_matter_for_bangla_and_chinese_only(): void
+    {
+        $memory = app(TranslationMemoryService::class);
+        $section = $this->faqSection();
+        $small = $this->source($this->faq($section, 'Testimonials', 'Yes.'));
+        $capitals = $this->source($this->faq($section, 'TESTIMONIALS', 'Yes.'));
+
+        $this->assertSame($memory->key($small, 'bn'), $memory->key($capitals, 'bn'));
+        $this->assertSame($memory->key($small, 'zh-CN'), $memory->key($capitals, 'zh-CN'));
+        // A language with capitals would translate them differently (Témoignages / TÉMOIGNAGES).
+        $this->assertNotSame($memory->key($small, 'fr'), $memory->key($capitals, 'fr'));
+    }
+
+    public function test_the_same_word_in_capitals_is_not_translated_again(): void
+    {
+        $section = $this->faqSection();
+        $this->faq($section, 'Testimonials', 'Yes.');
+        $calls = $this->provider->calls;
+
+        $this->faq($section, 'TESTIMONIALS', 'Yes.');
+
+        $this->assertSame($calls, $this->provider->calls, 'no new translator call');
+        $this->assertSame(1, TranslationMemory::query()->where('target_locale', 'bn')->whereIn('source_text', ['Testimonials', 'TESTIMONIALS'])->count());
+    }
+
+    public function test_the_migration_merges_capital_and_small_copies(): void
+    {
+        $row = fn (string $key, string $text, string $value, int $hits = 0, bool $reusable = true) => [
+            'memory_key' => hash('sha256', $key), 'source_text' => $text, 'source_hash' => TranslationMemoryService::sourceHash($text),
+            'source_locale' => 'en', 'target_locale' => 'bn', 'context_key' => 'x', 'format' => 'text',
+            'value' => $value, 'provider' => 'openai', 'model' => 'gpt-6-luna', 'reusable' => $reusable,
+            'origin' => 'ai', 'hit_count' => $hits, 'created_at' => now(), 'updated_at' => now(),
+        ];
+
+        DB::table('translation_memory')->insert([
+            $row('a', 'Testimonials', 'গ্রাহকদের মতামত', 1),
+            $row('b', 'TESTIMONIALS', 'গ্রাহকদের মতামত', 2),
+            $row('c', 'testimonials', 'হাতে লেখা'),
+        ]);
+
+        (require base_path('database/migrations/2026_12_12_100002_merge_translation_memory_ignoring_capitals.php'))->up();
+
+        $kept = TranslationMemory::query()->where('reusable', true)->get();
+        $this->assertCount(1, $kept);
+        $this->assertSame('TESTIMONIALS', $kept[0]->source_text, 'the most used copy is kept');
+        $this->assertSame(3, $kept[0]->hit_count);
+        $this->assertSame(TranslationMemoryService::keyFor('en', 'bn', TranslationMemoryService::sourceHash('testimonials'), 'text'), $kept[0]->memory_key);
+        $this->assertSame(1, TranslationMemory::query()->where('reusable', false)->count(), 'the different translation is kept, switched off');
+    }
+
     public function test_the_migration_merges_older_copies_made_one_per_place(): void
     {
         $hash = TranslationMemoryService::sourceHash('Testimonials');
