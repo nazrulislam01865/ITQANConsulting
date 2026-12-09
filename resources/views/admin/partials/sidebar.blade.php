@@ -1,5 +1,9 @@
 @php
-  $homeOpen = request()->routeIs('admin.home.*');
+  // On the translation pages, the section the admin came from (e.g. Our products)
+  // stays marked in this menu, next to Translations.
+  $translationGroup = request()->routeIs('admin.translations.*') ? \App\Http\Controllers\Admin\TranslationController::contextGroup() : null;
+  $homeOpen = request()->routeIs('admin.home.*')
+    || ($translationGroup !== null && ($adminHomeSections ?? collect())->contains('section_key', $translationGroup));
   $currentHomeSection = request()->route('section');
 @endphp
 
@@ -25,9 +29,10 @@
 
         @foreach(($adminHomeSections ?? collect()) as $homeSection)
           @php
-            $isCurrentSection = request()->routeIs('admin.home.sections.edit')
+            $isCurrentSection = (request()->routeIs('admin.home.sections.edit')
               && $currentHomeSection instanceof \App\Models\HomeSection
-              && $currentHomeSection->is($homeSection);
+              && $currentHomeSection->is($homeSection))
+              || ($translationGroup !== null && $homeSection->section_key === $translationGroup);
           @endphp
           <a class="{{ $isCurrentSection ? 'active' : '' }}" href="{{ route('admin.home.sections.edit', $homeSection) }}" @if($isCurrentSection) aria-current="page" @endif>
             <span>{{ $homeSection->admin_title }}</span>
@@ -36,7 +41,7 @@
         @endforeach
       </div>
     </div>
-    <a class="{{ request()->routeIs('admin.insights.*') ? 'active' : '' }}" href="{{ route('admin.insights.index') }}">Insights</a>
+    <a class="{{ request()->routeIs('admin.insights.*') || $translationGroup === 'insights' ? 'active' : '' }}" href="{{ route('admin.insights.index') }}">Insights</a>
     <a class="sidebar-link-count {{ request()->routeIs('admin.translations.*') ? 'active' : '' }}" href="{{ route('admin.translations.index') }}">
       <span>Translations</span>
       @if(($adminPendingTranslations ?? 0) > 0)
@@ -53,9 +58,9 @@
     </a>
 
     <p class="sidebar-label">Site</p>
-    <a class="{{ request()->routeIs('admin.site-settings.*') ? 'active' : '' }}" href="{{ route('admin.site-settings.edit') }}">Site settings &amp; logo</a>
-    <a class="{{ request()->routeIs('admin.header-menu.*') ? 'active' : '' }}" href="{{ route('admin.header-menu.index') }}">Header menu</a>
-    <a class="{{ request()->routeIs('admin.footer-menu.*') ? 'active' : '' }}" href="{{ route('admin.footer-menu.index') }}">Footer menu</a>
+    <a class="{{ request()->routeIs('admin.site-settings.*') || $translationGroup === 'site_settings' ? 'active' : '' }}" href="{{ route('admin.site-settings.edit') }}">Site settings &amp; logo</a>
+    <a class="{{ request()->routeIs('admin.header-menu.*') || $translationGroup === 'header_menu' ? 'active' : '' }}" href="{{ route('admin.header-menu.index') }}">Header menu</a>
+    <a class="{{ request()->routeIs('admin.footer-menu.*') || $translationGroup === 'footer_menu' ? 'active' : '' }}" href="{{ route('admin.footer-menu.index') }}">Footer menu</a>
     <a class="{{ request()->routeIs('admin.social-links.*') ? 'active' : '' }}" href="{{ route('admin.social-links.index') }}">Social links</a>
 
     <p class="sidebar-label">Website</p>

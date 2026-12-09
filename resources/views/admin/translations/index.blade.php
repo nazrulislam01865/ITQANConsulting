@@ -3,6 +3,7 @@
 @section('title', 'Translations')
 
 @section('content')
+@include('admin.translations.partials.back')
 <div class="page-head">
   <div>
     <h2>Translations.</h2>

@@ -3,6 +3,7 @@
 @section('title', 'Translator')
 
 @section('content')
+@include('admin.translations.partials.back')
 @php
   $stateClass = match ($state) {
     'operational' => 'tr-state-current',

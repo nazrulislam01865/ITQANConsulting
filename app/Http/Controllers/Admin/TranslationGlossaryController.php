@@ -101,6 +101,10 @@ class TranslationGlossaryController extends Controller
 
     private function back(): RedirectResponse
     {
-        return redirect()->to(route('admin.translations.glossary') . '#admin-alert');
+        // The same page it was sent from, so a ?group=… (Back to …) is kept.
+        $previous = (string) strtok(url()->previous(), '#');
+        $page = route('admin.translations.glossary');
+
+        return redirect()->to((str_starts_with($previous, $page) ? $previous : $page) . '#admin-alert');
     }
 }

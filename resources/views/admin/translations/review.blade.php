@@ -3,10 +3,11 @@
 @section('title', 'Review translations')
 
 @section('content')
+@include('admin.translations.partials.back')
 <div class="page-head">
   <div>
     <h2>Review.</h2>
-    <p>The English changed, so a new translation was made. The old one stays live until you choose. Deciding for one language does not change the other.</p>
+    <p>New translations waiting for your choice. Each card shows the section it belongs to. The live translation stays until you choose. Deciding for one language does not change the other.</p>
   </div>
 </div>
 

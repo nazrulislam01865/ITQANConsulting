@@ -3,9 +3,7 @@
 @section('title', 'All translations')
 
 @section('content')
-@if($editPage = \App\Http\Controllers\Admin\TranslationController::editPageFor($group))
-  <p class="tr-back"><a href="{{ $editPage['url'] }}">← Back to {{ $editPage['label'] }}</a></p>
-@endif
+@include('admin.translations.partials.back')
 <div class="page-head">
   <div>
     <h2>All translations.</h2>

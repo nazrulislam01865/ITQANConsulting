@@ -768,6 +768,12 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .tr-review-head{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:14px}
 .tr-review-head h3{font-family:"Space Grotesk",Inter,sans-serif;font-size:1.25rem;letter-spacing:-.03em;margin:0 0 6px;line-height:1.2}
 .tr-review-head p.muted{margin:0;line-height:1.5}
+.tr-place{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;font-size:.84rem;line-height:1.4;color:var(--admin-muted)}
+.tr-place strong{color:#fff;font-weight:800}
+.tr-place-section{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(24,184,255,.12);border:1px solid rgba(24,184,255,.3);color:#bfeeff}
+.tr-place-section strong{color:#e6f8ff}
+.tr-place a{color:var(--admin-blue-2);font-weight:800;text-decoration:underline;text-decoration-color:rgba(130,221,255,.35);text-underline-offset:3px}
+.tr-place a:hover,.tr-place a:focus-visible{text-decoration-color:currentColor}
 .tr-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .tr-english-once{margin-bottom:14px}
 .tr-col-label{margin:0 0 4px;font-weight:900;font-size:.84rem;color:#fff}
@@ -878,3 +884,13 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
   .gl-actions form:has(.primary){flex:1 1 140px}
   .gl-actions .btn{width:100%;min-height:44px}
 }
+
+/* Moving between admin pages: the browser fades from one page to the next instead of
+   flashing a blank screen; the side menu and the mobile bar stay in place. Browsers
+   without this feature simply load the page as before. */
+@view-transition{navigation:auto}
+.sidebar{view-transition-name:admin-sidebar}
+.admin-mobile-bar{view-transition-name:admin-mobile-bar}
+.tr-tabs{view-transition-name:tr-tabs}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

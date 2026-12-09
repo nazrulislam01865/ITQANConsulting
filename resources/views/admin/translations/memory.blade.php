@@ -3,6 +3,7 @@
 @section('title', 'Translation memory')
 
 @section('content')
+@include('admin.translations.partials.back')
 <div class="page-head">
   <div>
     <h2>Memory.</h2>
@@ -13,6 +14,7 @@
 @include('admin.translations.partials.nav')
 
 <form class="tr-search" method="GET" action="{{ route('admin.translations.memory') }}" role="search">
+  @if($contextGroup = \App\Http\Controllers\Admin\TranslationController::contextGroup())<input type="hidden" name="group" value="{{ $contextGroup }}">@endif
   <div class="field">
     <label for="tm-locale">Language</label>
     <select id="tm-locale" name="locale" onchange="this.form.requestSubmit()">

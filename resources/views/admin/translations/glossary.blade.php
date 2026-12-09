@@ -6,6 +6,7 @@
 @section('inline_errors', '1')
 
 @section('content')
+@include('admin.translations.partials.back')
 <div class="page-head">
   <div>
     <h2>Glossary.</h2>

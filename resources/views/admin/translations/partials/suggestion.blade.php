@@ -10,7 +10,17 @@
 <article class="tr-review" aria-labelledby="{{ $formId }}-title">
   <header class="tr-review-head">
     <div>
-      <p class="tr-kicker">{{ $suggestion->source->label ?? 'Field' }}</p>
+      @php $place = $suggestion->source ? \App\Http\Controllers\Admin\TranslationController::placeOf($suggestion->source) : null; @endphp
+      @if($place)
+        {{-- Which part of the site this text is in, so it can be found and fixed there. --}}
+        <p class="tr-place">
+          <span class="tr-place-section">Section: <strong>{{ $place['section'] }}</strong></span>
+          <span class="tr-place-field">Field: <strong>{{ $place['field'] }}</strong></span>
+          @if($place['url'])<a href="{{ $place['url'] }}">Edit the English in {{ $place['section'] }} →</a>@endif
+        </p>
+      @else
+        <p class="tr-kicker">Field</p>
+      @endif
       {{-- Only say the English changed when it really did; a "Translate again" gives a new suggestion for the same English. --}}
       <h3 id="{{ $formId }}-title">{{ $englishChanged ? 'English content changed. ' : 'A new ' . $language->name . ' translation is ready. ' }}Replace the {{ $language->name }} translation?</h3>
       <p class="muted">A new translation was {{ in_array($suggestion->origin, ['memory', 'history'], true) ? 'recovered from saved memory' : 'generated' }}. The existing one stays live until you decide.</p>

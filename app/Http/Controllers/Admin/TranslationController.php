@@ -391,6 +391,49 @@ class TranslationController extends Controller
         };
     }
 
+    /**
+     * The part of the site the admin came from (?group=landing_products, or the
+     * field being viewed). Kept on every translation tab so the "Back to …" link
+     * and the left menu still show that section. Null when there is none.
+     */
+    public static function contextGroup(): ?string
+    {
+        $request = request();
+
+        // Worked out once per request (the menu, the tabs and the back link all ask).
+        if ($request->attributes->has('translation_context_group')) {
+            return $request->attributes->get('translation_context_group');
+        }
+
+        $group = (string) $request->query('group', '');
+        $source = $request->route('source');
+
+        if ($group === '' && $source instanceof TranslationSource) {
+            $group = (string) $source->group_key;
+        }
+
+        $group = $group !== '' && self::editPageFor($group) !== null ? $group : null;
+        $request->attributes->set('translation_context_group', $group);
+
+        return $group;
+    }
+
+    /**
+     * Where a field sits on the site, for the Review cards: the section's name
+     * (with a link to edit its English) and the field's own name.
+     *
+     * @return array{section:string,url:?string,field:string}
+     */
+    public static function placeOf(TranslationSource $source): array
+    {
+        $edit = self::editPageFor($source->group_key);
+        $label = (string) $source->label;
+        $section = $edit['label'] ?? (string) ($source->group_key ?: 'Website');
+        $field = str_starts_with($label, $section . ' › ') ? substr($label, strlen($section . ' › ')) : $label;
+
+        return ['section' => $section, 'url' => $edit['url'] ?? null, 'field' => $field !== '' ? $field : $label];
+    }
+
     /** Where a translation came from, in plain words. */
     public static function originLabel(?string $origin): string
     {

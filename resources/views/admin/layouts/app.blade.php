@@ -11,7 +11,7 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="admin-session-timeout-seconds" content="{{ max(1, (int) config('itqan_security.admin_session_timeout_minutes', 30)) * 60 }}">
   <meta name="admin-session-expired-url" content="{{ route('admin.session-expired') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v=admin-translations-9">
+  <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v=admin-translations-10">
 </head>
 <body>
   <div class="admin-bg" aria-hidden="true"></div>
@@ -30,6 +30,26 @@
   </header>
   <div class="admin-layout">
     @include('admin.partials.sidebar')
+    <script>
+      // Set the menu's open/closed sections and scroll position before the first paint,
+      // so the menu does not appear late or jump on every page (admin.js does the rest).
+      (function () {
+        try {
+          document.querySelectorAll('#admin-sidebar [data-nav-group]').forEach(function (group) {
+            var toggle = group.querySelector('[data-nav-toggle]');
+            if (!toggle || !toggle.dataset.storageKey) return;
+            var saved = localStorage.getItem(toggle.dataset.storageKey);
+            var open = toggle.classList.contains('active') || (saved === null ? group.classList.contains('open') : saved === 'open');
+            group.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+          var sidebar = document.getElementById('admin-sidebar');
+          var top = parseInt(localStorage.getItem('itqan-admin-sidebar-scroll-top') || '0', 10);
+          if (sidebar && top > 0) sidebar.scrollTop = top;
+        } catch (e) {}
+        document.documentElement.classList.remove('admin-nav-hydrating');
+      })();
+    </script>
     <main class="admin-main">
       @include('admin.partials.topbar')
       <div class="content">

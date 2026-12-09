@@ -170,6 +170,10 @@ class TranslatorApiController extends Controller
 
     private function back(): RedirectResponse
     {
-        return redirect()->to(route('admin.translations.translator') . '#admin-alert');
+        // The same page it was sent from, so a ?group=… (Back to …) is kept.
+        $previous = (string) strtok(url()->previous(), '#');
+        $page = route('admin.translations.translator');
+
+        return redirect()->to((str_starts_with($previous, $page) ? $previous : $page) . '#admin-alert');
     }
 }
