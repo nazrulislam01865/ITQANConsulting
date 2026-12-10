@@ -35,11 +35,13 @@
             // Only other websites open in a new tab; our own full addresses
             // (e.g. /bn/insights on translated pages) stay in this tab.
             $external = str_starts_with($link['href'], 'http') && ! str_starts_with($link['href'], url('/'));
-            [$prefix, $name] = str_contains($link['label'], ': ') ? explode(': ', $link['label'], 2) : [null, $link['label']];
+            // "Our product: PMwaypoint.com". Chinese writes the colon as "：" (no space), so both are accepted.
+            $hasPrefix = preg_match('/^(.*?)(:\s|：)(.*)$/su', $link['label'], $parts) === 1;
+            [$prefix, $separator, $name] = $hasPrefix ? [$parts[1], $parts[2], $parts[3]] : [null, '', $link['label']];
           @endphp
           <a class="top-link" href="{{ $link['href'] }}" @if($external) target="_blank" rel="noopener" @endif>
             @include('frontend.partials.site.nav-icon', ['href' => $link['href']])
-            <span>@if($prefix){{ $prefix }}: <strong>{!! preg_replace('/waypoint/i', '<em>$0</em>', e($name)) !!}</strong>@else{{ $name }}@endif</span>
+            <span>@if($prefix){{ $prefix }}{{ $separator }}<strong>{!! preg_replace('/waypoint/i', '<em>$0</em>', e($name)) !!}</strong>@else{{ $name }}@endif</span>
             {{ \App\Support\Icon::svg('arrow-up-right', 14, 'top-link-arrow') }}
           </a>
         @endforeach
