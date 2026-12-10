@@ -915,3 +915,6 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .tr-state-queued::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.45em;vertical-align:-.1em;border:2px solid rgba(191,238,255,.3);border-top-color:#bfeeff;border-radius:50%;animation:tr-spin .8s linear infinite;box-sizing:border-box}
 .tr-notice[aria-busy="true"] .tr-notice-title::after{content:"";display:inline-block;width:.8em;height:.8em;margin-left:.5em;vertical-align:-.1em;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:tr-spin .8s linear infinite;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.tr-notice li.tr-notice-queued::before,.tr-state-queued::before,.tr-notice[aria-busy="true"] .tr-notice-title::after{animation:none}}
+
+/* A button marked hidden (the "Review now" link before there is anything to review) must really be hidden: .btn sets display and would override the attribute. */
+.btn[hidden]{display:none}
