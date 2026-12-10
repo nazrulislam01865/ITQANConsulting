@@ -233,8 +233,21 @@ video.hero-photo.is-ready { opacity: 1; }
 }
 .product-site-link:hover span { transform: translate(2px, -2px); background: #69d4ff40; }
 .products-home .project-copy > .textlink { margin-top: 14px; }
-.flow { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
-.flow li { padding: 8px 14px; border-radius: 100px; background: #d7effa; color: #004872; font-size: .85rem; font-weight: 700; }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; list-style: none; }
+/* Small pills. One line each, with the same rounded ends whatever the word, so the shape never changes. */
+.flow li {
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #d7effa;
+  color: #004872;
+  font-size: .74rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .laptop-scene {
   --laptop-light: #69d4ff;
