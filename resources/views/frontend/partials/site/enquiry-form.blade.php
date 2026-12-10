@@ -12,7 +12,7 @@
 
   {{-- Spam traps. The first field is hidden from visitors (bots fill it); the second
        says when the form was shown, so a message sent in under a second is caught. --}}
-  <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;inset-inline-start:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
     <label>Leave this empty <input type="text" name="trap_url" value="" tabindex="-1" autocomplete="off"></label>
   </div>
   <input type="hidden" name="form_started" value="{{ \App\Services\Frontend\ContactSpamGuard::startToken() }}">

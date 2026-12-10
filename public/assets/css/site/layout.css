@@ -23,10 +23,10 @@
   align-items: center;
   gap: 20px;
 }
-.nav-top .brand-with-pronunciation { margin-right: auto; }
+.nav-top .brand-with-pronunciation { margin-inline-end: auto; }
 
 .header-tools { display: flex; align-items: center; }
-.header-tools > * + * { margin-left: 18px; padding-left: 18px; border-left: 1px solid #ffffff24; }
+.header-tools > * + * { margin-inline-start: 18px; padding-inline-start: 18px; border-inline-start: 1px solid #ffffff24; }
 .header-tools > .nav-menu-cta { display: none; }
 
 .top-link {
@@ -64,7 +64,7 @@
 .lang-list {
   position: absolute;
   top: calc(100% + 12px);
-  right: -10px;
+  inset-inline-end: -10px;
   z-index: 2;
   min-width: 210px;
   margin: 0;
@@ -201,7 +201,7 @@
 .pronunciation-status {
   position: absolute;
   top: calc(100% + 9px);
-  left: 0;
+  inset-inline-start: 0;
   width: max-content;
   max-width: 220px;
   padding: 8px 12px;
@@ -285,7 +285,7 @@
 /* Back to top -------------------------------------------------------------- */
 .back-to-top {
   position: fixed;
-  right: max(18px, env(safe-area-inset-right));
+  inset-inline-end: max(18px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 4;
   display: grid;
@@ -317,7 +317,7 @@
 
 /* Narrower desktops: the top row gets tighter, then the "Our product:" words go */
 @media (max-width: 1280px) {
-  .header-tools > * + * { margin-left: 13px; padding-left: 13px; }
+  .header-tools > * + * { margin-inline-start: 13px; padding-inline-start: 13px; }
   .header-socials { gap: 12px; }
 }
 @media (max-width: 1180px) {
@@ -344,7 +344,7 @@
   }
   .header-tools.open { display: flex; animation: menu-in .32s var(--ease-out) both; }
   .header-tools.open.closing { animation: menu-out .22s var(--ease-in-out) both; }
-  .header-tools > * + * { margin-left: 0; padding-left: 0; border-left: 0; }
+  .header-tools > * + * { margin-inline-start: 0; padding-inline-start: 0; border-inline-start: 0; }
   .header-tools > * { padding-block: 12px; border-bottom: 1px solid #ffffff14; }
   .top-link { font-size: .95rem; white-space: normal; }
   .top-link-arrow { display: inline; }

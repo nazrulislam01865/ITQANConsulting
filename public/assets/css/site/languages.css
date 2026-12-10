@@ -35,14 +35,14 @@ html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhe
 /* Admin preview of a language visitors cannot see yet */
 .language-preview {
   position: fixed;
-  left: max(18px, env(safe-area-inset-left));
+  inset-inline-start: max(18px, env(safe-area-inset-left));
   bottom: max(18px, env(safe-area-inset-bottom));
   z-index: 4;
   display: flex;
   align-items: center;
   gap: 14px;
   max-width: min(560px, calc(100% - 100px));
-  padding: 10px 10px 10px 16px;
+  padding-block: 10px; padding-inline: 16px 10px;
   border: 1px solid #ffd27a66;
   border-radius: 14px;
   background: #1b1606f2;
@@ -53,7 +53,7 @@ html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhe
   backdrop-filter: blur(10px);
 }
 .language-preview strong {
-  margin-right: 6px;
+  margin-inline-end: 6px;
   padding: 2px 8px;
   border-radius: 999px;
   background: #ffd27a;
@@ -79,7 +79,7 @@ html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhe
   place-items: center;
   width: 32px;
   height: 32px;
-  margin-left: -6px;
+  margin-inline-start: -6px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -91,11 +91,54 @@ html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhe
 
 /* Phones: one short line, so it covers as little of the page as possible */
 @media (max-width: 560px) {
-  .language-preview { gap: 8px; padding: 6px 4px 6px 10px; max-width: calc(100% - 92px); font-size: .76rem; }
+  .language-preview { gap: 8px; padding-block: 6px; padding-inline: 10px 4px; max-width: calc(100% - 92px); font-size: .76rem; }
   .language-preview-long { display: none; }
   .language-preview-short { display: inline; white-space: nowrap; }
   .language-preview p { white-space: nowrap; }
-  .language-preview strong { margin-right: 4px; }
+  .language-preview strong { margin-inline-end: 4px; }
   .language-preview a { padding: 6px 9px; }
-  .language-preview button { width: 28px; height: 28px; margin-left: -4px; }
+  .language-preview button { width: 28px; height: 28px; margin-inline-start: -4px; }
 }
+
+/* Right-to-left languages (Arabic, Hebrew...) ----------------------------------
+   Spacing and sides above use start/end, so they follow the page direction by
+   themselves. What is left is what is tied to a picture or a direction of
+   motion: the shade over the photo, the ribbon, arrows and the type. The photo
+   and video are never flipped, so a person keeps looking the same way. */
+[dir="rtl"] .hero-shade {
+  background:
+    linear-gradient(270deg, #050713 0%, #050713f0 13%, #050713af 46%, #00102825 100%),
+    linear-gradient(0deg, #050713a0, transparent 44%);
+}
+@media (max-width: 860px) {
+  [dir="rtl"] .hero-shade {
+    background:
+      linear-gradient(270deg, #050713ed, #050713a0 66%, #05071363),
+      linear-gradient(0deg, #050713b3, transparent);
+  }
+}
+[dir="rtl"] .tech-logo-wall { mask-image: linear-gradient(245deg, transparent 0%, #000 39%); -webkit-mask-image: linear-gradient(245deg, transparent 0%, #000 39%); }
+[dir="rtl"] .sub-nav { -webkit-mask-image: linear-gradient(270deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent); mask-image: linear-gradient(270deg, transparent, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent); }
+
+/* The ribbon moves the other way, so it never shows an empty gap */
+@keyframes ticker-rtl { to { transform: translateX(50%); } }
+[dir="rtl"] .ticker-track { animation-name: ticker-rtl; }
+
+/* Arrows that point somewhere are mirrored; the icon is the same file */
+[dir="rtl"] .icon-arrow-up-right,
+[dir="rtl"] .icon-arrow-down-right,
+[dir="rtl"] .icon-arrow-right,
+[dir="rtl"] .icon-arrow-left,
+[dir="rtl"] .icon-chevron-right,
+[dir="rtl"] .icon-chevron-left { transform: scaleX(-1); }
+
+/* Arabic: no letter-spacing or capitals, no italic (it has none), and more room between lines */
+html:lang(ar) body { letter-spacing: 0; }
+html:lang(ar) h1, html:lang(ar) h2, html:lang(ar) h3, html:lang(ar) h4 { letter-spacing: 0; text-transform: none; line-height: 1.3; font-style: normal; }
+html:lang(ar) em, html:lang(ar) i:not(.icon) { font-style: normal; }
+html:lang(ar) p, html:lang(ar) li { line-height: 1.85; }
+html:lang(ar) .hero h1 { line-height: 1.35; }
+@media (min-width: 441px) {
+  html:lang(ar) .hero h1 { font-size: min(clamp(3rem, 6.4vw, 7rem), 8.6svh); }
+}
+html:lang(ar) h1, html:lang(ar) h2, html:lang(ar) h3 { text-wrap: balance; }

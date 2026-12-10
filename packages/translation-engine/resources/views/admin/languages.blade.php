@@ -63,7 +63,7 @@
     <li class="tr-row">
       <div>
         <p class="tr-kicker">{{ $language->code === $source ? 'Original' : ($language->is_public ? 'Shown on the website' : 'Not shown to visitors yet') }}</p>
-        <h3 lang="{{ $language->htmlLang() }}" dir="{{ $language->direction }}">{{ $language->name }} · {{ $language->native_name }}</h3>
+        <h3>{{ $language->name }} · <span lang="{{ $language->htmlLang() }}" dir="{{ $language->direction }}">{{ $language->native_name }}</span></h3>
         <ul class="lg-figures tr-meta">
           <li>Code {{ $language->code }}</li>
           <li>Address /{{ $language->code === $source ? '' : $language->slug }}</li>

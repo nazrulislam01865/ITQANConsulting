@@ -160,6 +160,9 @@
 
     // The row scrolls sideways with a finger (native), and with a mouse: drag it,
     // or turn the wheel. The edges fade where more links are hidden.
+    // Position measured from where the row starts: the left in English, the right in Arabic (where scrollLeft counts down from 0)
+    var rtlRow = function () { return getComputedStyle(sectionNav).direction === 'rtl'; };
+    var rowPos = function () { return rtlRow() ? -sectionNav.scrollLeft : sectionNav.scrollLeft; };
     var dragStart = null;
     var dragMoved = false;
     var skipClick = false;
@@ -196,18 +199,18 @@
     sectionNav.addEventListener('wheel', function (event) {
       var max = sectionNav.scrollWidth - sectionNav.clientWidth;
       if (max <= 0 || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-      var next = sectionNav.scrollLeft + event.deltaY;
+      var next = rowPos() + event.deltaY;
       // At either end, the wheel goes back to scrolling the page
-      if (next < 0 && sectionNav.scrollLeft <= 0) return;
-      if (next > max && sectionNav.scrollLeft >= max - 1) return;
-      sectionNav.scrollLeft = next;
+      if (next < 0 && rowPos() <= 0) return;
+      if (next > max && rowPos() >= max - 1) return;
+      sectionNav.scrollLeft = rtlRow() ? -next : next;
       event.preventDefault();
     }, { passive: false });
 
     var updateRowFade = function () {
       var max = sectionNav.scrollWidth - sectionNav.clientWidth;
-      sectionNav.style.setProperty('--fade-l', max > 0 && sectionNav.scrollLeft > 2 ? '28px' : '0px');
-      sectionNav.style.setProperty('--fade-r', max > 0 && sectionNav.scrollLeft < max - 2 ? '28px' : '0px');
+      sectionNav.style.setProperty('--fade-l', max > 0 && rowPos() > 2 ? '28px' : '0px');
+      sectionNav.style.setProperty('--fade-r', max > 0 && rowPos() < max - 2 ? '28px' : '0px');
     };
     sectionNav.addEventListener('scroll', updateRowFade, { passive: true });
     window.addEventListener('resize', updateRowFade);
@@ -216,12 +219,12 @@
     // Brings the active link into view only when it is cut off, and only once.
     var revealInRow = function (link) {
       if (Date.now() < touchingUntil || sectionNav.scrollWidth <= sectionNav.clientWidth) return;
-      var left = link.offsetLeft;
-      var right = left + link.offsetWidth;
-      var viewLeft = sectionNav.scrollLeft;
-      var viewRight = viewLeft + sectionNav.clientWidth;
-      if (left >= viewLeft + 8 && right <= viewRight - 8) return;
-      sectionNav.scrollTo({ left: left - (sectionNav.clientWidth - link.offsetWidth) / 2, behavior: motionOkNow() ? 'smooth' : 'auto' });
+      var row = sectionNav.getBoundingClientRect();
+      var box = link.getBoundingClientRect();
+      if (box.left >= row.left + 8 && box.right <= row.right - 8) return;
+      // Measured on screen, so it is the same in both writing directions
+      var shift = (box.left + box.width / 2) - (row.left + row.width / 2);
+      sectionNav.scrollTo({ left: sectionNav.scrollLeft + shift, behavior: motionOkNow() ? 'smooth' : 'auto' });
     };
 
     var activeLink = null;
@@ -418,6 +421,9 @@
   // scrolls the track to it; scrolling the track updates the chosen button.
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  // +1 in English, -1 in right-to-left pages (where a scroll row counts from 0 down to a negative number)
+  function inlineSign(el) { return getComputedStyle(el).direction === 'rtl' ? -1 : 1; }
+
   document.querySelectorAll('[data-stories]').forEach(function (root) {
     var track = root.querySelector('[data-story-track]');
     var stories = Array.prototype.slice.call(root.querySelectorAll('[data-story]'));
@@ -425,7 +431,7 @@
     if (!track || !stories.length) return;
 
     function current() {
-      return Math.round(track.scrollLeft / track.clientWidth);
+      return Math.round(Math.abs(track.scrollLeft) / track.clientWidth);
     }
 
     // While a button-driven scroll is running, the track passes over other
@@ -440,7 +446,7 @@
       var next = (index + stories.length) % stories.length;
       target = next;
       markChoice(next);
-      track.scrollTo({ left: next * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      track.scrollTo({ left: inlineSign(track) * next * track.clientWidth, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
     }
 
     function updateChoices() {
@@ -508,7 +514,7 @@
   function scrollTrack(track, direction) {
     var card = track.querySelector(':scope > :not([hidden])');
     var step = card ? card.getBoundingClientRect().width + trackGap(track) : track.clientWidth * 0.8;
-    track.scrollBy({ left: direction * step, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    track.scrollBy({ left: inlineSign(track) * direction * step, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
   }
 
   function setDisabled(button, off) {
@@ -530,8 +536,9 @@
 
     function update() {
       var max = track.scrollWidth - track.clientWidth;
-      setDisabled(prev, track.scrollLeft <= 2);
-      setDisabled(next, track.scrollLeft >= max - 2);
+      var from = inlineSign(track) * track.scrollLeft;
+      setDisabled(prev, from <= 2);
+      setDisabled(next, from >= max - 2);
     }
 
     [[prev, -1], [next, 1]].forEach(function (pair) {
