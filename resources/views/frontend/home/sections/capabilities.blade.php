@@ -4,7 +4,7 @@
 
     @if(count($section['filters']) > 1)
       <div class="capability-filters" role="group" aria-label="@ui('capabilities.filter')">
-        <button type="button" aria-pressed="true" data-capability-filter="all">{{ ($section['settings']['all_label'] ?? '') ?: app(\App\Services\Translation\TranslationResolver::class)->pageText('capabilities.all') }}</button>
+        <button type="button" aria-pressed="true" data-capability-filter="all">{{ ($section['settings']['all_label'] ?? '') ?: app(\Itqan\TranslationEngine\TranslationResolver::class)->pageText('capabilities.all') }}</button>
         @foreach($section['filters'] as $filter)
           <button type="button" aria-pressed="false" data-capability-filter="{{ $filter['slug'] }}">{{ $filter['label'] }}</button>
         @endforeach

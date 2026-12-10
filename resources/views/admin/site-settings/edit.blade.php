@@ -13,7 +13,7 @@
     <p>The name, logo, favicon, pronunciation clip, contact details and header button used across the website.</p>
   </div>
   <div class="button-row">
-    <a class="btn" href="{{ route('admin.translations.list', ['group' => 'site_settings']) }}">Translations</a>
+    <a class="btn" href="{{ route('translation-engine.list', ['group' => 'site_settings']) }}">Translations</a>
   </div>
 </div>
 

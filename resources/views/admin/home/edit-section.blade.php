@@ -12,7 +12,7 @@
     @if(! empty($definition['anchor']))
       <a class="btn" href="{{ route('home') }}#{{ $definition['anchor'] }}" target="_blank" rel="noopener">View on the website ↗</a>
     @endif
-    <a class="btn" href="{{ route('admin.translations.list', ['group' => $section->section_key]) }}">Translations</a>
+    <a class="btn" href="{{ route('translation-engine.list', ['group' => $section->section_key]) }}">Translations</a>
     <a class="btn" href="{{ route('admin.home.index') }}">All sections</a>
   </div>
 </div>

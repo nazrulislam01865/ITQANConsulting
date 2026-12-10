@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\ApiCallLog;
-use App\Models\ApiIntegration;
+use Itqan\ApiGateway\Models\ApiCallLog;
+use Itqan\ApiGateway\Models\ApiIntegration;
 use App\Models\ContactSubmission;
 use App\Models\User;
 use App\Services\Frontend\RecaptchaVerifier;
@@ -55,7 +55,7 @@ class ContactApiStandardTest extends TestCase
             && ! $r->hasHeader('Authorization')
             && $r->hasHeader('X-Client-Request-Id'));
 
-        $log = ApiCallLog::query()->where('integration_key', ApiIntegration::RECAPTCHA)->sole();
+        $log = ApiCallLog::query()->where('integration_key', \App\Support\ApiKeys::RECAPTCHA)->sole();
         $this->assertSame('success', $log->outcome);
         $this->assertNotEmpty($log->correlation_id);
         $this->assertStringNotContainsString('test-secret-key', json_encode($log->toArray()));
@@ -69,7 +69,7 @@ class ContactApiStandardTest extends TestCase
 
         Http::assertSentCount(2);
         $this->assertSame(['retrying', 'failed'], ApiCallLog::query()->orderBy('id')->pluck('outcome')->all());
-        $this->assertSame(1, ApiIntegration::for(ApiIntegration::RECAPTCHA)->consecutive_failures);
+        $this->assertSame(1, ApiIntegration::for(\App\Support\ApiKeys::RECAPTCHA)->consecutive_failures);
     }
 
     public function test_a_wrong_secret_key_is_reported_as_a_setup_problem(): void
@@ -80,7 +80,7 @@ class ContactApiStandardTest extends TestCase
 
         $log = ApiCallLog::query()->sole();
         $this->assertSame('auth', $log->error_category);
-        $this->assertNotNull(ApiIntegration::for(ApiIntegration::RECAPTCHA)->last_error);
+        $this->assertNotNull(ApiIntegration::for(\App\Support\ApiKeys::RECAPTCHA)->last_error);
     }
 
     public function test_a_failed_email_is_kept_and_sent_again_later(): void
@@ -100,7 +100,7 @@ class ContactApiStandardTest extends TestCase
         $this->assertSame(1, $submission->email_attempts);
         $this->assertNotNull($submission->email_correlation_id);
         $this->assertStringNotContainsString('test-e2a-key', (string) $submission->email_error);
-        $this->assertSame(3, ApiCallLog::query()->where('integration_key', ApiIntegration::EMAIL)->count(), 'first try and two retries');
+        $this->assertSame(3, ApiCallLog::query()->where('integration_key', \App\Support\ApiKeys::EMAIL)->count(), 'first try and two retries');
 
         $this->artisan('contact:retry-emails')->expectsOutputToContain('Sent: 1')->assertSuccessful();
 

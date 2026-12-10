@@ -4,7 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Itqan\TranslationEngine\Attributes\Translatable;
 
+// The link text is translated (config/translation.php 'models').
+#[Translatable(
+    type: 'navigation_menu_item',
+    group: 'header_menu',
+    groupLabel: 'Header menu',
+    editRoute: 'admin.header-menu.index',
+    fields: ['label' => 'navigation_label'],
+    label: 'Header menu › {label}',
+    active: 'is_active',
+    scope: 'currentSite',
+)]
 class NavigationMenuItem extends Model
 {
     protected $fillable = [

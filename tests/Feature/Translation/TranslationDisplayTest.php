@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\Language;
+use Itqan\TranslationEngine\Models\Language;
 use App\Models\NavigationMenuItem;
-use App\Models\Translation;
-use App\Models\TranslationSuggestion;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationSuggestion;
 use App\Models\User;
 
 /** The public /bn and /zh-cn pages (step 4). */
@@ -28,7 +28,7 @@ class TranslationDisplayTest extends TranslationTestCase
 
         $this->actingAs($this->admin())->get('/bn')
             ->assertOk()
-            ->assertSee('<html lang="bn">', false)
+            ->assertSee('<html lang="bn" dir="ltr">', false)
             ->assertSee('noindex', false)
             ->assertSee('is not shown to visitors yet')
             ->assertHeader('Cache-Control', 'no-store, private');
@@ -68,7 +68,7 @@ class TranslationDisplayTest extends TranslationTestCase
 
         $suggestion = TranslationSuggestion::query()->pending()->where('locale', 'bn')->firstOrFail();
         $this->actingAs($this->admin())->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->post(route('admin.translations.decide', $suggestion), ['decision' => 'accept'])
+            ->post(route('translation-engine.decide', $suggestion), ['decision' => 'accept'])
             ->assertSessionHasNoErrors();
 
         $this->get('/bn')->assertSee('[বাংলা ডেমো] How quickly do you reply?');
@@ -81,7 +81,7 @@ class TranslationDisplayTest extends TranslationTestCase
 
         $this->get('/zh-cn')
             ->assertOk()
-            ->assertSee('<html lang="zh-Hans">', false)
+            ->assertSee('<html lang="zh-Hans" dir="ltr">', false)
             ->assertSee('[中文演示] Our services')
             ->assertSee('href="' . route('home.localized', ['locale' => 'zh-cn']) . '#services"', false)
             ->assertSee('href="' . route('home.localized', ['locale' => 'zh-cn']) . '#top"', false);
@@ -109,7 +109,7 @@ class TranslationDisplayTest extends TranslationTestCase
         $language = Language::query()->where('code', 'bn')->firstOrFail();
 
         $this->actingAs($this->admin())->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->put(route('admin.translations.languages.update', $language), ['is_public' => '1'])
+            ->put(route('translation-engine.languages.update', $language), ['is_public' => '1'])
             ->assertSessionHasNoErrors();
 
         $language->refresh();

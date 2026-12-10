@@ -3,10 +3,10 @@
 namespace Tests\Feature\Translation;
 
 use App\Models\HomeSectionItem;
-use App\Models\Translation;
-use App\Models\TranslationRevision;
-use App\Models\TranslationSource;
-use App\Models\TranslationSuggestion;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationRevision;
+use Itqan\TranslationEngine\Models\TranslationSource;
+use Itqan\TranslationEngine\Models\TranslationSuggestion;
 use App\Models\User;
 
 class TranslationAdminTest extends TranslationTestCase
@@ -42,18 +42,18 @@ class TranslationAdminTest extends TranslationTestCase
 
     public function test_pages_need_an_admin(): void
     {
-        $this->get(route('admin.translations.index'))->assertRedirect(route('admin.login'));
+        $this->get(route('translation-engine.index'))->assertRedirect(route('admin.login'));
     }
 
     public function test_admin_pages_open(): void
     {
         [$source] = $this->changedFaq();
 
-        $this->asAdmin()->get(route('admin.translations.index'))->assertOk()->assertSee('Bangla')->assertSee('Demo');
-        $this->asAdmin()->get(route('admin.translations.list', ['locale' => 'bn', 'status' => 'pending']))->assertOk()->assertSee('How quickly do you reply?');
-        $this->asAdmin()->get(route('admin.translations.review', ['locale' => 'zh-CN']))->assertOk()->assertSee('Accept &amp; replace', false)->assertSee('English content changed.');
-        $this->asAdmin()->get(route('admin.translations.show', ['source' => $source, 'locale' => 'bn']))->assertOk()->assertSee('English before');
-        $this->asAdmin()->get(route('admin.translations.memory'))->assertOk()->assertSee('[中文演示]');
+        $this->asAdmin()->get(route('translation-engine.index'))->assertOk()->assertSee('Bangla')->assertSee('Demo');
+        $this->asAdmin()->get(route('translation-engine.list', ['locale' => 'bn', 'status' => 'pending']))->assertOk()->assertSee('How quickly do you reply?');
+        $this->asAdmin()->get(route('translation-engine.review', ['locale' => 'zh-CN']))->assertOk()->assertSee('Accept &amp; replace', false)->assertSee('English content changed.');
+        $this->asAdmin()->get(route('translation-engine.show', ['source' => $source, 'locale' => 'bn']))->assertOk()->assertSee('English before');
+        $this->asAdmin()->get(route('translation-engine.memory'))->assertOk()->assertSee('[中文演示]');
     }
 
     public function test_translation_pages_link_back_to_the_section_being_edited(): void
@@ -62,13 +62,13 @@ class TranslationAdminTest extends TranslationTestCase
         $section = \App\Models\HomeSection::query()->where('section_key', 'landing_faq')->firstOrFail();
         $edit = route('admin.home.sections.edit', $section);
 
-        $this->asAdmin()->get($edit)->assertSee(route('admin.translations.list', ['group' => 'landing_faq']), false);
-        $this->asAdmin()->get(route('admin.translations.list', ['group' => 'landing_faq']))
+        $this->asAdmin()->get($edit)->assertSee(route('translation-engine.list', ['group' => 'landing_faq']), false);
+        $this->asAdmin()->get(route('translation-engine.list', ['group' => 'landing_faq']))
             ->assertSee('href="' . $edit . '"', false)
             ->assertSee('Back to Questions (FAQ)');
-        $this->asAdmin()->get(route('admin.translations.show', ['source' => $source, 'locale' => 'bn']))
+        $this->asAdmin()->get(route('translation-engine.show', ['source' => $source, 'locale' => 'bn']))
             ->assertSee('href="' . $edit . '?from=', false);
-        $this->asAdmin()->get(route('admin.translations.list', ['group' => 'header_menu']))
+        $this->asAdmin()->get(route('translation-engine.list', ['group' => 'header_menu']))
             ->assertSee('Back to Header menu');
     }
 
@@ -76,7 +76,7 @@ class TranslationAdminTest extends TranslationTestCase
     {
         [$source, $bn, $zh] = $this->changedFaq();
 
-        $this->asAdmin()->post(route('admin.translations.decide', $bn), ['decision' => 'accept'])->assertSessionHasNoErrors()
+        $this->asAdmin()->post(route('translation-engine.decide', $bn), ['decision' => 'accept'])->assertSessionHasNoErrors()
             // The message says the other language still waits for this field.
             ->assertSessionHas('status', fn ($s) => str_contains($s, 'Chinese (Simplified) still has a suggestion for this field waiting'));
 
@@ -93,7 +93,7 @@ class TranslationAdminTest extends TranslationTestCase
     {
         [$source, $bn] = $this->changedFaq();
 
-        $this->asAdmin()->post(route('admin.translations.decide', $bn), ['decision' => 'edit', 'value' => 'আপনারা কত দ্রুত উত্তর দেন?'])->assertSessionHasNoErrors();
+        $this->asAdmin()->post(route('translation-engine.decide', $bn), ['decision' => 'edit', 'value' => 'আপনারা কত দ্রুত উত্তর দেন?'])->assertSessionHasNoErrors();
 
         $live = Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->firstOrFail();
         $this->assertSame('আপনারা কত দ্রুত উত্তর দেন?', $live->value);
@@ -106,7 +106,7 @@ class TranslationAdminTest extends TranslationTestCase
         [$source, $bn] = $this->changedFaq();
         $calls = count($this->provider->texts);
 
-        $this->asAdmin()->post(route('admin.translations.decide', $bn), ['decision' => 'keep'])->assertSessionHasNoErrors();
+        $this->asAdmin()->post(route('translation-engine.decide', $bn), ['decision' => 'keep'])->assertSessionHasNoErrors();
 
         $this->assertSame(TranslationSuggestion::REJECTED, $bn->fresh()->status);
         $live = Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->firstOrFail();
@@ -123,7 +123,7 @@ class TranslationAdminTest extends TranslationTestCase
         [$source, $bn, , $item] = $this->changedFaq();
         $item->update(['title' => 'When will you reply?']);
 
-        $this->asAdmin()->post(route('admin.translations.decide', $bn), ['decision' => 'accept'])->assertSessionHasErrors('translation');
+        $this->asAdmin()->post(route('translation-engine.decide', $bn), ['decision' => 'accept'])->assertSessionHasErrors('translation');
 
         $this->assertSame(TranslationSuggestion::SUPERSEDED, $bn->fresh()->status);
         $this->assertSame('[বাংলা ডেমো] How fast do you reply?', Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->value('value'));
@@ -134,15 +134,15 @@ class TranslationAdminTest extends TranslationTestCase
         $item = $this->faq($this->faqSection(), 'How fast do you reply?');
         $source = $this->source($item);
 
-        $this->asAdmin()->put(route('admin.translations.update', [$source, 'bn']), ['value' => 'আপনারা কত দ্রুত উত্তর দেন?', 'revision' => 1])->assertSessionHasNoErrors();
+        $this->asAdmin()->put(route('translation-engine.update', [$source, 'bn']), ['value' => 'আপনারা কত দ্রুত উত্তর দেন?', 'revision' => 1])->assertSessionHasNoErrors();
         // A second admin still looking at revision 1 is stopped.
-        $this->asAdmin()->put(route('admin.translations.update', [$source, 'bn']), ['value' => 'অন্য লেখা', 'revision' => 1])->assertSessionHasErrors('translation');
+        $this->asAdmin()->put(route('translation-engine.update', [$source, 'bn']), ['value' => 'অন্য লেখা', 'revision' => 1])->assertSessionHasErrors('translation');
 
         $live = Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->firstOrFail();
         $this->assertSame('আপনারা কত দ্রুত উত্তর দেন?', $live->value);
 
         $first = TranslationRevision::query()->where('translation_id', $live->id)->where('revision', 1)->firstOrFail();
-        $this->asAdmin()->post(route('admin.translations.restore', $first))->assertSessionHasNoErrors();
+        $this->asAdmin()->post(route('translation-engine.restore', $first))->assertSessionHasNoErrors();
 
         $live->refresh();
         $this->assertSame('[বাংলা ডেমো] How fast do you reply?', $live->value);
@@ -156,25 +156,25 @@ class TranslationAdminTest extends TranslationTestCase
         $item = $this->faq($section, 'Question');
         $source = $this->source($item, 'text');
 
-        $this->asAdmin()->put(route('admin.translations.update', [$source, 'bn']), ['value' => '', 'revision' => 1])->assertSessionHasErrors('value');
-        $this->asAdmin()->put(route('admin.translations.update', [$source, 'bn']), ['value' => '<script>x</script>', 'revision' => 1])->assertSessionHasErrors('translation');
+        $this->asAdmin()->put(route('translation-engine.update', [$source, 'bn']), ['value' => '', 'revision' => 1])->assertSessionHasErrors('value');
+        $this->asAdmin()->put(route('translation-engine.update', [$source, 'bn']), ['value' => '<script>x</script>', 'revision' => 1])->assertSessionHasErrors('translation');
     }
 
     public function test_fresh_translation_becomes_a_suggestion_not_a_replacement(): void
     {
         $item = $this->faq($this->faqSection(), 'How fast do you reply?');
         $source = $this->source($item);
-        $this->asAdmin()->put(route('admin.translations.update', [$source, 'bn']), ['value' => 'হাতে লেখা', 'revision' => 1]);
+        $this->asAdmin()->put(route('translation-engine.update', [$source, 'bn']), ['value' => 'হাতে লেখা', 'revision' => 1]);
         $calls = $this->provider->calls;
 
-        $this->asAdmin()->post(route('admin.translations.regenerate', [$source, 'bn']))->assertSessionHasNoErrors();
+        $this->asAdmin()->post(route('translation-engine.regenerate', [$source, 'bn']))->assertSessionHasNoErrors();
 
         $this->assertSame($calls + 1, $this->provider->calls, 'memory is skipped on purpose');
         $this->assertSame('হাতে লেখা', Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->value('value'));
         $this->assertSame(1, TranslationSuggestion::query()->pending()->where('source_id', $source->id)->where('locale', 'bn')->count());
 
         // The English did not change, so the review card must not say it did.
-        $this->asAdmin()->get(route('admin.translations.review', ['locale' => 'bn']))->assertOk()
+        $this->asAdmin()->get(route('translation-engine.review', ['locale' => 'bn']))->assertOk()
             ->assertSee('A new Bangla translation is ready.')
             ->assertDontSee('English content changed.');
     }

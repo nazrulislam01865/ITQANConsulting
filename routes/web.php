@@ -10,9 +10,6 @@ use App\Http\Controllers\Admin\HomeSectionItemController;
 use App\Http\Controllers\Admin\InsightController as AdminInsightController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController;
-use App\Http\Controllers\Admin\TranslationController;
-use App\Http\Controllers\Admin\TranslationGlossaryController;
-use App\Http\Controllers\Admin\TranslatorApiController;
 use App\Http\Controllers\Admin\ContactSubmissionController as AdminContactSubmissionController;
 use App\Http\Controllers\Frontend\InsightController;
 use App\Http\Controllers\Frontend\PageController;
@@ -23,13 +20,13 @@ use App\Http\Middleware\EnsureAdminAuthenticated;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
-// The home page in Bangla (/bn) and Chinese (/zh-cn), from Admin > Translations.
-Route::get('/{locale}', [PageController::class, 'localizedHome'])->where('locale', 'bn|zh-cn')->name('home.localized');
+// The home page in another language (/bn, /zh-cn, /fr...): any language added in Admin > Translations.
+Route::get('/{locale}', [PageController::class, 'localizedHome'])->where('locale', \Itqan\TranslationEngine\Languages::routePattern())->name('home.localized');
 Route::get('/insights', [InsightController::class, 'index'])->name('insights.index');
 Route::get('/insights/{insight}', [InsightController::class, 'show'])->name('insights.show');
-// Insights in Bangla and Chinese (same preview rule as the home page).
-Route::get('/{locale}/insights', [InsightController::class, 'localizedIndex'])->where('locale', 'bn|zh-cn')->name('insights.localized.index');
-Route::get('/{locale}/insights/{insight}', [InsightController::class, 'localizedShow'])->where('locale', 'bn|zh-cn')->name('insights.localized.show');
+// Insights in the other languages (same preview rule as the home page).
+Route::get('/{locale}/insights', [InsightController::class, 'localizedIndex'])->where('locale', \Itqan\TranslationEngine\Languages::routePattern())->name('insights.localized.index');
+Route::get('/{locale}/insights/{insight}', [InsightController::class, 'localizedShow'])->where('locale', \Itqan\TranslationEngine\Languages::routePattern())->name('insights.localized.show');
 
 // The old separate pages are now sections of the one-page home. Their addresses
 // (bookmarks, search results, old links) move permanently to the matching section.
@@ -54,7 +51,7 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::post('/login', [AdminLoginController::class, 'store'])->middleware('throttle:admin-login')->name('login.store');
     Route::get('/session-expired', [AdminLoginController::class, 'expired'])->name('session-expired');
 
-    Route::middleware([EnsureAdminAuthenticated::class, \App\Http\Middleware\ReportTranslationChanges::class])->group(function (): void {
+    Route::middleware([EnsureAdminAuthenticated::class, \Itqan\TranslationEngine\Http\Middleware\ReportTranslationChanges::class])->group(function (): void {
         Route::post('/logout', [AdminLoginController::class, 'destroy'])->name('logout');
         Route::get('/', DashboardController::class)->name('dashboard');
 
@@ -107,32 +104,6 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::put('/social-links/{socialLink}', [SocialLinkController::class, 'update'])->name('social-links.update');
         Route::delete('/social-links/{socialLink}', [SocialLinkController::class, 'destroy'])->name('social-links.destroy');
 
-        Route::prefix('translations')->name('translations.')->group(function (): void {
-            Route::get('/', [TranslationController::class, 'index'])->name('index');
-            Route::put('/languages/{language}', [TranslationController::class, 'updateLanguage'])->name('languages.update');
-            Route::get('/all', [TranslationController::class, 'list'])->name('list');
-            Route::get('/progress', [TranslationController::class, 'progress'])->middleware('throttle:90,1')->name('progress');
-            Route::get('/review', [TranslationController::class, 'review'])->name('review');
-            Route::get('/memory', [TranslationController::class, 'memory'])->name('memory');
-            Route::patch('/memory/{memory}', [TranslationController::class, 'toggleMemory'])->name('memory.toggle');
-            Route::get('/glossary', [TranslationGlossaryController::class, 'index'])->name('glossary');
-            Route::post('/glossary', [TranslationGlossaryController::class, 'store'])->name('glossary.store');
-            Route::delete('/glossary/{term}', [TranslationGlossaryController::class, 'destroy'])->name('glossary.destroy');
-            Route::post('/glossary/{term}/again', [TranslationGlossaryController::class, 'retranslate'])->middleware('throttle:10,1')->name('glossary.retranslate');
-            Route::get('/fields/{source}', [TranslationController::class, 'show'])->name('show');
-            Route::put('/fields/{source}/{locale}', [TranslationController::class, 'update'])->name('update');
-            Route::post('/fields/{source}/{locale}/fresh', [TranslationController::class, 'regenerate'])->name('regenerate');
-            Route::post('/suggestions/{suggestion}', [TranslationController::class, 'decide'])->name('decide');
-            Route::post('/revisions/{revision}/restore', [TranslationController::class, 'restore'])->name('restore');
-            Route::post('/work/{translationRequest}/retry', [TranslationController::class, 'retry'])->name('retry');
-            Route::post('/work/retry-failed', [TranslatorApiController::class, 'retryFailed'])->name('retry-failed');
-            Route::get('/translator', [TranslatorApiController::class, 'show'])->name('translator');
-            Route::put('/translator', [TranslatorApiController::class, 'update'])->name('translator.update');
-            Route::put('/translator/connection', [TranslatorApiController::class, 'connection'])->middleware('throttle:20,1')->name('translator.connection');
-            Route::post('/translator/switch', [TranslatorApiController::class, 'toggle'])->name('translator.toggle');
-            Route::post('/translator/resume', [TranslatorApiController::class, 'resume'])->name('translator.resume');
-            Route::post('/translator/test', [TranslatorApiController::class, 'test'])->middleware('throttle:6,1')->name('translator.test');
-        });
 
         Route::get('/home', [HomePageController::class, 'index'])->name('home.index');
         Route::get('/home/{section}/edit', [HomePageController::class, 'edit'])->name('home.sections.edit');

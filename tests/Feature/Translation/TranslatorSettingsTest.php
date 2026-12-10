@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\ApiSettingChange;
-use App\Models\TranslatorSetting;
+use Itqan\ApiGateway\Models\ApiSettingChange;
+use Itqan\TranslationEngine\Models\TranslatorSetting;
 use App\Models\User;
-use App\Services\Translation\TranslatorSettings;
+use Itqan\TranslationEngine\TranslatorSettings;
 
 /** Admin > Translations > Translator: service, model, key and on/off chosen in the admin. */
 class TranslatorSettingsTest extends TranslationTestCase
@@ -22,7 +22,7 @@ class TranslatorSettingsTest extends TranslationTestCase
     private function save(array $data)
     {
         return $this->actingAs($this->admin)->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->put(route('admin.translations.translator.connection'), array_merge([
+            ->put(route('translation-engine.translator.connection'), array_merge([
                 'making' => 'on', 'service' => 'openai', 'model' => 'gpt-6-luna',
             ], $data));
     }
@@ -48,7 +48,7 @@ class TranslatorSettingsTest extends TranslationTestCase
     {
         $this->save(['api_key' => 'sk-secret-abcd']);
 
-        $page = $this->get(route('admin.translations.translator'))->assertOk();
+        $page = $this->get(route('translation-engine.translator'))->assertOk();
         $page->assertDontSee('sk-secret-abcd')->assertSee('…abcd');
 
         $this->assertSame(0, ApiSettingChange::query()->where('old_value', 'like', '%secret%')->orWhere('new_value', 'like', '%secret%')->count());
@@ -107,14 +107,14 @@ class TranslatorSettingsTest extends TranslationTestCase
         \Illuminate\Support\Facades\Schema::drop('translator_settings');
 
         $this->actingAs($this->admin)->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->get(route('admin.translations.translator'))->assertOk()->assertSee('From .env on the server');
+            ->get(route('translation-engine.translator'))->assertOk()->assertSee('From .env on the server');
 
         $this->save(['api_key' => 'sk-secret-abcd'])->assertSessionHasErrors('translator');
     }
 
     public function test_only_admins_can_save(): void
     {
-        $this->put(route('admin.translations.translator.connection'), ['making' => 'on', 'service' => 'openai'])->assertRedirect();
+        $this->put(route('translation-engine.translator.connection'), ['making' => 'on', 'service' => 'openai'])->assertRedirect();
         $this->assertSame(0, TranslatorSetting::query()->count());
     }
 }

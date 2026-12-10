@@ -2,9 +2,9 @@
 
 namespace App\Mail\Transport;
 
-use App\Models\ApiIntegration;
-use App\Services\Integrations\ApiCallException;
-use App\Services\Integrations\ApiClient;
+use Itqan\ApiGateway\Models\ApiIntegration;
+use Itqan\ApiGateway\ApiCallException;
+use Itqan\ApiGateway\ApiClient;
 use Illuminate\Http\Client\Response;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mailer\SentMessage;
@@ -82,7 +82,7 @@ class E2aTransport extends AbstractTransport
         }
 
         try {
-            $call = app(ApiClient::class)->send(ApiIntegration::EMAIL, [
+            $call = app(ApiClient::class)->send(\App\Support\ApiKeys::EMAIL, [
                 'operation' => 'send_email',
                 'method' => 'POST',
                 'url' => rtrim($this->apiUrl, '/').'/agents/'.rawurlencode($this->senderEmail).'/messages',

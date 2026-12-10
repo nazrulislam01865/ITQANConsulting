@@ -1,6 +1,6 @@
 @extends('frontend.layouts.site')
 
-@section('title', ($site['name'] ?? 'ITQAN Consulting') . ' | ' . app(\App\Services\Translation\TranslationResolver::class)->pageText('general.page_title'))
+@section('title', ($site['name'] ?? 'ITQAN Consulting') . ' | ' . app(\Itqan\TranslationEngine\TranslationResolver::class)->pageText('general.page_title'))
 
 @push('styles')
   <link rel="stylesheet" href="{{ asset('assets/css/site/home.css') }}?v={{ config('landing.asset_version') }}">

@@ -6,7 +6,7 @@ use App\Models\FooterMenuItem;
 use App\Models\NavigationMenuItem;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
-use App\Services\Translation\TranslationResolver;
+use Itqan\TranslationEngine\TranslationResolver;
 use Illuminate\Support\Facades\Schema;
 
 /**

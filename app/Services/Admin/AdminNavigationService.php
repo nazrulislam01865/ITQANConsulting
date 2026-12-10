@@ -4,8 +4,8 @@ namespace App\Services\Admin;
 
 use App\Models\ContactSubmission;
 use App\Models\HomeSection;
-use App\Models\TranslationSuggestion;
-use App\Services\Translation\TranslationManager;
+use Itqan\TranslationEngine\Models\TranslationSuggestion;
+use Itqan\TranslationEngine\TranslationManager;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Throwable;

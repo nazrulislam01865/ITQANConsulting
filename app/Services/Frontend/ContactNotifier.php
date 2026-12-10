@@ -5,7 +5,7 @@ namespace App\Services\Frontend;
 use App\Mail\ContactInquiryReceived;
 use App\Mail\Transport\E2aTransport;
 use App\Models\ContactSubmission;
-use App\Services\Integrations\ApiClient;
+use Itqan\ApiGateway\ApiClient;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;

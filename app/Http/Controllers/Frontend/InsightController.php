@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Insight;
-use App\Models\Language;
+use Itqan\TranslationEngine\Models\Language;
 use App\Services\Frontend\SiteLayoutService;
-use App\Services\Translation\TranslationResolver;
+use Itqan\TranslationEngine\TranslationResolver;
 use App\Support\SiteLocale;
 use Illuminate\Http\Response;
 

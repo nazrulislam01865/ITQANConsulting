@@ -1,6 +1,6 @@
 {{-- Category, then the date ($withDate) or topic, then reading time, in the page's language. Expects $insight. --}}
 @php
-  $t = app(\App\Services\Translation\TranslationResolver::class);
+  $t = app(\Itqan\TranslationEngine\TranslationResolver::class);
   $categoryKey = 'insights.' . strtolower((string) $insight->category);
 @endphp
 <p class="trends-meta">
@@ -10,5 +10,5 @@
   @elseif($insight->topic)
     {{ $insight->topic }}
   @endif
-  @if($insight->reading_minutes)<span class="reading-time">{{ \App\Support\LocalDigits::apply((string) $insight->reading_minutes, app()->getLocale()) }} @ui('insights.min_read')</span>@endif
+  @if($insight->reading_minutes)<span class="reading-time">{{ \Itqan\TranslationEngine\Support\LocalDigits::apply((string) $insight->reading_minutes, app()->getLocale()) }} @ui('insights.min_read')</span>@endif
 </p>

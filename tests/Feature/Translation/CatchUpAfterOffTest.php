@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\TranslationRequest;
-use App\Services\Translation\TranslationManager;
+use Itqan\TranslationEngine\Models\TranslationRequest;
+use Itqan\TranslationEngine\TranslationManager;
 
 /** English edited while translation was off still gets translated (for review) once it is back on. */
 class CatchUpAfterOffTest extends TranslationTestCase

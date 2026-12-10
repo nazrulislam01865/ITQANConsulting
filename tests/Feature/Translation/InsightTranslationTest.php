@@ -3,11 +3,11 @@
 namespace Tests\Feature\Translation;
 
 use App\Models\Insight;
-use App\Models\Language;
-use App\Models\Translation;
-use App\Models\TranslationSource;
+use Itqan\TranslationEngine\Models\Language;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationSource;
 use App\Models\User;
-use App\Services\Translation\TranslationValidator;
+use Itqan\TranslationEngine\TranslationValidator;
 
 /** Insights stories in Bangla and Chinese (/bn/insights, /zh-cn/insights). */
 class InsightTranslationTest extends TranslationTestCase
@@ -62,7 +62,7 @@ class InsightTranslationTest extends TranslationTestCase
         Language::query()->whereIn('code', ['bn', 'zh-CN'])->update(['is_public' => true]);
 
         $this->get('/bn/insights')->assertOk()
-            ->assertSee('<html lang="bn">', false)
+            ->assertSee('<html lang="bn" dir="ltr">', false)
             ->assertSee('[বাংলা ডেমো] Five lessons from ২৪ ERP projects')
             ->assertSee('href="' . url('/bn/insights/five-lessons') . '"', false)
             ->assertSee('data-category="Articles"', false)
@@ -97,7 +97,7 @@ class InsightTranslationTest extends TranslationTestCase
 
         $this->assertSame('8 Dec 2026', \App\Support\SiteLocale::date($date, 'en'));
         $this->assertSame('2026年12月8日', \App\Support\SiteLocale::date($date, 'zh-CN'));
-        $this->assertSame('৮ ডিসেম্বর ২০২৬', \App\Support\SiteLocale::date($date, 'bn'));
+        $this->assertSame('৮ ডিসেম্বর, ২০২৬', \App\Support\SiteLocale::date($date, 'bn'));
     }
 
     public function test_a_story_heading_must_stay_a_heading(): void

@@ -23,7 +23,7 @@
 
             @if(!empty($item['settings']['features']) || !empty($item['settings']['details_blocks']))
               <details class="inline-detail">
-                <summary>{{ $item['settings']['details_title'] ?: app(\App\Services\Translation\TranslationResolver::class)->pageText('cards.explore_features') }}</summary>
+                <summary>{{ $item['settings']['details_title'] ?: app(\Itqan\TranslationEngine\TranslationResolver::class)->pageText('cards.explore_features') }}</summary>
                 @if(!empty($item['settings']['features']))
                   <ol class="flow">
                     @foreach($item['settings']['features'] as $feature)

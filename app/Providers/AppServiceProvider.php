@@ -3,12 +3,7 @@
 namespace App\Providers;
 
 use App\Mail\Transport\E2aTransport;
-use App\Models\FooterMenuItem;
-use App\Models\HomeSection;
-use App\Models\HomeSectionItem;
-use App\Models\NavigationMenuItem;
 use App\Models\SiteSetting;
-use App\Observers\TranslatableContentObserver;
 use App\Services\Admin\AdminNavigationService;
 use App\Services\Frontend\ItqanFrontendContentService;
 use App\Services\Frontend\SiteLayoutService;
@@ -28,10 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // One per request: the translations of a page are read in one query.
-        $this->app->scoped(\App\Services\Translation\TranslationResolver::class);
-        // One per request: the English changed while saving, for the "what happened to the translations" note.
-        $this->app->scoped(\App\Services\Translation\TranslationChangeLog::class);
+        // The translation engine (packages/translation-engine) registers itself; its
+        // settings for this website are in config/translation.php.
     }
 
     /**
@@ -39,9 +32,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // @ui('contact.name'): fixed page wording in the page's language (config/ui_text.php), escaped.
-        \Illuminate\Support\Facades\Blade::directive('ui', fn (string $key) => '<?php echo e(app(\App\Services\Translation\TranslationResolver::class)->pageText(' . $key . ')); ?>');
-
         Mail::extend('e2a', static function (array $config): E2aTransport {
             return new E2aTransport(
                 (string) ($config['api_key'] ?? ''),
@@ -52,16 +42,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->configureRateLimiting();
-
-        // Translator choices made in the admin win over .env. A long-running queue
-        // worker re-reads them before each job, so a change applies without a restart.
-        \App\Services\Translation\TranslatorSettings::apply();
-        \Illuminate\Support\Facades\Queue::before(static fn () => \App\Services\Translation\TranslatorSettings::apply());
-
-        // English edits are tracked for translation (config/translation.php).
-        foreach ([HomeSection::class, HomeSectionItem::class, NavigationMenuItem::class, FooterMenuItem::class, SiteSetting::class, \App\Models\Insight::class] as $model) {
-            $model::observe(TranslatableContentObserver::class);
-        }
 
         View::composer('admin.partials.sidebar', function ($view): void {
             $service = app(AdminNavigationService::class);

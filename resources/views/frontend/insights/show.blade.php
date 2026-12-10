@@ -28,9 +28,9 @@
 
       @foreach($insight->bodyBlocks() as $block)
         @if($block['type'] === 'heading')
-          <h2>{{ \App\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</h2>
+          <h2>{{ \Itqan\TranslationEngine\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</h2>
         @else
-          <p>{{ \App\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</p>
+          <p>{{ \Itqan\TranslationEngine\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</p>
         @endif
       @endforeach
 

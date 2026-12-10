@@ -2,15 +2,15 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\ApiSettingChange;
-use App\Models\Language;
-use App\Models\Translation;
-use App\Models\TranslationGlossaryTerm;
-use App\Models\TranslationMemory;
-use App\Models\TranslationRequest;
-use App\Models\TranslationSuggestion;
+use Itqan\ApiGateway\Models\ApiSettingChange;
+use Itqan\TranslationEngine\Models\Language;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationGlossaryTerm;
+use Itqan\TranslationEngine\Models\TranslationMemory;
+use Itqan\TranslationEngine\Models\TranslationRequest;
+use Itqan\TranslationEngine\Models\TranslationSuggestion;
 use App\Models\User;
-use App\Support\LocalDigits;
+use Itqan\TranslationEngine\Support\LocalDigits;
 
 /** Bangla digits on the Bangla pages, and the glossary of words never translated. */
 class GlossaryAndDigitsTest extends TranslationTestCase
@@ -101,42 +101,42 @@ class GlossaryAndDigitsTest extends TranslationTestCase
         $source = $this->source($item);
         Translation::query()->where('source_id', $source->id)->where('locale', 'bn')->update(['value' => '[বাংলা ডেমো] আজই ফ্লিটম্যান প্লাস ব্যবহার করুন']);
 
-        $this->get(route('admin.translations.glossary'))->assertRedirect();
+        $this->get(route('translation-engine.glossary'))->assertRedirect();
 
-        $this->asAdmin()->get(route('admin.translations.glossary'))->assertOk()->assertSee('Glossary.')->assertSee('ITQAN Consulting');
+        $this->asAdmin()->get(route('translation-engine.glossary'))->assertOk()->assertSee('Glossary.')->assertSee('ITQAN Consulting');
 
-        $this->asAdmin()->post(route('admin.translations.glossary.store'), ['term' => '  Fleetman PLUS ', 'note' => 'Our product'])
+        $this->asAdmin()->post(route('translation-engine.glossary.store'), ['term' => '  Fleetman PLUS ', 'note' => 'Our product'])
             ->assertRedirect()
             ->assertSessionHas('status', fn (string $s) => str_contains($s, '1 published translation change it'));
         $term = TranslationGlossaryTerm::query()->where('term', 'Fleetman PLUS')->firstOrFail();
         $this->assertTrue(ApiSettingChange::query()->where('field', 'glossary')->where('new_value', 'Fleetman PLUS')->exists());
 
         // The page (sent along) lists the taken words, so the browser can warn while typing.
-        $this->asAdmin()->get(route('admin.translations.glossary'))->assertOk()->assertSee('data-terms', false)->assertSee('fleetman plus', false);
+        $this->asAdmin()->get(route('translation-engine.glossary'))->assertOk()->assertSee('data-terms', false)->assertSee('fleetman plus', false);
 
         // A taken word is explained under the field, not in the box at the top of the page.
-        $this->asAdmin()->from(route('admin.translations.glossary'))
+        $this->asAdmin()->from(route('translation-engine.glossary'))
             ->followingRedirects()
-            ->post(route('admin.translations.glossary.store'), ['term' => 'fleetman plus'])
+            ->post(route('translation-engine.glossary.store'), ['term' => 'fleetman plus'])
             ->assertOk()
             ->assertSee('id="gl-term-msg"', false)
             ->assertSee('is already in the glossary.')
             ->assertSee('aria-invalid="true"', false)
             ->assertDontSee('Please fix the highlighted issues.');
 
-        $this->asAdmin()->get(route('admin.translations.glossary'))->assertOk()
+        $this->asAdmin()->get(route('translation-engine.glossary'))->assertOk()
             ->assertSee('1 translation changes it')
             ->assertSee('Translate again')
             ->assertSee('All keep it');
-        $broken = app(\App\Services\Translation\TranslationGlossary::class)->brokenTranslations();
+        $broken = app(\Itqan\TranslationEngine\TranslationGlossary::class)->brokenTranslations();
         $this->assertCount(1, $broken['Fleetman PLUS']);
         $this->assertCount(0, $broken['ITQAN'], 'each word has its own list');
 
-        $this->asAdmin()->post(route('admin.translations.glossary.retranslate', $term))->assertRedirect();
+        $this->asAdmin()->post(route('translation-engine.glossary.retranslate', $term))->assertRedirect();
         $suggestion = TranslationSuggestion::query()->pending()->where('source_id', $source->id)->where('locale', 'bn')->firstOrFail();
         $this->assertStringContainsString('Fleetman PLUS', $suggestion->value);
 
-        $this->asAdmin()->delete(route('admin.translations.glossary.destroy', $term))->assertRedirect();
+        $this->asAdmin()->delete(route('translation-engine.glossary.destroy', $term))->assertRedirect();
         $this->assertFalse(TranslationGlossaryTerm::query()->whereKey($term->id)->exists());
         $this->assertTrue(ApiSettingChange::query()->where('field', 'glossary')->where('old_value', 'Fleetman PLUS')->whereNull('new_value')->exists());
     }

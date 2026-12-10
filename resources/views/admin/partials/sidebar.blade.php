@@ -1,7 +1,7 @@
 @php
   // On the translation pages, the section the admin came from (e.g. Our products)
   // stays marked in this menu, next to Translations.
-  $translationGroup = request()->routeIs('admin.translations.*') ? \App\Http\Controllers\Admin\TranslationController::contextGroup() : null;
+  $translationGroup = request()->routeIs('translation-engine.*') ? \Itqan\TranslationEngine\Http\Controllers\TranslationController::contextGroup() : null;
   $homeOpen = request()->routeIs('admin.home.*')
     || ($translationGroup !== null && ($adminHomeSections ?? collect())->contains('section_key', $translationGroup));
   $currentHomeSection = request()->route('section');
@@ -42,7 +42,7 @@
       </div>
     </div>
     <a class="{{ request()->routeIs('admin.insights.*') || $translationGroup === 'insights' ? 'active' : '' }}" href="{{ route('admin.insights.index') }}">Insights</a>
-    <a class="sidebar-link-count {{ request()->routeIs('admin.translations.*') ? 'active' : '' }}" href="{{ route('admin.translations.index') }}">
+    <a class="sidebar-link-count {{ request()->routeIs('translation-engine.*') ? 'active' : '' }}" href="{{ route('translation-engine.index') }}">
       <span>Translations</span>
       @if(($adminPendingTranslations ?? 0) > 0)
         <span class="nav-count" aria-label="{{ $adminPendingTranslations }} waiting for review">{{ $adminPendingTranslations }}</span>

@@ -33,43 +33,43 @@ class TranslationSectionContextTest extends TranslationTestCase
     {
         $editUrl = route('admin.home.sections.edit', $this->section);
 
-        foreach (['admin.translations.index', 'admin.translations.review', 'admin.translations.list', 'admin.translations.glossary', 'admin.translations.memory', 'admin.translations.translator'] as $page) {
+        foreach (['translation-engine.index', 'translation-engine.review', 'translation-engine.list', 'translation-engine.glossary', 'translation-engine.memory', 'translation-engine.translator'] as $page) {
             $this->asAdmin()->get(route($page, ['group' => 'landing_faq']))->assertOk()
                 ->assertSee('href="' . $editUrl . '"', false)
                 ->assertSee('← Back to Questions (FAQ)', false)
                 // The tabs carry the section on to the next page.
-                ->assertSee('href="' . route('admin.translations.review', ['group' => 'landing_faq']) . '"', false);
+                ->assertSee('href="' . route('translation-engine.review', ['group' => 'landing_faq']) . '"', false);
         }
 
         // The chosen language goes along too.
-        $this->asAdmin()->get(route('admin.translations.list', ['group' => 'landing_faq', 'locale' => 'zh-CN']))->assertOk()
-            ->assertSee('href="' . e(route('admin.translations.review', ['group' => 'landing_faq', 'locale' => 'zh-CN'])) . '"', false);
+        $this->asAdmin()->get(route('translation-engine.list', ['group' => 'landing_faq', 'locale' => 'zh-CN']))->assertOk()
+            ->assertSee('href="' . e(route('translation-engine.review', ['group' => 'landing_faq', 'locale' => 'zh-CN'])) . '"', false);
     }
 
     public function test_the_left_menu_marks_the_section_while_on_its_translations(): void
     {
         $editUrl = route('admin.home.sections.edit', $this->section);
 
-        $this->asAdmin()->get(route('admin.translations.review', ['group' => 'landing_faq']))->assertOk()
+        $this->asAdmin()->get(route('translation-engine.review', ['group' => 'landing_faq']))->assertOk()
             ->assertSee('<a class="active" href="' . $editUrl . '"', false)
             ->assertSee('class="nav-parent active"', false);
 
         // Without a section, nothing in the Home page menu is marked.
-        $this->asAdmin()->get(route('admin.translations.review'))->assertOk()
+        $this->asAdmin()->get(route('translation-engine.review'))->assertOk()
             ->assertDontSee('<a class="active" href="' . $editUrl . '"', false)
             ->assertDontSee('← Back to', false);
     }
 
     public function test_an_unknown_section_is_ignored(): void
     {
-        $this->asAdmin()->get(route('admin.translations.review', ['group' => 'no_such_part']))->assertOk()
+        $this->asAdmin()->get(route('translation-engine.review', ['group' => 'no_such_part']))->assertOk()
             ->assertDontSee('← Back to', false)
-            ->assertDontSee('href="' . route('admin.translations.list', ['group' => 'no_such_part']) . '"', false);
+            ->assertDontSee('href="' . route('translation-engine.list', ['group' => 'no_such_part']) . '"', false);
     }
 
     public function test_each_review_card_says_which_section_it_is_from(): void
     {
-        $this->asAdmin()->get(route('admin.translations.review', ['locale' => 'bn']))->assertOk()
+        $this->asAdmin()->get(route('translation-engine.review', ['locale' => 'bn']))->assertOk()
             ->assertSee('Section: <strong>Questions (FAQ)</strong>', false)
             ->assertSee('Field: <strong>', false)
             ->assertSee('Edit the English in Questions (FAQ)')
@@ -79,7 +79,7 @@ class TranslationSectionContextTest extends TranslationTestCase
     public function test_saving_english_says_what_happened_to_each_language(): void
     {
         $item = \App\Models\HomeSectionItem::query()->where('home_section_id', $this->section->id)->firstOrFail();
-        \Illuminate\Support\Facades\Route::middleware(['web', \App\Http\Middleware\ReportTranslationChanges::class])
+        \Illuminate\Support\Facades\Route::middleware(['web', \Itqan\TranslationEngine\Http\Middleware\ReportTranslationChanges::class])
             ->post('/__test/save-english', function () use ($item) {
                 $item->update(['title' => request('title')]);
 
@@ -92,7 +92,7 @@ class TranslationSectionContextTest extends TranslationTestCase
             ->assertSee('English changed in 1 field. Translations:')
             ->assertSee('<strong>Bangla:</strong> <span>1 new translation is waiting for your review', false)
             ->assertSee('<strong>Chinese (Simplified):</strong> <span>1 new translation is waiting for your review', false)
-            ->assertSee('href="' . e(route('admin.translations.review', ['locale' => 'bn', 'group' => 'landing_faq'])) . '">Review now', false);
+            ->assertSee('href="' . e(route('translation-engine.review', ['locale' => 'bn', 'group' => 'landing_faq'])) . '">Review now', false);
 
         // Back to the published wording: both languages are simply up to date again.
         $this->asAdmin()->post('/__test/save-english', ['title' => 'How fast do you reply?']);
@@ -108,7 +108,7 @@ class TranslationSectionContextTest extends TranslationTestCase
 
     public function test_the_english_edit_page_leads_back_to_the_review_the_admin_came_from(): void
     {
-        $review = route('admin.translations.review', ['locale' => 'bn', 'page' => 1]);
+        $review = route('translation-engine.review', ['locale' => 'bn', 'page' => 1]);
         $edit = route('admin.home.sections.edit', $this->section);
 
         $this->asAdmin()->get($edit . '?' . http_build_query(['from' => $review]))->assertOk()

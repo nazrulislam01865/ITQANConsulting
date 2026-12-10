@@ -2,42 +2,30 @@
 
 namespace App\Support;
 
-use App\Models\Language;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
-use Throwable;
+use Itqan\TranslationEngine\Languages;
+use Itqan\TranslationEngine\Models\Language;
+use Itqan\TranslationEngine\Support\LocalDigits;
 
 /**
  * The language a public page is shown in, and its web address.
  *
- * English lives at "/", the others at "/bn" and "/zh-cn". A language that is
- * not yet "shown on the website" (Admin > Translations) can only be opened by
- * a signed-in admin, as a preview.
+ * English lives at "/", every other language at its own slug ("/bn", "/zh-cn",
+ * "/fr"), as set in Admin > Translations > Languages. A language that is not yet
+ * "shown on the website" can only be opened by a signed-in admin, as a preview.
+ * The languages themselves come from the translation engine, never from a list here.
  */
 final class SiteLocale
 {
-    /** Address part => language code. */
-    public const SLUGS = ['bn' => 'bn', 'zh-cn' => 'zh-CN'];
-
-    /** Short label for the header button. */
-    private const SHORT = ['en' => 'EN', 'bn' => 'বাং', 'zh-CN' => '中文'];
-
-    /** For the <html lang> attribute. */
-    private const HTML_LANG = ['en' => 'en', 'bn' => 'bn', 'zh-CN' => 'zh-Hans'];
-
-    private static ?Collection $languages = null;
-
     public static function source(): string
     {
-        return (string) config('translation.source_locale', 'en');
+        return Languages::source();
     }
 
-    /** Code of the language this request is shown in (en, bn, zh-CN). */
+    /** Code of the language this request is shown in (en, bn, zh-CN...). */
     public static function current(): string
     {
-        $code = app()->getLocale();
-
-        return in_array($code, self::SLUGS, true) ? $code : self::source();
+        return self::engine()->current();
     }
 
     public static function isTranslated(): bool
@@ -47,19 +35,35 @@ final class SiteLocale
 
     public static function slug(string $code): ?string
     {
-        $slug = array_search($code, self::SLUGS, true);
+        return self::engine()->slug($code);
+    }
 
-        return $slug === false ? null : $slug;
+    /** Is this address part a language of the site? */
+    public static function isSlug(string $slug): bool
+    {
+        return self::engine()->findBySlug($slug) !== null;
     }
 
     public static function htmlLang(?string $code = null): string
     {
-        return self::HTML_LANG[$code ?? self::current()] ?? 'en';
+        return self::engine()->htmlLang($code ?? self::current());
+    }
+
+    /** ltr or rtl, from the language's writing system. */
+    public static function direction(?string $code = null): string
+    {
+        return self::engine()->direction($code ?? self::current());
+    }
+
+    /** The font the language needs, or null when the site's fonts are fine. */
+    public static function font(?string $code = null): ?string
+    {
+        return self::engine()->find($code ?? self::current())?->font_family ?: null;
     }
 
     public static function short(string $code): string
     {
-        return self::SHORT[$code] ?? strtoupper($code);
+        return self::engine()->short($code);
     }
 
     /** Home page address of a language (the current one when not given). */
@@ -151,10 +155,10 @@ final class SiteLocale
      */
     public static function enter(string $slug): ?Language
     {
-        $code = self::SLUGS[$slug] ?? null;
-        $language = $code ? self::find($code) : null;
+        $language = self::engine()->findBySlug($slug);
 
         abort_unless($language, 404);
+        $code = $language->code;
 
         $preview = ! $language->is_public;
         abort_if($preview && ! request()->user()?->canAccessAdmin(), 404);
@@ -164,36 +168,32 @@ final class SiteLocale
         return $preview ? $language : null;
     }
 
-    /** A date as people write it in the page's language: 8 Dec 2026, ৮ ডিসেম্বর ২০২৬, 2026年12月8日. */
+    /**
+     * A date as people write it in the page's language, from Unicode CLDR (ICU):
+     * 8 Dec 2026, ৮ ডিসেম্বর, ২০২৬, 2026年12月8日, 8 décembre 2026.
+     */
     public static function date(\DateTimeInterface $date, ?string $code = null): string
     {
         $code ??= self::current();
-        $date = \Illuminate\Support\Carbon::instance($date);
 
-        return match ($code) {
-            'zh-CN' => $date->format('Y年n月j日'),
-            'bn' => LocalDigits::apply($date->locale('bn')->translatedFormat('j F Y'), 'bn'),
-            default => $date->format('j M Y'),
-        };
+        if ($code === self::source()) {
+            return \Illuminate\Support\Carbon::instance($date)->format('j M Y');
+        }
+
+        $pattern = (new \IntlDatePatternGenerator($code))->getBestPattern('yMMMMd') ?: 'd MMMM y';
+        $formatter = new \IntlDateFormatter($code, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $date->getTimezone(), null, $pattern);
+
+        return LocalDigits::apply((string) $formatter->format($date), $code);
     }
 
-    /** Active languages, read once per request. */
+    /** Active languages, in order (from the translation engine). */
     private static function languages(): Collection
     {
-        if (self::$languages !== null && ! app()->runningUnitTests()) {
-            return self::$languages;
-        }
+        return self::engine()->active();
+    }
 
-        try {
-            $languages = Schema::hasTable('languages')
-                ? Language::query()->where('is_active', true)->ordered()->get()
-                : collect();
-        } catch (Throwable) {
-            $languages = collect();
-        }
-
-        return self::$languages = $languages->filter(
-            fn (Language $language): bool => $language->code === self::source() || in_array($language->code, self::SLUGS, true)
-        )->values();
+    private static function engine(): Languages
+    {
+        return app(Languages::class);
     }
 }

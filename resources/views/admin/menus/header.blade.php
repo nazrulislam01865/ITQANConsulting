@@ -9,7 +9,7 @@
     <p>Links in the top navigation of the website, left to right. The first five show in the bar and the rest go under "More". Use /#section for a part of the home page (for example /#services), /insights, or a full https:// address.</p>
   </div>
   <div class="button-row">
-    <a class="btn" href="{{ route('admin.translations.list', ['group' => 'header_menu']) }}">Translations</a>
+    <a class="btn" href="{{ route('translation-engine.list', ['group' => 'header_menu']) }}">Translations</a>
   </div>
 </div>
 

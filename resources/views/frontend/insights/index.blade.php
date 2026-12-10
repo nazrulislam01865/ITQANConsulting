@@ -1,7 +1,7 @@
 @extends('frontend.layouts.site')
 
 @php
-  $t = app(\App\Services\Translation\TranslationResolver::class);
+  $t = app(\Itqan\TranslationEngine\TranslationResolver::class);
 @endphp
 
 @section('title', $t->pageText('insights.title') . ' | ' . ($site['name'] ?? 'ITQAN Consulting'))
@@ -58,7 +58,7 @@
           </label>
         </div>
 
-        <p class="trends-results" aria-live="polite" data-insight-count data-singular="@ui('insights.story')" data-plural="@ui('insights.stories')">{{ \App\Support\LocalDigits::apply((string) $insights->count(), app()->getLocale()) }} {{ $insights->count() === 1 ? $t->pageText('insights.story') : $t->pageText('insights.stories') }}</p>
+        <p class="trends-results" aria-live="polite" data-insight-count data-singular="@ui('insights.story')" data-plural="@ui('insights.stories')">{{ \Itqan\TranslationEngine\Support\LocalDigits::apply((string) $insights->count(), app()->getLocale()) }} {{ $insights->count() === 1 ? $t->pageText('insights.story') : $t->pageText('insights.stories') }}</p>
 
         <div class="trends-grid">
           @foreach($insights as $insight)

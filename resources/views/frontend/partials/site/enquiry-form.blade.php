@@ -2,7 +2,7 @@
      All fixed wording comes from config/ui_text.php (contact.*), so it shows in the page's language. --}}
 @php
   // The controller sends keys of config/ui_text.php (contact.error_*); anything else is shown as it is.
-  $pageText = app(\App\Services\Translation\TranslationResolver::class);
+  $pageText = app(\Itqan\TranslationEngine\TranslationResolver::class);
   $say = fn ($message) => is_string($message) && is_array(config('ui_text.' . $message)) ? $pageText->pageText($message) : (string) $message;
   $formErrors = array_values(array_unique(array_map($say, $errors->all())));
   $status = session('status') ? $say(session('status')) : null;
@@ -68,5 +68,5 @@
     @endpush
   @endif
 
-  <button class="button blue" type="submit">{{ \App\Support\Icon::text(!empty($section['button']['text']) ? $section['button']['text'] : app(\App\Services\Translation\TranslationResolver::class)->pageText('contact.send')) }}</button>
+  <button class="button blue" type="submit">{{ \App\Support\Icon::text(!empty($section['button']['text']) ? $section['button']['text'] : app(\Itqan\TranslationEngine\TranslationResolver::class)->pageText('contact.send')) }}</button>
 </form>

@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\ApiCallLog;
-use App\Models\ApiIntegration;
-use App\Models\Translation;
-use App\Models\TranslationMemory;
-use App\Models\TranslationRequest;
-use App\Services\Translation\TranslationManager;
+use Itqan\ApiGateway\Models\ApiCallLog;
+use Itqan\ApiGateway\Models\ApiIntegration;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationMemory;
+use Itqan\TranslationEngine\Models\TranslationRequest;
+use Itqan\TranslationEngine\TranslationManager;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -105,7 +105,7 @@ class FallbackTranslatorTest extends TranslationTestCase
         // Its own key, only to its own address, and its own health record.
         Http::assertSent(fn (Request $r) => $r->url() === self::BACKUP && $r->hasHeader('Authorization', 'Bearer backup-key-123456789'));
         Http::assertNotSent(fn (Request $r) => $r->url() === self::MAIN && $r->hasHeader('Authorization', 'Bearer backup-key-123456789'));
-        $this->assertSame(1, ApiCallLog::query()->where('integration_key', ApiIntegration::TRANSLATION_FALLBACK)->where('outcome', 'success')->count());
+        $this->assertSame(1, ApiCallLog::query()->where('integration_key', \Itqan\TranslationEngine\TranslatorStatus::FALLBACK)->where('outcome', 'success')->count());
     }
 
     public function test_the_backup_is_not_used_for_one_bad_answer(): void
@@ -123,7 +123,7 @@ class FallbackTranslatorTest extends TranslationTestCase
     public function test_the_backup_is_not_used_when_an_admin_switched_translation_off(): void
     {
         $this->setUpBackup();
-        ApiIntegration::for(ApiIntegration::TRANSLATION)->update(['enabled' => false]);
+        ApiIntegration::for(\Itqan\TranslationEngine\TranslatorStatus::MAIN)->update(['enabled' => false]);
         Http::fake();
 
         $this->assertSame(TranslationRequest::PENDING, $this->translateOne()->status);

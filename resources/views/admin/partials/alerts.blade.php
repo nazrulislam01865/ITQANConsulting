@@ -16,7 +16,7 @@
     </ul>
     <a class="btn small" data-tr-review href="{{ $note['link'] }}"@if(!$note['link']) hidden @endif>Review now →</a>
   </div>
-  @if(!empty($note['busy']))@include('admin.translations.partials.live')@endif
+  @if(!empty($note['busy']))@include('translation-engine::admin.partials.live')@endif
 @endif
 @if($errors->any() &&! $__env->hasSection('inline_errors'))
   <div class="error-list" role="alert">

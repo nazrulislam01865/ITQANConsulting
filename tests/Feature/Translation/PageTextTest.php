@@ -2,12 +2,12 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Jobs\Translation\DispatchPendingTranslations;
-use App\Models\Language;
-use App\Models\Translation;
-use App\Models\TranslationSource;
-use App\Services\Translation\TranslationManager;
-use App\Services\Translation\TranslationRegistry;
+use Itqan\TranslationEngine\Jobs\DispatchPendingTranslations;
+use Itqan\TranslationEngine\Models\Language;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationSource;
+use Itqan\TranslationEngine\TranslationManager;
+use Itqan\TranslationEngine\TranslationRegistry;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 

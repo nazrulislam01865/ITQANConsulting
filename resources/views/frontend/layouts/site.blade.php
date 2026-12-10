@@ -4,7 +4,7 @@
   $pageLocale = \App\Support\SiteLocale::current();
   $isTranslated = \App\Support\SiteLocale::isTranslated();
 @endphp
-<html lang="{{ \App\Support\SiteLocale::htmlLang() }}">
+<html lang="{{ \App\Support\SiteLocale::htmlLang() }}" dir="{{ \App\Support\SiteLocale::direction() }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,10 +22,14 @@
   @endif
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700{!! $pageLocale === 'bn' ? '&family=Noto+Sans+Bengali:wght@400;500;600;700' : '' !!}&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700{!! ($pageFont = \App\Support\SiteLocale::font()) ? '&family=' . str_replace('%20', '+', rawurlencode($pageFont)) . ':wght@400;500;600;700' : '' !!}&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('assets/css/site/base.css') }}?v={{ config('landing.asset_version') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/site/layout.css') }}?v={{ config('landing.asset_version') }}">
   @if($isTranslated)
+    @if($pageFont)
+      {{-- The language's font (Admin > Translations > Languages); languages.css may tune it further --}}
+      <style>html { --headline: "Space Grotesk", "{{ $pageFont }}", sans-serif; --body: Inter, "{{ $pageFont }}", sans-serif; }</style>
+    @endif
     <link rel="stylesheet" href="{{ asset('assets/css/site/languages.css') }}?v={{ config('landing.asset_version') }}">
   @endif
   @stack('styles')
@@ -48,7 +52,7 @@
         <span class="language-preview-long">{{ $languagePreview->name }} is not shown to visitors yet. Only signed-in admins can open this page.</span>
         <span class="language-preview-short">Admins only</span>
       </p>
-      <a href="{{ route('admin.translations.index') }}">Translations</a>
+      <a href="{{ route('translation-engine.index') }}">Translations</a>
       <button type="button" aria-label="Hide this note" onclick="this.parentElement.hidden = true">{{ \App\Support\Icon::svg('x', 16) }}</button>
     </aside>
   @endif

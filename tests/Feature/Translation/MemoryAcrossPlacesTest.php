@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\TranslationMemory;
-use App\Models\TranslationSource;
-use App\Services\Translation\TranslationManager;
-use App\Services\Translation\TranslationMemoryService;
+use Itqan\TranslationEngine\Models\TranslationMemory;
+use Itqan\TranslationEngine\Models\TranslationSource;
+use Itqan\TranslationEngine\TranslationManager;
+use Itqan\TranslationEngine\TranslationMemoryService;
 use Illuminate\Support\Facades\DB;
 
 /** The same English word in different places shares one saved translation. */
@@ -91,7 +91,7 @@ class MemoryAcrossPlacesTest extends TranslationTestCase
             $row('c', 'testimonials', 'হাতে লেখা'),
         ]);
 
-        (require base_path('database/migrations/2026_12_12_100002_merge_translation_memory_ignoring_capitals.php'))->up();
+        (require base_path('packages/translation-engine/database/migrations/2026_12_12_100002_merge_translation_memory_ignoring_capitals.php'))->up();
 
         $kept = TranslationMemory::query()->where('reusable', true)->get();
         $this->assertCount(1, $kept);
@@ -117,7 +117,7 @@ class MemoryAcrossPlacesTest extends TranslationTestCase
             $row($key('Contact us'), 'Contact us', 'যোগাযোগ', false),                           // switched off by an admin
         ]);
 
-        (require base_path('database/migrations/2026_12_12_100003_remove_unusable_translation_memory_leftovers.php'))->up();
+        (require base_path('packages/translation-engine/database/migrations/2026_12_12_100003_remove_unusable_translation_memory_leftovers.php'))->up();
 
         $this->assertSame(['Contact us', 'TECHNOLOGY & AI'], TranslationMemory::query()->orderBy('source_text')->pluck('source_text')->all());
     }
@@ -139,7 +139,7 @@ class MemoryAcrossPlacesTest extends TranslationTestCase
             $row('d', 'section_label', 'হাতে লেখা', 0),
         ]);
 
-        (require base_path('database/migrations/2026_12_12_100001_merge_translation_memory_across_places.php'))->up();
+        (require base_path('packages/translation-engine/database/migrations/2026_12_12_100001_merge_translation_memory_across_places.php'))->up();
 
         $kept = TranslationMemory::query()->where('reusable', true)->where('source_text', 'Testimonials')->get();
         $this->assertCount(1, $kept);

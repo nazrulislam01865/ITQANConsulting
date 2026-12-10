@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Mail\ApiFailureAlert;
-use App\Models\ApiCallLog;
-use App\Models\ApiIntegration;
-use App\Models\ApiSettingChange;
-use App\Models\Translation;
-use App\Models\TranslationRequest;
+use Itqan\ApiGateway\Mail\ApiFailureAlert;
+use Itqan\ApiGateway\Models\ApiCallLog;
+use Itqan\ApiGateway\Models\ApiIntegration;
+use Itqan\ApiGateway\Models\ApiSettingChange;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationRequest;
 use App\Models\User;
-use App\Services\Translation\TranslationManager;
+use Itqan\TranslationEngine\TranslationManager;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -43,7 +43,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
 
     private function integration(): ApiIntegration
     {
-        return ApiIntegration::for(ApiIntegration::TRANSLATION);
+        return ApiIntegration::for(\Itqan\TranslationEngine\TranslatorStatus::MAIN);
     }
 
     /** One FAQ question, translated into one language only. */
@@ -156,7 +156,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
 
         $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
         $this->actingAs($admin)->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->get(route('admin.translations.translator'))
+            ->get(route('translation-engine.translator'))
             ->assertOk()
             ->assertSee('Notice board')
             ->assertSee('The service had an error')
@@ -201,7 +201,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
 
         $this->translateOne('bn');
         $manager = app(TranslationManager::class);
-        $source = \App\Models\TranslationSource::query()->where('source_type', 'home_section_item')->firstOrFail();
+        $source = \Itqan\TranslationEngine\Models\TranslationSource::query()->where('source_type', 'home_section_item')->firstOrFail();
         $manager->dispatch($manager->queueMissing($source, ['zh-CN']));
 
         Http::assertSentCount(2);
@@ -230,7 +230,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
         Http::assertSentCount(1);
 
         foreach ([2, 3] as $n) {
-            \App\Console\Commands\Translation\RetryFailedCommand::reset($first);
+            \Itqan\TranslationEngine\Console\RetryFailedCommand::reset($first);
             app(TranslationManager::class)->dispatch([$first]);
             $this->assertSame('invalid_response', $first->fresh()->error_category);
         }
@@ -271,7 +271,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
     public function test_nothing_is_sent_once_the_monthly_budget_is_used_up(): void
     {
         $this->integration()->update(['monthly_budget_usd' => 1, 'alert_email' => 'owner@example.test']);
-        ApiCallLog::query()->create(['integration_key' => ApiIntegration::TRANSLATION, 'operation' => 'translate', 'correlation_id' => 'x', 'outcome' => 'success', 'cost_usd' => 1.2]);
+        ApiCallLog::query()->create(['integration_key' => \Itqan\TranslationEngine\TranslatorStatus::MAIN, 'operation' => 'translate', 'correlation_id' => 'x', 'outcome' => 'success', 'cost_usd' => 1.2]);
         Http::fake();
 
         $request = $this->translateOne();
@@ -291,7 +291,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
         $this->assertTrue($this->integration()->circuitOpen());
 
         $manager = app(TranslationManager::class);
-        $source = \App\Models\TranslationSource::query()->where('source_type', 'home_section_item')->firstOrFail();
+        $source = \Itqan\TranslationEngine\Models\TranslationSource::query()->where('source_type', 'home_section_item')->firstOrFail();
         [$next] = $manager->queueMissing($source, ['zh-CN']);
         $manager->dispatch([$next]);
 
@@ -302,7 +302,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
         // Resuming from the admin clears the pause.
         $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
         $this->actingAs($admin)->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->post(route('admin.translations.translator.resume'))->assertSessionHasNoErrors();
+            ->post(route('translation-engine.translator.resume'))->assertSessionHasNoErrors();
         $this->assertFalse($this->integration()->circuitOpen());
     }
 
@@ -324,7 +324,7 @@ class OpenAiTranslatorTest extends TranslationTestCase
     private function translateOneMore(): TranslationRequest
     {
         $manager = app(TranslationManager::class);
-        $source = \App\Models\TranslationSource::query()->where('source_type', 'home_section_item')->firstOrFail();
+        $source = \Itqan\TranslationEngine\Models\TranslationSource::query()->where('source_type', 'home_section_item')->firstOrFail();
         [$request] = $manager->queueMissing($source, ['zh-CN']);
         $manager->dispatch([$request]);
 
@@ -352,9 +352,9 @@ class OpenAiTranslatorTest extends TranslationTestCase
         $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
         $as = $this->actingAs($admin)->withSession(['admin_last_activity_at' => now()->timestamp]);
 
-        $as->put(route('admin.translations.translator.update'), ['alert_email' => 'not-an-email'])->assertSessionHasErrors('alert_email');
+        $as->put(route('translation-engine.translator.update'), ['alert_email' => 'not-an-email'])->assertSessionHasErrors('alert_email');
 
-        $as->put(route('admin.translations.translator.update'), [
+        $as->put(route('translation-engine.translator.update'), [
             'owner_name' => 'Web team',
             'alert_email' => 'owner@example.test',
             'monthly_budget_usd' => '20',
@@ -367,11 +367,11 @@ class OpenAiTranslatorTest extends TranslationTestCase
         $this->assertSame('20.00', (string) $integration->monthly_budget_usd);
         $this->assertSame(5, ApiSettingChange::query()->count());
 
-        $as->post(route('admin.translations.translator.toggle'), ['enabled' => 0]);
+        $as->post(route('translation-engine.translator.toggle'), ['enabled' => 0]);
         $this->assertFalse($this->integration()->enabled);
         $this->assertSame(6, ApiSettingChange::query()->count());
 
-        $as->get(route('admin.translations.translator'))
+        $as->get(route('translation-engine.translator'))
             ->assertOk()
             ->assertSee('Settings history')
             ->assertSee('Switched off')

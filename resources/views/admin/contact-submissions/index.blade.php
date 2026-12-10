@@ -50,7 +50,7 @@
   <section class="contact-services" aria-label="Contact form services">
     @foreach($services as $service)
       @php
-        $isCaptcha = $service->key === \App\Models\ApiIntegration::RECAPTCHA;
+        $isCaptcha = $service->key === \App\Support\ApiKeys::RECAPTCHA;
         $inUse = $isCaptcha ? $captchaOn : $mailer === 'e2a';
         $paused = $service->circuitOpen();
         $failing = ! $paused && $service->last_failure_at && (! $service->last_success_at || $service->last_failure_at->gt($service->last_success_at));

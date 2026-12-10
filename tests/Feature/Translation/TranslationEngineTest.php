@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\Language;
-use App\Models\Translation;
-use App\Models\TranslationRequest;
-use App\Models\TranslationSource;
-use App\Models\TranslationSuggestion;
-use App\Services\Translation\TranslationValidator;
-use App\Services\Translation\TranslationWorker;
+use Itqan\TranslationEngine\Models\Language;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationRequest;
+use Itqan\TranslationEngine\Models\TranslationSource;
+use Itqan\TranslationEngine\Models\TranslationSuggestion;
+use Itqan\TranslationEngine\TranslationValidator;
+use Itqan\TranslationEngine\TranslationWorker;
 use Illuminate\Support\Facades\Artisan;
 
 class TranslationEngineTest extends TranslationTestCase
@@ -99,7 +99,7 @@ class TranslationEngineTest extends TranslationTestCase
 
         // Chinese accepts the new wording; Bangla leaves it waiting.
         $zh = TranslationSuggestion::query()->pending()->where('source_id', $source->id)->where('locale', 'zh-CN')->firstOrFail();
-        app(\App\Services\Translation\TranslationApprovalService::class)->accept($zh, null);
+        app(\Itqan\TranslationEngine\TranslationApprovalService::class)->accept($zh, null);
 
         // The English is changed back.
         $item->update(['title' => 'How fast do you reply?']);

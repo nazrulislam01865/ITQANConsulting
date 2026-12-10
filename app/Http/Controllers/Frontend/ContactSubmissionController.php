@@ -105,12 +105,12 @@ class ContactSubmissionController extends Controller
         return $keys ?: ['form' => 'contact.error_other'];
     }
 
-    /** The home page the form was sent from (English, Bangla or Chinese), so the visitor stays in their language. */
+    /** The home page the form was sent from (English or another language), so the visitor stays in their language. */
     private function formPage(): string
     {
         $path = trim((string) parse_url(url()->previous(), PHP_URL_PATH), '/');
 
-        return array_key_exists($path, SiteLocale::SLUGS)
+        return SiteLocale::isSlug($path)
             ? route('home.localized', ['locale' => $path])
             : route('home');
     }

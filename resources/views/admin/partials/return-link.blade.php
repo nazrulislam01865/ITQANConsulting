@@ -7,7 +7,7 @@
   $returnFrom = (string) request()->query('from', '');
   $translationsUrl = url('/admin/translations');
 
-  if (request()->routeIs('admin.translations.*')) {
+  if (request()->routeIs('translation-engine.*')) {
       session()->forget('admin_return');
   } elseif ($returnFrom !== '' && str_starts_with($returnFrom, $translationsUrl)) {
       session()->put('admin_return', ['to' => $returnFrom, 'page' => request()->path()]);

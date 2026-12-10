@@ -12,11 +12,11 @@
 </div>
 
 @php
-  $apiProblems = app(\App\Services\Integrations\TranslatorStatus::class)->counts();
+  $apiProblems = app(\Itqan\TranslationEngine\TranslatorStatus::class)->counts();
 @endphp
 @if($apiProblems['critical'] + $apiProblems['failed'] > 0)
   {{-- API problems must never go unnoticed (API standard item 6) --}}
-  <a class="api-notice is-critical api-dashboard-notice" href="{{ route('admin.translations.translator') }}" role="alert">
+  <a class="api-notice is-critical api-dashboard-notice" href="{{ route('translation-engine.translator') }}" role="alert">
     <span class="api-notice-level">Needs attention</span>
     <div>
       @php

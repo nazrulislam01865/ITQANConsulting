@@ -4,9 +4,9 @@ namespace Tests\Feature\Translation;
 
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
-use App\Models\TranslationSource;
-use App\Services\Translation\Providers\FakeTranslationProvider;
-use App\Services\Translation\TranslationManager;
+use Itqan\TranslationEngine\Models\TranslationSource;
+use Itqan\TranslationEngine\Providers\FakeTranslationProvider;
+use Itqan\TranslationEngine\TranslationManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

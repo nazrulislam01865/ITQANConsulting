@@ -5,7 +5,7 @@
 | Outside APIs: shared reliability settings
 |--------------------------------------------------------------------------
 |
-| Used by App\Services\Integrations\ApiClient, the one place the site calls
+| Used by Itqan\ApiGateway\ApiClient, the one place the site calls
 | outside APIs from (ITQAN API Integration Standard v2.0). Each API can
 | override the defaults under 'integrations'. Keys are never kept here:
 | each API reads its own key from .env in its own config file.
@@ -39,23 +39,12 @@ return [
     ],
 
     'integrations' => [
-        'openai_translation' => [
-            // The key is only ever sent to these hosts, and only over HTTPS.
-            'allowed_hosts' => ['api.openai.com'],
-            'timeout' => (int) env('TRANSLATION_API_TIMEOUT', 30),
-        ],
-
-        // Backup translator (config/translation.php 'fallback'). Same limits as the
-        // main one; its key goes only to the host of its own address.
-        'translation_fallback' => [
-            'allowed_hosts' => array_values(array_filter([parse_url((string) env('TRANSLATION_FALLBACK_API_URL', ''), PHP_URL_HOST)])) ?: ['not-configured.invalid'],
-            'timeout' => (int) env('TRANSLATION_API_TIMEOUT', 30),
-        ],
-
         // Contact form spam check. A visitor is waiting, so calls are short:
         // one quick retry, and the whole check ends within 10 seconds.
         // If Google cannot be reached the form is not accepted (fails closed).
         'google_recaptcha' => [
+            'name' => 'Contact form spam check (Google reCAPTCHA)',
+            'provider' => 'google',
             'allowed_hosts' => ['www.google.com', 'www.recaptcha.net'],
             'connect_timeout' => 3,
             'timeout' => (int) env('RECAPTCHA_TIMEOUT', 5),
@@ -70,6 +59,10 @@ return [
         // still fails is kept on the contact response and sent again later
         // by contact:retry-emails (every 15 minutes) or from the admin panel.
         'e2a_email' => [
+            'name' => 'Contact form email (e2a)',
+            'provider' => 'e2a',
+            // This API is the "e2a" mailer: while the site sends mail through it, its failures are only logged.
+            'mailer' => 'e2a',
             'allowed_hosts' => ['api.e2a.dev'],
             'timeout' => (int) env('E2A_TIMEOUT', 20),
             'retry_delays' => [2, 5],

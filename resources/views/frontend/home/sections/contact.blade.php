@@ -33,7 +33,7 @@
 
     <div class="contact-embed">
       <div class="contact-form-heading">
-        <h3>{{ ($section['settings']['form_title'] ?? '') ?: app(\App\Services\Translation\TranslationResolver::class)->pageText('contact.form_title') }}</h3>
+        <h3>{{ ($section['settings']['form_title'] ?? '') ?: app(\Itqan\TranslationEngine\TranslationResolver::class)->pageText('contact.form_title') }}</h3>
       </div>
       @include('frontend.partials.site.enquiry-form', ['section' => $section])
     </div>

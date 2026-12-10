@@ -9,7 +9,7 @@
     <p>Link groups in the website footer. Use /#section for a part of the home page (for example /#services), /insights, or a full https:// address.</p>
   </div>
   <div class="button-row">
-    <a class="btn" href="{{ route('admin.translations.list', ['group' => 'footer_menu']) }}">Translations</a>
+    <a class="btn" href="{{ route('translation-engine.list', ['group' => 'footer_menu']) }}">Translations</a>
   </div>
 </div>
 

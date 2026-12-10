@@ -5,7 +5,7 @@ namespace App\Services\Frontend;
 use App\Models\HomeSection;
 use App\Models\HomeSectionItem;
 use App\Models\Insight;
-use App\Services\Translation\TranslationResolver;
+use Itqan\TranslationEngine\TranslationResolver;
 use App\Support\SiteLocale;
 use Illuminate\Database\Eloquent\Collection;
 use App\Support\MediaUrl;

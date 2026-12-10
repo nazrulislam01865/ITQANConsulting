@@ -848,7 +848,7 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 .api-settings>.help{margin:0 0 16px}
 .api-settings .field{align-content:start}
 .api-label{font-weight:900;font-size:.82rem;color:#eef6ff}
-.api-price-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.api-price-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .api-table td .help{display:block;margin-top:4px}
 .api-table td .tr-state{white-space:nowrap}
 @media(max-width:1000px){.api-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}

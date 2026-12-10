@@ -4,7 +4,22 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Itqan\TranslationEngine\Attributes\Translatable;
 
+// The link text and its group heading are translated (config/translation.php 'models').
+#[Translatable(
+    type: 'footer_menu_item',
+    group: 'footer_menu',
+    groupLabel: 'Footer menu',
+    editRoute: 'admin.footer-menu.index',
+    fields: [
+        'label' => 'footer_label',
+        'group_title' => ['context' => 'footer_heading', 'label' => 'Group title'],
+    ],
+    label: 'Footer menu › {label}',
+    active: 'is_active',
+    scope: 'currentSite',
+)]
 class FooterMenuItem extends Model
 {
     protected $fillable = [

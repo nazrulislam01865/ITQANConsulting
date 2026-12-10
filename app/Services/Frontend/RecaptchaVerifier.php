@@ -2,9 +2,9 @@
 
 namespace App\Services\Frontend;
 
-use App\Models\ApiIntegration;
-use App\Services\Integrations\ApiCallException;
-use App\Services\Integrations\ApiClient;
+use Itqan\ApiGateway\Models\ApiIntegration;
+use Itqan\ApiGateway\ApiCallException;
+use Itqan\ApiGateway\ApiClient;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
 
@@ -109,7 +109,7 @@ class RecaptchaVerifier
     {
         $secret = (string) config('itqan_contact.captcha.secret_key');
 
-        $call = $this->client->send(ApiIntegration::RECAPTCHA, [
+        $call = $this->client->send(\App\Support\ApiKeys::RECAPTCHA, [
             'operation' => $operation,
             'method' => 'POST',
             'url' => (string) config('itqan_contact.captcha.verify_url'),

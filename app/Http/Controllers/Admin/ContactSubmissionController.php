@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ApiIntegration;
+use Itqan\ApiGateway\Models\ApiIntegration;
 use App\Models\ContactSubmission;
 use App\Services\Frontend\ContactNotifier;
 use App\Services\Frontend\RecaptchaVerifier;
@@ -34,7 +34,7 @@ class ContactSubmissionController extends Controller
                 : 0,
             // Health of the two outside APIs the contact form uses (ITQAN API standard).
             'services' => Schema::hasTable('api_integrations')
-                ? collect([ApiIntegration::RECAPTCHA, ApiIntegration::EMAIL])->map(fn (string $key) => ApiIntegration::for($key))
+                ? collect([\App\Support\ApiKeys::RECAPTCHA, \App\Support\ApiKeys::EMAIL])->map(fn (string $key) => ApiIntegration::for($key))
                 : collect(),
             'captchaOn' => (bool) config('itqan_contact.captcha.enabled'),
             'mailer' => (string) config('mail.default'),

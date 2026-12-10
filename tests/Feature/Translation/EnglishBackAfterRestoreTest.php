@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Translation;
 
-use App\Models\Translation;
-use App\Models\TranslationSuggestion;
-use App\Services\Translation\ChangeReport;
-use App\Services\Translation\TranslationApprovalService;
+use Itqan\TranslationEngine\Models\Translation;
+use Itqan\TranslationEngine\Models\TranslationSuggestion;
+use Itqan\TranslationEngine\ChangeReport;
+use Itqan\TranslationEngine\TranslationApprovalService;
 
 /** English changed, one language restored to its older text, English changed back: nothing is left to review. */
 class EnglishBackAfterRestoreTest extends TranslationTestCase
