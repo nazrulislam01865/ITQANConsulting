@@ -39,7 +39,7 @@
           @endphp
           <a class="top-link" href="{{ $link['href'] }}" @if($external) target="_blank" rel="noopener" @endif>
             @include('frontend.partials.site.nav-icon', ['href' => $link['href']])
-            <span>@if($prefix){{ $prefix }}: <strong>{{ $name }}</strong>@else{{ $name }}@endif</span>
+            <span>@if($prefix){{ $prefix }}: <strong>{!! preg_replace('/waypoint/i', '<em>$0</em>', e($name)) !!}</strong>@else{{ $name }}@endif</span>
             {{ \App\Support\Icon::svg('arrow-up-right', 14, 'top-link-arrow') }}
           </a>
         @endforeach
