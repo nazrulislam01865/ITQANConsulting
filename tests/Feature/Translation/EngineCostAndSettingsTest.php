@@ -132,7 +132,8 @@ class EngineCostAndSettingsTest extends TranslationTestCase
 
     public function test_after_an_edit_translation_waits_so_quick_changes_cost_one_call(): void
     {
-        config(['translation.cost.debounce_seconds' => 60]);
+        // The wait needs a real queue to hold the work.
+        config(['translation.cost.debounce_seconds' => 60, 'translation.queue.connection' => 'database']);
         $item = $this->faq($this->faqSection(), 'How fast do you reply?');
         $item->update(['title' => 'How quickly do you reply?']);
 
@@ -140,11 +141,40 @@ class EngineCostAndSettingsTest extends TranslationTestCase
         $this->assertTrue(TranslationRequest::query()->where('status', TranslationRequest::PENDING)->where('next_retry_at', '>', now())->exists());
 
         $this->travel(3)->minutes();
+        config(['translation.queue.connection' => 'sync']);
         app()->call([new DispatchPendingTranslations(), 'handle']);
 
         $translated = $this->provider->texts;
         $this->assertNotContains('bn:How fast do you reply?', $translated, 'the first wording was never paid for');
         $this->assertContains('bn:How quickly do you reply?', $translated);
+    }
+
+    public function test_without_a_queue_an_edit_is_translated_at_once(): void
+    {
+        config(['translation.cost.debounce_seconds' => 60]);
+        $this->faq($this->faqSection(), 'How fast do you reply?');
+
+        $this->assertContains('bn:How fast do you reply?', $this->provider->texts);
+    }
+
+    public function test_work_left_by_a_run_that_stopped_is_finished_from_the_languages_page(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+        $item = $this->faq($this->faqSection(), 'How fast do you reply?');
+        Language::query()->where('code', 'bn')->update(['auto_translate' => true]);
+        Translation::query()->where('locale', 'bn')->delete();
+
+        // A call cut off by a time limit: still "processing", its claim run out.
+        $stuck = TranslationRequest::query()->where('locale', 'bn')->where('source_id', $this->source($item)->id)->firstOrFail();
+        $stuck->forceFill(['status' => TranslationRequest::PROCESSING, 'lease_expires_at' => now()->subMinute(), 'lease_token' => 'old'])->save();
+
+        $asAdmin = fn () => $this->actingAs($admin)->withSession(['admin_last_activity_at' => now()->timestamp]);
+        $asAdmin()->get(route('translation-engine.languages.index'))->assertSee('Finish translating')->assertSee('1 text still to translate');
+
+        $asAdmin()->post(route('translation-engine.languages.translate-all', Language::query()->where('code', 'bn')->first()))->assertRedirect();
+
+        $this->assertSame(TranslationRequest::COMPLETED, $stuck->fresh()->status);
+        $asAdmin()->get(route('translation-engine.languages.index'))->assertDontSee('Finish translating');
     }
 
     public function test_shared_memory_is_off_by_default_and_reused_between_projects_when_on(): void

@@ -11,6 +11,7 @@ use Itqan\TranslationEngine\CostEstimator;
 use Itqan\TranslationEngine\LanguageCatalogue;
 use Itqan\TranslationEngine\Languages;
 use Itqan\TranslationEngine\Models\Language;
+use Itqan\TranslationEngine\Models\TranslationRequest;
 use Itqan\TranslationEngine\Models\TranslationSource;
 use Itqan\TranslationEngine\Support\Scripts;
 use Itqan\TranslationEngine\TranslationManager;
@@ -43,6 +44,8 @@ class LanguageController extends Controller
             // Only for languages not translated yet: that is when the estimate is needed (and it reads every text).
             'estimates' => $languages->where('code', '!=', Languages::source())->where('auto_translate', false)->mapWithKeys(fn (Language $language) => [$language->code => $estimator->forLanguage($language)]),
             'catalogue' => collect($this->catalogue->all())->except($used)->map(fn (array $entry, string $tag) => $this->catalogue->attributes($tag))->sortBy('name'),
+            // Work still waiting per language, e.g. after a run that stopped part way.
+            'open' => $languages->where('code', '!=', Languages::source())->mapWithKeys(fn (Language $language) => [$language->code => self::openWork($language)->count()]),
             'scripts' => Scripts::known(),
             'numbering' => Scripts::numberingSystems(),
             'enabled' => app(TranslationManager::class)->enabled(),
@@ -112,20 +115,46 @@ class LanguageController extends Controller
         $language->forceFill(['auto_translate' => true])->save();
         $queued = 0;
 
+        // Work left from an earlier run (stopped part way) is sent again first.
+        $leftover = self::openWork($language)->get()->all();
+        $manager->dispatchInBackground($leftover);
+        $queued += count($leftover);
+
         TranslationSource::query()->where('active', true)->chunkById(200, function ($sources) use ($manager, $language, &$queued): void {
             // The whole chunk is queued before any job runs, so each job finds companions to send in the same call.
             $created = [];
             foreach ($sources as $source) {
                 array_push($created, ...$manager->queueMissing($source, [$language->code]));
             }
-            $manager->dispatch($created);
+            $manager->dispatchInBackground($created);
             $queued += count($created);
         });
 
         Log::info('[Translation] Translate everything: ' . $language->code . ', ' . $queued . ' queued', ['user_id' => $request->user()?->getAuthIdentifier()]);
 
-        return redirect()->route('translation-engine.languages.index')->with('status', $queued > 0
-            ? $queued . ' texts are queued for ' . $language->name . '. They are translated in the background, several to a call; new English is translated from now on as well.'
+        $response = redirect()->route('translation-engine.languages.index')->with('status', $queued > 0
+            ? $queued . ' texts are queued for ' . $language->name . '. They are translated in the background, several to a call; reload this page to see how many are left. New English is translated from now on as well.'
             : 'Nothing is missing in ' . $language->name . '. New English is translated from now on.');
+
+        if ($manager->runsInRequest()) {
+            // The work runs after this answer; these let the browser move on without waiting for it.
+            $response->headers->set('Connection', 'close');
+            $response->headers->set('Content-Length', (string) strlen((string) $response->getContent()));
+        }
+
+        return $response;
+    }
+
+    /** Waiting work for a language that is due, and work whose claim ran out (e.g. stopped by a time limit). */
+    public static function openWork(Language $language): \Illuminate\Database\Eloquent\Builder
+    {
+        $now = now();
+
+        return TranslationRequest::query()
+            ->where('locale', $language->code)
+            ->where(fn ($q) => $q
+                ->where(fn ($q) => $q->where('status', TranslationRequest::PENDING)
+                    ->where(fn ($q) => $q->whereNull('next_retry_at')->orWhere('next_retry_at', '<=', $now)))
+                ->orWhere(fn ($q) => $q->where('status', TranslationRequest::PROCESSING)->where('lease_expires_at', '<', $now)));
     }
 }

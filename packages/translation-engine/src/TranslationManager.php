@@ -404,9 +404,52 @@ class TranslationManager
      */
     public function debounceUntil(): ?\DateTimeInterface
     {
+        // Without a real queue there is nothing to hold the work until then; it is translated at once.
+        if ($this->runsInRequest()) {
+            return null;
+        }
+
         $seconds = (int) config('translation.cost.debounce_seconds', 0);
 
         return $seconds > 0 ? now()->addSeconds($seconds) : null;
+    }
+
+    /** True when jobs run straight away in the same PHP process (the "sync" queue). */
+    public function runsInRequest(): bool
+    {
+        $connection = config('translation.queue.connection') ?: config('queue.default');
+
+        return config('queue.connections.' . $connection . '.driver') === 'sync';
+    }
+
+    /**
+     * Many requests at once (e.g. "Translate everything"). On a real queue they
+     * are simply queued. Without one they would all run inside the page
+     * request and hit PHP's time limit, so they run after the page has been
+     * sent, with no time limit; work left unfinished is picked up again by the
+     * scheduled translation:dispatch-pending run.
+     *
+     * @param list<TranslationRequest> $requests
+     */
+    public function dispatchInBackground(array $requests): void
+    {
+        // On the command line there is no time limit and nobody waiting for a page.
+        if (! $this->runsInRequest() || app()->runningInConsole()) {
+            $this->dispatch($requests);
+
+            return;
+        }
+
+        $ids = array_values(array_map(fn (TranslationRequest $request) => $request->id, array_filter($requests, fn (TranslationRequest $request) => $request->exists)));
+
+        app()->terminating(function () use ($ids): void {
+            ignore_user_abort(true);
+            @set_time_limit(0);
+
+            foreach ($ids as $id) {
+                \Itqan\TranslationEngine\Jobs\GenerateTranslation::dispatchSync($id);
+            }
+        });
     }
 
     /** @param list<TranslationRequest> $requests */

@@ -88,6 +88,12 @@
               <button class="btn small primary" type="submit" @disabled(! $enabled)>Translate everything</button>
             </form>
             @if(! $enabled)<span class="help">Translation is switched off in .env.</span>@endif
+          @elseif(($open[$language->code] ?? 0) > 0)
+            <span class="tr-state tr-state-outdated">{{ number_format($open[$language->code]) }} {{ $open[$language->code] === 1 ? 'text' : 'texts' }} still to translate</span>
+            <form method="POST" action="{{ route('translation-engine.languages.translate-all', $language) }}">
+              @csrf
+              <button class="btn small primary" type="submit" @disabled(! $enabled)>Finish translating</button>
+            </form>
           @else
             <span class="tr-state tr-state-current">Translated automatically</span>
           @endif
