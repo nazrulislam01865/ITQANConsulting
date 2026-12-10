@@ -47,7 +47,7 @@
         li.querySelector('span').textContent = line.text;
       });
       const review = notice.querySelector('[data-tr-review]');
-      if (review && summary.link) { review.href = summary.link; review.hidden = false; }
+      if (review) { if (summary.link) { review.href = summary.link; review.hidden = false; } else { review.hidden = true; } } // nothing waiting any more: no button
       if (!summary.busy) { notice.removeAttribute('aria-busy'); return false; }
     });
   }
