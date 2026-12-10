@@ -28,7 +28,7 @@ class TranslationDisplayTest extends TranslationTestCase
 
         $this->actingAs($this->admin())->get('/bn')
             ->assertOk()
-            ->assertSee('<html lang="bn" dir="ltr">', false)
+            ->assertSee('<html lang="bn" dir="ltr" data-typo="tall">', false)
             ->assertSee('noindex', false)
             ->assertSee('is not shown to visitors yet')
             ->assertHeader('Cache-Control', 'no-store, private');
@@ -81,7 +81,7 @@ class TranslationDisplayTest extends TranslationTestCase
 
         $this->get('/zh-cn')
             ->assertOk()
-            ->assertSee('<html lang="zh-Hans" dir="ltr">', false)
+            ->assertSee('<html lang="zh-Hans" dir="ltr" data-typo="cjk">', false)
             ->assertSee('[中文演示] Our services')
             ->assertSee('href="' . route('home.localized', ['locale' => 'zh-cn']) . '#services"', false)
             ->assertSee('href="' . route('home.localized', ['locale' => 'zh-cn']) . '#top"', false);

@@ -55,6 +55,12 @@ final class SiteLocale
         return self::engine()->direction($code ?? self::current());
     }
 
+    /** How this language's writing system is best set (line heights, headline size), or null. */
+    public static function typography(?string $code = null): ?array
+    {
+        return self::engine()->typography($code ?? self::current());
+    }
+
     /** The font the language needs, or null when the site's fonts are fine. */
     public static function font(?string $code = null): ?string
     {

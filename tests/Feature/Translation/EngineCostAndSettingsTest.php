@@ -264,6 +264,20 @@ class EngineCostAndSettingsTest extends TranslationTestCase
         return $this->flushSession();
     }
 
+    public function test_type_settings_follow_the_writing_system_so_no_language_needs_its_own_css(): void
+    {
+        $this->assertNull(\Itqan\TranslationEngine\Support\Scripts::typography('Latn'));
+        $this->assertSame('rtl', \Itqan\TranslationEngine\Support\Scripts::typography('Arab')['group']);
+        $this->assertSame('cjk', \Itqan\TranslationEngine\Support\Scripts::typography('Hans')['group']);
+        $this->assertSame('tall', \Itqan\TranslationEngine\Support\Scripts::typography('Beng')['group']);
+        $this->assertSame('tall', \Itqan\TranslationEngine\Support\Scripts::typography('Xxxx')['group'], 'an unknown script gets the safe settings');
+
+        // A language added in the admin gets them on its pages, with no CSS written for it.
+        Language::query()->create(['code' => 'ur', 'name' => 'Urdu', 'native_name' => 'اردو', 'slug' => 'ur', 'script' => 'Arab', 'digits' => 'arabext', 'is_active' => true, 'is_public' => true, 'auto_translate' => false, 'sort_order' => 50]);
+        $this->get('/ur')->assertOk()->assertSee('dir="rtl" data-typo="rtl"', false)->assertSee('--t-heading-lh: 1.3', false);
+        $this->get('/')->assertDontSee('data-typo', false);
+    }
+
     public function test_a_right_to_left_script_makes_the_language_right_to_left(): void
     {
         $arabic = Language::query()->create([

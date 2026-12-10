@@ -4,7 +4,7 @@
   $pageLocale = \App\Support\SiteLocale::current();
   $isTranslated = \App\Support\SiteLocale::isTranslated();
 @endphp
-<html lang="{{ \App\Support\SiteLocale::htmlLang() }}" dir="{{ \App\Support\SiteLocale::direction() }}">
+<html lang="{{ \App\Support\SiteLocale::htmlLang() }}" dir="{{ \App\Support\SiteLocale::direction() }}"{!! ($typo = $isTranslated ? \App\Support\SiteLocale::typography() : null) ? ' data-typo="' . e($typo['group']) . '"' : '' !!}>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,9 +26,20 @@
   <link rel="stylesheet" href="{{ asset('assets/css/site/base.css') }}?v={{ config('landing.asset_version') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/site/layout.css') }}?v={{ config('landing.asset_version') }}">
   @if($isTranslated)
-    @if($pageFont)
-      {{-- The language's font (Admin > Translations > Languages); languages.css may tune it further --}}
-      <style>html { --headline: "Space Grotesk", "{{ $pageFont }}", sans-serif; --body: Inter, "{{ $pageFont }}", sans-serif; }</style>
+    @php($fonts = array_values(array_filter([$pageFont, ...($typo['fonts'] ?? [])])))
+    @if($fonts || $typo)
+      {{-- The language's font (Admin > Translations > Languages) and how its writing system is set
+           (Scripts::typography). Nothing here is written per language; languages.css only reads these. --}}
+      <style>:root:root {
+        @if($fonts)
+        --headline: "Space Grotesk", @foreach($fonts as $font)"{{ $font }}", @endforeach sans-serif;
+        --body: Inter, @foreach($fonts as $font)"{{ $font }}", @endforeach sans-serif;
+        @endif
+        @if($typo)
+        --t-heading-lh: {{ $typo['heading_line_height'] }}; --t-body-lh: {{ $typo['body_line_height'] }}; --t-ls: {{ $typo['letter_spacing'] }};
+        --t-hero-vw: {{ $typo['hero_vw'] }}; --t-hero-svh: {{ $typo['hero_svh'] }}; --t-hero-lh: {{ $typo['hero_line_height'] }};
+        @endif
+      }</style>
     @endif
     <link rel="stylesheet" href="{{ asset('assets/css/site/languages.css') }}?v={{ config('landing.asset_version') }}">
   @endif

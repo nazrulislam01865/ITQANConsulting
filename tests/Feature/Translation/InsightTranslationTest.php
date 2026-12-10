@@ -62,7 +62,7 @@ class InsightTranslationTest extends TranslationTestCase
         Language::query()->whereIn('code', ['bn', 'zh-CN'])->update(['is_public' => true]);
 
         $this->get('/bn/insights')->assertOk()
-            ->assertSee('<html lang="bn" dir="ltr">', false)
+            ->assertSee('<html lang="bn" dir="ltr" data-typo="tall">', false)
             ->assertSee('[বাংলা ডেমো] Five lessons from ২৪ ERP projects')
             ->assertSee('href="' . url('/bn/insights/five-lessons') . '"', false)
             ->assertSee('data-category="Articles"', false)

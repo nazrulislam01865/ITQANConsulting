@@ -38,6 +38,14 @@ final class Scripts
         'tamldec' => ['௦', '௧', '௨', '௩', '௪', '௫', '௬', '௭', '௮', '௯'],
     ];
 
+    /** System fonts for Chinese, Japanese and Korean pages (the site's fonts have no such characters). */
+    private const CJK_FONTS = [
+        'Hans' => ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC'],
+        'Hant' => ['PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC'],
+        'Jpan' => ['Hiragino Sans', 'Yu Gothic', 'Meiryo', 'Noto Sans JP'],
+        'Kore' => ['Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR'],
+    ];
+
     /** Rough output tokens per English input token (scripts outside Latin take more). */
     private const TOKEN_RATIO = ['Latn' => 1.3, 'Hans' => 1.3, 'Hant' => 1.3, 'Jpan' => 1.5, 'Kore' => 1.6, 'Cyrl' => 1.8, 'Grek' => 1.9, 'Arab' => 1.8, 'Hebr' => 1.7, 'Beng' => 2.5, 'Deva' => 2.5];
 
@@ -73,6 +81,48 @@ final class Scripts
     public static function numberingSystems(): array
     {
         return ['latn', ...array_keys(self::DIGITS)];
+    }
+
+    /**
+     * How text in this writing system is best set, so a language added in the
+     * admin looks right without any CSS written for it. Null = the site's own
+     * (Latin-style) settings are fine.
+     *
+     * - line heights: letters that reach above and below the line need more room
+     * - letter_spacing: connected scripts (Arabic...) must never be spaced out
+     * - hero_*: the home headline is a little smaller, so the page keeps the same
+     *   height as in English and the strip below it stays in view on load
+     * - fonts: system fonts tried after the language's own font
+     *
+     * @return array{group:string,heading_line_height:string,body_line_height:string,letter_spacing:string,hero_vw:string,hero_svh:string,hero_line_height:string,fonts:list<string>}|null
+     */
+    public static function typography(?string $script): ?array
+    {
+        $script = $script ?: 'Latn';
+
+        if (in_array($script, ['Latn', 'Cyrl', 'Grek', 'Armn', 'Geor', 'Copt'], true)) {
+            return null;
+        }
+
+        if (isset(self::CJK_FONTS[$script])) {
+            return [
+                'group' => 'cjk', 'heading_line_height' => '1.22', 'body_line_height' => '1.75', 'letter_spacing' => '.01em',
+                'hero_vw' => '7vw', 'hero_svh' => '8.2svh', 'hero_line_height' => '1.15', 'fonts' => self::CJK_FONTS[$script],
+            ];
+        }
+
+        if (in_array($script, self::RTL, true)) {
+            return [
+                'group' => 'rtl', 'heading_line_height' => '1.3', 'body_line_height' => '1.85', 'letter_spacing' => '0',
+                'hero_vw' => '6.4vw', 'hero_svh' => '7.4svh', 'hero_line_height' => '1.3', 'fonts' => [],
+            ];
+        }
+
+        // Indic and South-East Asian scripts, and any script not listed: tall letters, no spacing
+        return [
+            'group' => 'tall', 'heading_line_height' => '1.32', 'body_line_height' => '1.7', 'letter_spacing' => '0',
+            'hero_vw' => '6.6vw', 'hero_svh' => '8.2svh', 'hero_line_height' => '1.2', 'fonts' => ['Nirmala UI'],
+        ];
     }
 
     public static function tokenRatio(?string $script): float

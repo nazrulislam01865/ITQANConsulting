@@ -115,6 +115,15 @@ class Languages
         return $this->find($code)?->direction ?: 'ltr';
     }
 
+    /** Type settings for the language's writing system (see Scripts::typography), or null. */
+    public function typography(string $code): ?array
+    {
+        $script = $this->find($code)?->script;
+        $set = Scripts::typography($script);
+
+        return $set === null ? null : array_replace($set, (array) config('translation.typography.' . $set['group'], []));
+    }
+
     public function htmlLang(string $code): string
     {
         return $this->find($code)?->htmlLang() ?? $code;

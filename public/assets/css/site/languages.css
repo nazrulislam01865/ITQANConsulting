@@ -1,35 +1,38 @@
 /* ==========================================================================
-   ITQAN site: Bangla (/bn) and Chinese (/zh-cn) pages
+   Pages in a language other than the source language
    Loaded only on those pages (layouts/site.blade.php).
+
+   Nothing here is written for one language. The layout gives each page the
+   type settings of its writing system (Scripts::typography in the translation
+   engine) as the variables --t-* and a data-typo group, plus the fonts. A
+   language added in the admin is set correctly without any CSS written for it.
    ========================================================================== */
 
-/* Fonts that have the letters. Latin words (ITQAN, product names) keep the
-   site fonts; Bangla uses Noto Sans Bengali, Chinese the phone or computer's
-   own Chinese font. */
-html:lang(bn) {
-  --headline: "Space Grotesk", "Noto Sans Bengali", "Nirmala UI", sans-serif;
-  --body: Inter, "Noto Sans Bengali", "Nirmala UI", sans-serif;
+/* English headings are set very tight. Letters that reach above and below the
+   line, and characters that need even spacing, get more line height and
+   normal letter spacing. */
+html[data-typo] :is(h1, h2, h3, h4) {
+  line-height: var(--t-heading-lh);
+  letter-spacing: var(--t-ls);
+  text-wrap: balance;
 }
-html:lang(zh-Hans) {
-  --headline: "Space Grotesk", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --body: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-}
+html[data-typo] body,
+html[data-typo] :is(p, li) { line-height: var(--t-body-lh); }
 
-/* The English headings are set very tight. Bangla letters reach above and
-   below the line, and Chinese characters need even spacing, so headings get
-   normal letter spacing and more line height. */
-html:lang(bn) :is(h1, h2, h3, h4) { line-height: 1.32; letter-spacing: 0; }
-html:lang(zh-Hans) :is(h1, h2, h3, h4) { line-height: 1.22; letter-spacing: .01em; }
-html:lang(bn) body { line-height: 1.7; }
-html:lang(zh-Hans) body { line-height: 1.75; }
-html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhere; }
+/* Connected scripts (Arabic, Hebrew...) must never be spaced out, */
+html[data-typo="rtl"] body { letter-spacing: 0; }
 
-/* The home hero is sized so the blue strip shows on load. Bangla and Chinese
-   headlines need more line height, so they are set a little smaller; the hero
-   then has the same height as in English and the strip stays in view. */
+/* Chinese, Japanese and Korean: lines may break between any two characters, but not inside a word */
+html[data-typo="cjk"] :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhere; }
+
+/* The home hero is sized so the blue strip shows on load. These scripts need
+   more line height, so the headline is set a little smaller; the hero then has
+   the same height as in English and the strip stays in view. */
 @media (min-width: 441px) {
-  html:lang(bn) .hero h1 { font-size: min(clamp(3rem, 6.6vw, 7.2rem), 8.2svh); line-height: 1.2; }
-  html:lang(zh-Hans) .hero h1 { font-size: min(clamp(3rem, 7vw, 7.6rem), 8.8svh); line-height: 1.15; }
+  html[data-typo] .hero h1 {
+    font-size: min(clamp(3rem, var(--t-hero-vw), 7.4rem), var(--t-hero-svh));
+    line-height: var(--t-hero-lh);
+  }
 }
 
 /* Admin preview of a language visitors cannot see yet */
@@ -132,13 +135,3 @@ html:lang(zh-Hans) :is(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhe
 [dir="rtl"] .icon-chevron-right,
 [dir="rtl"] .icon-chevron-left { transform: scaleX(-1); }
 
-/* Arabic: no letter-spacing or capitals, no italic (it has none), and more room between lines */
-html:lang(ar) body { letter-spacing: 0; }
-html:lang(ar) h1, html:lang(ar) h2, html:lang(ar) h3, html:lang(ar) h4 { letter-spacing: 0; text-transform: none; line-height: 1.3; font-style: normal; }
-html:lang(ar) em, html:lang(ar) i:not(.icon) { font-style: normal; }
-html:lang(ar) p, html:lang(ar) li { line-height: 1.85; }
-html:lang(ar) .hero h1 { line-height: 1.3; }
-@media (min-width: 441px) {
-  html:lang(ar) .hero h1 { font-size: min(clamp(3rem, 6.4vw, 7rem), 7.4svh); }
-}
-html:lang(ar) h1, html:lang(ar) h2, html:lang(ar) h3 { text-wrap: balance; }
