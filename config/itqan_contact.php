@@ -18,6 +18,21 @@ return [
             ],
             array_map('trim', explode(',', (string) env('CONTACT_SPAM_BLOCKED_DOMAINS', ''))),
         )))),
+        // Phrases from mass sales spam. One alone is only a weak signal (a real
+        // client may ask about SEO); two different ones flag the message.
+        // Add more in .env as a comma-separated list.
+        'phrases' => array_values(array_filter(array_unique(array_merge(
+            [
+                'backlink', 'backlinks', 'guest post', 'link building', 'seo services', 'rank your website',
+                'first page of google', 'increase your traffic', 'more traffic', 'domain authority',
+                'crypto', 'bitcoin', 'forex', 'investment opportunity', 'casino', 'betting', 'viagra',
+                'loan offer', 'business loan', 'unsubscribe', 'opt out', 'click here', 'limited offer',
+                'whatsapp me', 'telegram', 'outsourcing partner', 'white label', 'lead generation',
+                'i noticed your website', 'i came across your website', 'redesign your website',
+                'make money', 'work from home', 'free trial', 'special discount',
+            ],
+            array_map('trim', explode(',', (string) env('CONTACT_SPAM_PHRASES', ''))),
+        )))),
     ],
 
     'captcha' => [

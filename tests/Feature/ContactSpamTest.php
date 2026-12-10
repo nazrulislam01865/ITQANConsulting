@@ -64,6 +64,55 @@ class ContactSpamTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_a_real_message_is_emailed_right_away_to_the_itqan_inbox_with_its_content(): void
+    {
+        $this->send(['name' => 'Nadia Rahman', 'email' => 'nadia@company.example', 'message' => 'Please help us plan our ERP rollout next quarter.']);
+
+        // Sent during the request itself (not queued for later).
+        Mail::assertSent(ContactInquiryReceived::class, fn (ContactInquiryReceived $mail) => $mail->hasTo('aminul@itqanconsulting.com')
+            && $mail->hasReplyTo('nadia@company.example')
+            && str_contains($mail->render(), 'Please help us plan our ERP rollout next quarter.'));
+        Mail::assertNothingQueued();
+        $this->assertSame(ContactSubmission::EMAIL_SENT, ContactSubmission::query()->sole()->email_status);
+    }
+
+    public function test_a_sales_pitch_with_several_spam_phrases_is_spam(): void
+    {
+        $this->send(['message' => 'Hello, I noticed your website is not on the first page of Google. Our SEO services and backlinks will fix it.']);
+
+        $row = ContactSubmission::query()->sole();
+        $this->assertSame('spam', $row->status);
+        $this->assertStringContainsString('spam phrases', (string) $row->spam_reason);
+        Mail::assertNothingSent();
+    }
+
+    public function test_a_real_client_asking_about_seo_once_is_not_spam(): void
+    {
+        $this->send(['message' => 'We are rebuilding our website and also want advice on SEO services for local customers.']);
+
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+        Mail::assertSent(ContactInquiryReceived::class);
+    }
+
+    public function test_a_message_in_another_script_with_a_random_name_is_spam(): void
+    {
+        $this->send(['name' => 'hFgTkWqLzR', 'message' => 'Здравствуйте, предлагаем недорогое продвижение вашего сайта в поисковых системах.']);
+
+        $row = ContactSubmission::query()->sole();
+        $this->assertSame('spam', $row->status);
+        $this->assertStringContainsString('random letters', (string) $row->spam_reason);
+        Mail::assertNothingSent();
+    }
+
+    public function test_bangla_and_chinese_messages_and_ordinary_names_are_fine(): void
+    {
+        $this->send(['name' => 'Rahman', 'message' => 'আমাদের ব্যবসার জন্য একটি ওয়েবসাইট দরকার, অনুগ্রহ করে যোগাযোগ করুন।']);
+        $this->send(['name' => 'McDonald', 'email' => 'zh@example.com', 'message' => '我们需要帮助改进我们的项目管理流程，请与我们联系，谢谢您的帮助。']);
+
+        $this->assertSame(['unread', 'unread'], ContactSubmission::query()->orderBy('id')->pluck('status')->all());
+        Mail::assertSent(ContactInquiryReceived::class, 2);
+    }
+
     public function test_the_hidden_trap_field_marks_a_bot(): void
     {
         $this->send([ContactSpamGuard::TRAP => 'http://bot.example']);
