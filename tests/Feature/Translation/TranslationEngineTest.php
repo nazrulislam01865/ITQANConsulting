@@ -200,6 +200,8 @@ class TranslationEngineTest extends TranslationTestCase
             $this->assertSame([], $validator->problems($name, $name, 'text', 'bn'), 'names may stay as they are: ' . $name);
             $this->assertSame([], $validator->problems($name, $name, 'text', 'zh-CN'), 'names may stay as they are: ' . $name);
         }
+        // Only the punctuation changed (Chinese list mark): still the same names.
+        $this->assertSame([], $validator->problems('HTML, CSS, JavaScript', 'HTML、CSS、JavaScript', 'text', 'zh-CN'));
         $this->assertNotSame([], $validator->problems('Fleetman PLUS', 'Fleetman', 'text', 'bn'), 'changed but still not Bangla');
         $this->assertNotSame([], $validator->problems('Hi', '你好<script>x</script>', 'text', 'zh-CN'), 'unsafe html');
         $this->assertNotSame([], $validator->problems('See https://itqan.com now', '查看 现在', 'text', 'zh-CN'), 'lost link');

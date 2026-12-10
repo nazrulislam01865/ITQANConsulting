@@ -28,7 +28,9 @@ class TranslationValidator
         }
 
         // Names, brands and web addresses are rightly kept exactly as in English.
-        $keptAsIs = trim($value) === trim(str_replace(["\r\n", "\r"], "\n", $source)) && ($this->looksLikeName($source) || app(TranslationGlossary::class)->isTerm($source));
+        // Only the punctuation may differ ("HTML, CSS" and the Chinese "HTML、CSS" are the same names).
+        $keptAsIs = (trim($value) === trim(str_replace(["\r\n", "\r"], "\n", $source)) || $this->sameLettersAndDigits($source, $value))
+            && ($this->looksLikeName($source) || app(TranslationGlossary::class)->isTerm($source));
 
         if (isset(self::SCRIPTS[$locale]) && TranslatableField::textHasWords($source) && ! $keptAsIs
             && ! preg_match(self::SCRIPTS[$locale], strip_tags($value))) {
@@ -138,6 +140,14 @@ class TranslationValidator
      * "pmwaypoint.com", "LinkedIn ↗"): every word is capitalised, a number,
      * a symbol or a web address. A normal sentence ("Hello there") is not.
      */
+    /** Same letters and digits, with only spaces and punctuation changed. */
+    private function sameLettersAndDigits(string $a, string $b): bool
+    {
+        $strip = fn (string $t): string => mb_strtolower((string) preg_replace('/[^\p{L}\p{N}]+/u', '', strip_tags($t)));
+
+        return $strip($a) !== '' && $strip($a) === $strip($b);
+    }
+
     private function looksLikeName(string $source): bool
     {
         $words = preg_split('/\s+/u', trim(strip_tags($source)), -1, PREG_SPLIT_NO_EMPTY) ?: [];
