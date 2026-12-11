@@ -26,6 +26,15 @@ class TranslationValidator
         $keptAsIs = (trim($value) === trim(str_replace(["\r\n", "\r"], "\n", $source)) || $this->sameLettersAndDigits($source, $value))
             && ($this->looksLikeName($source) || app(TranslationGlossary::class)->isTerm($source));
 
+        // A list of technology or product names ("HTML, CSS, JavaScript") has nothing to translate.
+        // The translator may reword it a little in Latin letters ("HTML, CSS and JS"); that is fine
+        // as long as it stays short and has no other writing system in it.
+        if (! $keptAsIs && $this->looksLikeName($source) && preg_match('/[,;\/·|]/u', $source)) {
+            $plain = strip_tags($value);
+            $keptAsIs = ! preg_match('/[^\p{Latin}\p{N}\s\p{P}\p{S}]/u', $plain)
+                && mb_strlen($plain) <= mb_strlen(strip_tags($source)) * 2 + 10;
+        }
+
         // A real translation contains letters of the language's writing system (none to check for Latin).
         $language = app(Languages::class)->find($locale);
         $letters = \Itqan\TranslationEngine\Support\Scripts::lettersPattern($language?->script);

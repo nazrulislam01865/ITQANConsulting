@@ -134,4 +134,17 @@ class InsightTranslationTest extends TranslationTestCase
             ->assertSee('<ul><li>[বাংলা ডেমো] First point</li></ul>', false)
             ->assertSee('<blockquote><p>[বাংলা ডেমো] A quote</p></blockquote>', false);
     }
+
+    public function test_a_line_of_technology_names_may_stay_in_latin_letters(): void
+    {
+        $validator = app(TranslationValidator::class);
+
+        foreach (['HTML、CSS、JavaScript', 'HTML, CSS, JavaScript', 'HTML, CSS and JS', 'HTML、CSS、JS'] as $value) {
+            $this->assertSame([], $validator->problems('HTML, CSS, JavaScript', $value, 'text', 'zh-CN'), $value);
+        }
+
+        // A normal sentence left in English is still refused, and other writing systems are not let through.
+        $this->assertNotSame([], $validator->problems('Where AI fits in daily project work', 'Where AI fits in daily project work today', 'text', 'zh-CN'));
+        $this->assertNotSame([], $validator->problems('HTML, CSS, JavaScript', 'HTML, CSS, JavaScript, ПРИМЕР', 'text', 'zh-CN'));
+    }
 }
