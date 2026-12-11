@@ -9,7 +9,8 @@ use Illuminate\Console\Command;
 /**
  * Cleans up the inbox: checks the words of messages already saved with the same
  * rules the form uses now (link tags, HTML, links in the name field, throw-away
- * email addresses) and moves the spam to the Spam tab. Nothing is deleted.
+ * email addresses, senders on the StopForumSpam list) and moves the spam to
+ * the Spam tab. Nothing is deleted.
  */
 class FlagContactSpamCommand extends Command
 {
@@ -30,7 +31,7 @@ class FlagContactSpamCommand extends Command
                 'need' => $submission->need,
                 'email' => $submission->email,
                 'message' => $submission->message,
-            ], false);
+            ], false, null, null, $submission->id, $submission->ip_address);
 
             if ($reason === null) {
                 return;

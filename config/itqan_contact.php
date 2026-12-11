@@ -9,6 +9,16 @@ return [
         'enabled' => filter_var(env('CONTACT_SPAM_FILTER', true), FILTER_VALIDATE_BOOL),
         // A person needs longer than this to fill the form in.
         'min_seconds' => max(0, (int) env('CONTACT_SPAM_MIN_SECONDS', 3)),
+        // Sender reputation (App\Services\Frontend\SpamReputation): checks the
+        // sender against StopForumSpam, a free shared list of spam addresses,
+        // spam email domains and IPs. The email address itself is never sent.
+        'reputation' => [
+            'enabled' => filter_var(env('CONTACT_SPAM_REPUTATION', true), FILTER_VALIDATE_BOOL),
+            'url' => env('CONTACT_SPAM_REPUTATION_URL', 'https://api.stopforumspam.org/api'),
+            // StopForumSpam confidence (0-100) at which a listed IP / email address flags the message.
+            'ip_confidence' => (float) env('CONTACT_SPAM_IP_CONFIDENCE', 60),
+            'email_confidence' => (float) env('CONTACT_SPAM_EMAIL_CONFIDENCE', 30),
+        ],
         // Throw-away email services. Add more in .env as a comma-separated list.
         'blocked_email_domains' => array_values(array_filter(array_unique(array_merge(
             [

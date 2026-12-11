@@ -7,6 +7,8 @@ use App\Models\ContactSubmission;
 use App\Models\User;
 use App\Services\Frontend\ContactSpamGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -232,5 +234,77 @@ class ContactSpamTest extends TestCase
         $this->assertSame('spam', $spam->fresh()->status);
         $this->assertNotEmpty($spam->fresh()->spam_reason);
         $this->assertSame('unread', $real->fresh()->status);
+    }
+
+    /** StopForumSpam answer: domain listed / address listed / IP listed / clean. */
+    private function reputation(array $answer): void
+    {
+        config(['itqan_contact.spam.reputation.enabled' => true]);
+        Http::fake(['api.stopforumspam.org/*' => Http::response(array_merge(['success' => 1], $answer))]);
+    }
+
+    public function test_a_polite_message_from_a_listed_spam_domain_is_kept_as_spam(): void
+    {
+        // Like the "generated vocal sketches" bot messages: no link, no sales words.
+        $this->reputation(['email' => ['appears' => 1, 'frequency' => 255, 'confidence' => 99.95, 'blacklisted' => 1]]);
+
+        $this->send([
+            'name' => 'Sophiebog',
+            'email' => 'Lenk44@mail220v.org',
+            'company' => 'google',
+            'message' => 'I am organizing generated vocal sketches into a small sample library. Some excerpts are in different keys.',
+        ]);
+
+        $saved = ContactSubmission::query()->sole();
+        $this->assertSame('spam', $saved->status);
+        $this->assertStringContainsString('mail220v.org', $saved->spam_reason);
+        Mail::assertNothingSent();
+
+        // The visitor's address itself is never sent: only its hash and the domain.
+        Http::assertSent(function ($request): bool {
+            $url = urldecode($request->url());
+
+            return ! str_contains(strtolower($url), 'lenk44@')
+                && str_contains($url, 'emailhash=' . md5('lenk44@mail220v.org'))
+                && str_contains($url, 'email=check@mail220v.org');
+        });
+    }
+
+    public function test_a_listed_address_or_ip_is_kept_as_spam(): void
+    {
+        $this->reputation(['emailhash' => ['appears' => 1, 'frequency' => 4, 'confidence' => 80]]);
+        $this->send();
+        $this->assertSame('spam', ContactSubmission::query()->latest('id')->first()->status);
+
+        $this->reputation(['ip' => ['appears' => 1, 'frequency' => 40, 'confidence' => 75]]);
+        $this->send(['email' => 'other@example.com']);
+        $this->assertSame('spam', ContactSubmission::query()->latest('id')->first()->status);
+    }
+
+    public function test_a_clean_sender_or_an_unreachable_list_does_not_block_a_real_message(): void
+    {
+        $this->reputation(['ip' => ['appears' => 0, 'frequency' => 0], 'email' => ['appears' => 0, 'frequency' => 0]]);
+        $this->send();
+        $this->assertSame('unread', ContactSubmission::query()->sole()->status);
+
+        config(['itqan_contact.spam.reputation.enabled' => true]);
+        Http::fake(['api.stopforumspam.org/*' => Http::response('down', 503)]);
+        $this->send(['email' => 'second@example.com', 'message' => 'A second real enquiry about our warehouse software, please call.']);
+        $this->assertSame('unread', ContactSubmission::query()->latest('id')->first()->status);
+        Mail::assertSent(ContactInquiryReceived::class, 2);
+    }
+
+    public function test_the_clean_up_command_moves_older_messages_from_listed_senders(): void
+    {
+        $old = ContactSubmission::query()->create([
+            'name' => 'JackRece', 'email' => 'Leni31@mail220v.org', 'status' => 'unread',
+            'message' => 'I am assembling a short podcast trailer where generated music fades into recorded dialogue.',
+            'ip_address' => '203.0.113.9',
+        ]);
+        $this->reputation(['email' => ['appears' => 1, 'frequency' => 255, 'confidence' => 99.95, 'blacklisted' => 1]]);
+
+        Artisan::call('contact:flag-spam');
+
+        $this->assertSame('spam', $old->fresh()->status);
     }
 }

@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Crypt;
  * check (which paid CAPTCHA-solving services can pass).
  *
  * Strong signals flag a message by themselves (a filled hidden trap field,
- * link tags such as [url=...] or <a href>, the same long message sent before).
+ * link tags such as [url=...] or <a href>, the same long message sent before,
+ * a sender on the StopForumSpam list: see SpamReputation).
  * Weaker signals add points and a message is flagged at two points or more
  * (sent faster than a person can type, a disposable email address, links in
  * the name field, one link in the message, the same sender many times a day).
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Crypt;
  */
 class ContactSpamGuard
 {
+    public function __construct(private readonly SpamReputation $reputation)
+    {
+    }
+
     /** Hidden field real visitors never see, so only bots fill it. */
     public const TRAP = 'trap_url';
 
@@ -47,8 +52,10 @@ class ContactSpamGuard
      * @param bool $live true for a message arriving now (also checks the trap
      *                   field, the timer and earlier messages); false when only
      *                   the words of an older message are checked
+     * @param string|null $ip the sender's IP; with the email it is looked up on
+     *                   the StopForumSpam list (also for older messages)
      */
-    public function inspect(array $data, bool $live = true, ?string $trap = null, ?string $startedToken = null, ?int $ignoreId = null): ?string
+    public function inspect(array $data, bool $live = true, ?string $trap = null, ?string $startedToken = null, ?int $ignoreId = null, ?string $ip = null): ?string
     {
         $name = (string) ($data['name'] ?? '');
         $company = (string) ($data['company'] ?? $data['company_name'] ?? '');
@@ -83,9 +90,20 @@ class ContactSpamGuard
             }
         }
 
+        // Who is sending: a known spam domain, address or IP elsewhere on the web.
+        $reputation = $this->reputation->check($email, $ip);
+        if ($reputation['strong'] !== null) {
+            return ucfirst($reputation['strong']) . '.';
+        }
+
         // Weaker signals: they add up.
         $points = 0;
         $reasons = [];
+
+        if ($reputation['weak'] !== null) {
+            $points += 1;
+            $reasons[] = $reputation['weak'];
+        }
 
         $linksInMessage = preg_match_all('~(?:https?://|www\.)\S+~iu', $message);
         if ($linksInMessage >= 3) {

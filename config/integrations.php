@@ -55,6 +55,22 @@ return [
             'circuit_cooldown' => 120,
         ],
 
+        // Contact form sender reputation (StopForumSpam). A visitor is waiting,
+        // so one short try, no retry. If it cannot be reached the message is
+        // still accepted and the other spam checks apply (fails open).
+        'stopforumspam' => [
+            'name' => 'Contact form sender reputation (StopForumSpam)',
+            'provider' => 'stopforumspam',
+            'allowed_hosts' => ['api.stopforumspam.org'],
+            'connect_timeout' => 2,
+            'timeout' => 3,
+            'retry_delays' => [],
+            'deadline' => 4,
+            'max_retry_after' => 0,
+            'circuit_failures' => 5,
+            'circuit_cooldown' => 300,
+        ],
+
         // Contact form email (e2a mail API). Two quick retries; an email that
         // still fails is kept on the contact response and sent again later
         // by contact:retry-emails (every 15 minutes) or from the admin panel.

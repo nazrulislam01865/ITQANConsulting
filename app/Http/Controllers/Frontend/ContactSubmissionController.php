@@ -48,9 +48,10 @@ class ContactSubmissionController extends Controller
         }
 
         // Besides the CAPTCHA (which paid solving services can pass): hidden trap
-        // field, form timer, link tags, repeat senders. Spam is kept, not emailed.
+        // field, form timer, sender reputation, link tags, repeat senders.
+        // Spam is kept, not emailed.
         $spamReason = ContactSpamGuard::enabled()
-            ? $guard->inspect($validated, true, (string) $request->input(ContactSpamGuard::TRAP), $request->input(ContactSpamGuard::STARTED))
+            ? $guard->inspect($validated, true, (string) $request->input(ContactSpamGuard::TRAP), $request->input(ContactSpamGuard::STARTED), null, $request->ip())
             : null;
 
         $submission = ContactSubmission::query()->create([
