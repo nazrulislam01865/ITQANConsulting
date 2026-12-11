@@ -11,7 +11,8 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="admin-session-timeout-seconds" content="{{ max(1, (int) config('itqan_security.admin_session_timeout_minutes', 30)) * 60 }}">
   <meta name="admin-session-expired-url" content="{{ route('admin.session-expired') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v=admin-translations-15">
+  <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v=admin-translations-17">
+  @stack('head')
 </head>
 <body>
   <div class="admin-bg" aria-hidden="true"></div>
@@ -59,6 +60,7 @@
       </div>
     </main>
   </div>
-  <script src="{{ asset('assets/js/admin.js') }}?v=admin-media-2"></script>
+  <script src="{{ asset('assets/js/admin.js') }}?v=admin-media-3"></script>
+  @stack('scripts')
 </body>
 </html>

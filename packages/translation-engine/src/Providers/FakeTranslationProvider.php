@@ -33,9 +33,12 @@ class FakeTranslationProvider implements TranslationProvider
 
         foreach ($items as $item) {
             $out[$item['id']] = match ($item['format']) {
-                'lines' => $this->eachLine($item['text'], fn (string $line) => str_starts_with($line, '## ')
-                    ? '## ' . $marker . ' ' . substr($line, 3) // a story heading keeps its mark first
-                    : $marker . ' ' . $line),
+                'lines' => $this->eachLine($item['text'], function (string $line) use ($marker): string {
+                    // a story line keeps its mark ("## ", "- ", "1. ", "> ") first
+                    return preg_match('/^(#{2,3} |- |> |\d+\. )(.*)$/su', $line, $m)
+                        ? $m[1] . $marker . ' ' . $m[2]
+                        : $marker . ' ' . $line;
+                }),
                 'pairs' => $this->eachLine($item['text'], fn (string $line) => implode(' | ', array_map(
                     fn (string $part) => $marker . ' ' . trim($part),
                     explode('|', $line)

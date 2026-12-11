@@ -490,6 +490,7 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 }
 .media-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .media-thumb.is-logo img { object-fit: contain; padding: 10px; }
+.media-thumb.is-banner { aspect-ratio: 2 / 1; }
 .media-thumb.is-audio { aspect-ratio: auto; padding: 10px; background: #0a1324; }
 .media-thumb.is-audio audio { width: 100%; }
 .media-thumb-empty { color: var(--admin-muted); font-size: .8rem; }
@@ -918,3 +919,49 @@ body.admin-mobile-menu-open .admin-mobile-menu-toggle span:nth-child(3){
 
 /* A button marked hidden (the "Review now" link before there is anything to review) must really be hidden: .btn sets display and would override the attribute. */
 .btn[hidden]{display:none}
+
+/* Insights story editor (admin/insights/form.blade.php, assets/js/admin-story-editor.js, Quill) ---------- */
+.field textarea.is-replaced { display: none; }
+.field small.field-error { color: #ffd5da; }
+.story-editor { border: 1px solid rgba(255, 255, 255, .16); border-radius: 16px; background: rgba(255, 255, 255, .07); }
+.story-editor:focus-within { border-color: rgba(24, 184, 255, .75); box-shadow: 0 0 0 4px rgba(24, 184, 255, .12); }
+.story-editor .ql-toolbar.ql-snow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .14); border-radius: 16px 16px 0 0; background: rgba(5, 12, 26, .55); }
+.story-editor .ql-toolbar.ql-snow .ql-formats { display: inline-flex; align-items: center; gap: 2px; margin: 0; padding-inline-end: 8px; border-inline-end: 1px solid rgba(255, 255, 255, .12); }
+.story-editor .ql-toolbar.ql-snow .ql-formats:last-child { border-inline-end: 0; }
+.story-editor .ql-toolbar.ql-snow button { width: 34px; height: 34px; padding: 6px; border-radius: 9px; }
+.story-editor .ql-snow .ql-stroke { stroke: #cbd5e1; }
+.story-editor .ql-snow .ql-fill { fill: #cbd5e1; }
+.story-editor .ql-snow .ql-picker { color: #cbd5e1; }
+.story-editor .ql-snow.ql-toolbar button:hover,
+.story-editor .ql-snow.ql-toolbar button.ql-active { background: rgba(24, 184, 255, .16); }
+.story-editor .ql-snow.ql-toolbar button:hover .ql-stroke,
+.story-editor .ql-snow.ql-toolbar button.ql-active .ql-stroke { stroke: #7fdcff; }
+.story-editor .ql-snow.ql-toolbar button:hover .ql-fill,
+.story-editor .ql-snow.ql-toolbar button.ql-active .ql-fill { fill: #7fdcff; }
+.story-editor .ql-snow.ql-toolbar .ql-picker-label:hover,
+.story-editor .ql-snow.ql-toolbar .ql-picker-label.ql-active,
+.story-editor .ql-snow.ql-toolbar .ql-picker-item:hover,
+.story-editor .ql-snow.ql-toolbar .ql-picker-item.ql-selected { color: #7fdcff; }
+.story-editor .ql-snow .ql-picker.ql-header { width: 140px; }
+.story-editor .ql-snow .ql-picker.ql-header .ql-picker-label::before,
+.story-editor .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: 'Normal text'; }
+.story-editor .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before,
+.story-editor .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { content: 'Heading'; }
+.story-editor .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before,
+.story-editor .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: 'Subheading'; }
+.story-editor .ql-snow .ql-picker-options { padding: 6px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; background: #0e1a2b; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+.story-editor .ql-container.ql-snow { border: 0; font: inherit; }
+.story-editor .ql-editor { min-height: 340px; max-height: 70vh; padding: 16px 18px; overflow-y: auto; color: #fff; font-size: 1rem; line-height: 1.7; }
+.story-editor .ql-editor.ql-blank::before { left: 18px; right: 18px; color: rgba(255, 255, 255, .45); font-style: normal; }
+.story-editor .ql-editor h2 { margin: 1.1em 0 .35em; font-family: "Space Grotesk", Inter, sans-serif; font-size: 1.55rem; line-height: 1.2; }
+.story-editor .ql-editor h3 { margin: 1em 0 .3em; font-family: "Space Grotesk", Inter, sans-serif; font-size: 1.2rem; line-height: 1.25; }
+.story-editor .ql-editor > :first-child { margin-top: 0; }
+.story-editor .ql-editor blockquote { margin: 12px 0; padding: 2px 0 2px 14px; border-inline-start: 3px solid #18b8ff; color: #dbe7f3; }
+.story-editor .ql-editor a { color: #7fdcff; }
+.story-editor .ql-snow .ql-tooltip { z-index: 6; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 12px; background: #0e1a2b; color: #e6f0fa; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); white-space: normal; }
+.story-editor .ql-snow .ql-tooltip a { color: #7fdcff; }
+.story-editor .ql-snow .ql-tooltip input[type=text] { width: 190px; height: auto; margin: 0 6px; padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 8px; background: rgba(255, 255, 255, .08); color: #fff; font-size: .85rem; }
+@media (max-width: 700px) {
+  .story-editor .ql-editor { min-height: 260px; }
+  .story-editor .ql-snow .ql-tooltip { left: 8px !important; max-width: calc(100% - 16px); }
+}

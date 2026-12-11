@@ -10,7 +10,8 @@
 
 .trends-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .trends-card { overflow: hidden; border: 1px solid #d4dfe7; border-radius: 18px; background: #fbfaf7; color: #122841; }
-.trends-card-media { display: block; aspect-ratio: 16 / 9; background: radial-gradient(ellipse at 60% 30%, #1d4a6e, #10243a 70%); }
+.trends-card-media { display: block; aspect-ratio: 8 / 5; overflow: hidden; background: radial-gradient(ellipse at 60% 30%, #1d4a6e, #10243a 70%); }
+.trends-card-media img { width: 100%; height: 100%; object-fit: cover; }
 .trends-card > div { padding: 18px; }
 .trends-card h3 { margin: 11px 0; font-size: clamp(1.35rem, 2.25vw, 2rem); line-height: 1.1; }
 .trends-card a:hover { text-decoration: underline; }

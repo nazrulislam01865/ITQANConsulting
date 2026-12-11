@@ -19,6 +19,8 @@
     $maxKb        size limit in KB (default 5 MB)
     $help         extra help line
     $recommended  recommended size and ratio, e.g. "1600 × 1000 px · ratio 16:10" (images; this is the default)
+    $ratio        "width:height", e.g. "1600:1000". When set, an image of another shape is refused in the browser (the server checks too)
+    $ratioLabel   the shape in words for that message, e.g. "1600 × 1000 px (ratio 8:5)"
     $previewClass extra class for the thumbnail, e.g. "is-logo"
     $typeSentence wording for a wrong type, e.g. "an ICO, PNG, WEBP or JPG file"
     $currentBadge badge text when the file cannot be told apart as default or upload (favicon)
@@ -47,6 +49,7 @@
 <fieldset class="media-field {{ $removeRequested ? 'is-pending' : '' }}" data-media-field
           data-name="{{ $name }}" data-kind="{{ $kind }}" data-types="{{ implode(',', $types) }}"
           data-type-sentence="{{ $typeSentence }}" data-max-bytes="{{ $maxKb * 1024 }}"
+          @if(! empty($ratio)) data-ratio="{{ $ratio }}" data-ratio-label="{{ $ratioLabel ?? '' }}" @endif
           @if($serverBytes) data-server-bytes="{{ $serverBytes }}" data-server-label="{{ \App\Support\AdminUpload::serverLimitLabel() }}" @endif>
   <legend>{{ $label }}</legend>
 

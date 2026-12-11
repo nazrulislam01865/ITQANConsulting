@@ -34,21 +34,43 @@
     <div class="field"><label>Published date</label><input type="date" name="published_on" value="{{ old('published_on', $insight->published_on?->format('Y-m-d')) }}"></div>
     <div class="field full"><label>Short summary</label><textarea name="excerpt" rows="3">{{ old('excerpt', $insight->excerpt) }}</textarea></div>
     <div class="field full">
-      <label>Story text</label>
-      <textarea name="body" rows="14">{{ old('body', $insight->body) }}</textarea>
-      <small>Start a line with "## " to make it a heading. Every other line becomes a paragraph.</small>
+      <label for="story-body">Story text</label>
+      {{-- With JavaScript this becomes the rich text editor (assets/js/admin-story-editor.js). Without it, it stays a plain box:
+           a line starting with "## " is a heading, "- " a bullet, "1. " a numbered item, "> " a quote. --}}
+      <textarea id="story-body" name="body" rows="14" data-story-editor
+                data-html="{{ \App\Support\StoryText::toHtml(old('body', $insight->body)) }}">{{ old('body', $insight->body) }}</textarea>
+      @error('body')<small class="field-error">{{ $message }}</small>@enderror
     </div>
     <div class="field full">
       @include('admin.partials.media-field', [
         'id' => 'insight-image',
-        'label' => 'Image',
-        'name' => 'story image',
+        'label' => 'Featured / card image',
+        'name' => 'card image',
         'input' => 'image',
         'errorKey' => 'image',
         'removeInput' => 'remove_image',
         'uploadedUrl' => $insight->uploadedImageUrl() ?? $insight->defaultImageUrl(),
         'placeholderUrl' => \App\Support\MediaUrl::placeholder(),
-        'recommended' => '1600 × 1000 px · ratio 16:10',
+        'recommended' => '1600 × 1000 px · ratio 8:5',
+        'ratio' => '1600:1000',
+        'ratioLabel' => '1600 × 1000 px (ratio 8:5)',
+        'help' => 'Shown on the story cards and in the featured story. Every card uses this same shape.',
+      ])
+    </div>
+    <div class="field full">
+      @include('admin.partials.media-field', [
+        'id' => 'insight-banner',
+        'label' => 'Banner image (story page)',
+        'name' => 'banner image',
+        'input' => 'banner_image',
+        'errorKey' => 'banner_image',
+        'removeInput' => 'remove_banner_image',
+        'uploadedUrl' => $insight->bannerImageUrl(),
+        'recommended' => '1600 × 800 px · ratio 2:1',
+        'previewClass' => 'is-banner',
+        'ratio' => '1600:800',
+        'ratioLabel' => '1600 × 800 px (ratio 2:1)',
+        'help' => 'Optional. The wide picture at the top of the story page. Without one, the card image is used there.',
       ])
     </div>
     <label class="check-row"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $insight->is_featured))> Featured story (shown at the top)</label>
@@ -57,3 +79,12 @@
   <div class="button-row"><button class="btn primary" type="submit">Save story</button></div>
 </form>
 @endsection
+
+@push('head')
+  <link rel="stylesheet" href="{{ asset('assets/vendor/quill/quill.snow.css') }}?v=2.0.3">
+@endpush
+
+@push('scripts')
+  <script src="{{ asset('assets/vendor/quill/quill.js') }}?v=2.0.3"></script>
+  <script src="{{ asset('assets/js/admin-story-editor.js') }}?v=story-editor-1"></script>
+@endpush

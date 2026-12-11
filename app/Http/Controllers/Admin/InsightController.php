@@ -70,7 +70,7 @@ class InsightController extends Controller
     /** @return array<string,mixed> */
     private function data(InsightRequest $request, ?Insight $insight = null): array
     {
-        $data = $request->safe()->except('image', 'remove_image');
+        $data = $request->safe()->except('image', 'remove_image', 'banner_image', 'remove_banner_image');
 
         if (! $request->hasFile('image') && $request->boolean('remove_image')) {
             // Removes the picture (an upload or the one shipped with the site); the story then shows the placeholder.
@@ -80,6 +80,17 @@ class InsightController extends Controller
             $data['image_path'] = $this->imageUploadService->replace(
                 $request->file('image'),
                 $insight?->image_path,
+                'insights'
+            );
+        }
+
+        // The banner is optional: removing it makes the story page use the card image again.
+        if (! $request->hasFile('banner_image') && $request->boolean('remove_banner_image')) {
+            $data['banner_image_path'] = $this->imageUploadService->remove($insight?->banner_image_path);
+        } else {
+            $data['banner_image_path'] = $this->imageUploadService->replace(
+                $request->file('banner_image'),
+                $insight?->banner_image_path,
                 'insights'
             );
         }

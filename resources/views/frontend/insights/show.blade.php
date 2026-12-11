@@ -22,17 +22,15 @@
 
   <article class="paper article-body">
     <div class="wrap">
-      @if($insight->imageUrl())
-        <img src="{{ $insight->imageUrl() }}" alt="">
+      {{-- The banner (2:1) when there is one; otherwise the card image (8:5), each at its own shape: never cropped or stretched. --}}
+      @php($picture = $insight->storyPageImage())
+      @if($picture['url'])
+        <img class="{{ $picture['is_banner'] ? 'article-banner' : 'article-image' }}" src="{{ $picture['url'] }}" alt="">
       @endif
 
-      @foreach($insight->bodyBlocks() as $block)
-        @if($block['type'] === 'heading')
-          <h2>{{ \Itqan\TranslationEngine\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</h2>
-        @else
-          <p>{{ \Itqan\TranslationEngine\Support\LocalDigits::apply($block['text'], app()->getLocale()) }}</p>
-        @endif
-      @endforeach
+      <div class="article-text">
+        {!! $insight->bodyHtml(fn (string $text) => \Itqan\TranslationEngine\Support\LocalDigits::apply($text, app()->getLocale())) !!}
+      </div>
 
       <a class="button blue" href="{{ \App\Support\SiteLocale::insightsUrl() }}">@ui('insights.more') {{ \App\Support\Icon::svg('arrow-up-right', 16) }}</a>
     </div>

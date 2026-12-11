@@ -315,6 +315,31 @@ document.addEventListener('submit', function (event) {
         return;
       }
 
+      // Fields with a fixed shape (data-ratio="1600:1000") refuse another shape, as the server does.
+      var ratio = (field.dataset.ratio || '').split(':').map(Number);
+      if (ratio.length === 2 && ratio[0] > 0 && ratio[1] > 0 && field.dataset.kind !== 'audio') {
+        var probe = new Image();
+        var probeUrl = URL.createObjectURL(file);
+        probe.onload = function () {
+          URL.revokeObjectURL(probeUrl);
+          var wanted = ratio[0] / ratio[1];
+          if (Math.abs(probe.naturalWidth / probe.naturalHeight - wanted) / wanted > 0.02) {
+            clearChosen();
+            showError('The ' + name + ' is ' + probe.naturalWidth + ' × ' + probe.naturalHeight + ' px. Please upload one that is '
+              + (field.dataset.ratioLabel || ratio[0] + ' × ' + ratio[1] + ' px') + ' so it is not cropped or stretched.');
+            return;
+          }
+          accept(file);
+        };
+        probe.onerror = function () { URL.revokeObjectURL(probeUrl); accept(file); }; // the server checks it too
+        probe.src = probeUrl;
+        return;
+      }
+
+      accept(file);
+    }
+
+    function accept(file) {
       showError('');
       setPending(false); // a new upload always wins over Restore default / Remove
       showChosen(file);

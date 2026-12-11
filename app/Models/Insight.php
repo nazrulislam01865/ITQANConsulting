@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\MediaUrl;
+use App\Support\StoryText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -20,6 +21,7 @@ class Insight extends Model
         'excerpt',
         'body',
         'image_path',
+        'banner_image_path',
         'default_image_path',
         'is_featured',
         'is_active',
@@ -65,29 +67,35 @@ class Insight extends Model
         return MediaUrl::for($this->default_image_path);
     }
 
-    /**
-     * The body is plain text: a line starting with "## " is a heading,
-     * every other non-empty line is a paragraph.
-     *
-     * @return array<int,array{type:string,text:string}>
-     */
-    public function bodyBlocks(): array
+    /** The banner uploaded for the story page, if any. */
+    public function bannerImageUrl(): ?string
     {
-        $lines = preg_split('/\r\n|\r|\n/', (string) $this->body) ?: [];
-        $blocks = [];
+        return MediaUrl::for($this->banner_image_path);
+    }
 
-        foreach ($lines as $line) {
-            $line = trim($line);
+    /**
+     * The picture at the top of the story page: the banner, else the card
+     * image. Never stretched: the banner is shown at its own 2:1 shape and the
+     * card image at its own shape.
+     *
+     * @return array{url:string,is_banner:bool}
+     */
+    public function storyPageImage(): array
+    {
+        $banner = $this->bannerImageUrl();
 
-            if ($line === '') {
-                continue;
-            }
+        return $banner
+            ? ['url' => $banner, 'is_banner' => true]
+            : ['url' => $this->imageUrl(), 'is_banner' => false];
+    }
 
-            $blocks[] = str_starts_with($line, '## ')
-                ? ['type' => 'heading', 'text' => trim(substr($line, 3))]
-                : ['type' => 'paragraph', 'text' => $line];
-        }
-
-        return $blocks;
+    /**
+     * The story text as safe HTML (see App\Support\StoryText).
+     *
+     * @param (callable(string):string)|null $text  changes the words only, for example to local digits
+     */
+    public function bodyHtml(?callable $text = null, bool $display = true): string
+    {
+        return StoryText::toHtml($this->body, $text, $display);
     }
 }

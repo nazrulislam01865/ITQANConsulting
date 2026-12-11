@@ -4,6 +4,8 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Admin\Concerns\FriendlyUploadMessages;
 use App\Models\Insight;
+use App\Rules\ImageRatio;
+use App\Support\StoryText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -23,6 +25,8 @@ class InsightRequest extends FormRequest
 
         $this->merge([
             'slug' => Str::slug($slug !== '' ? $slug : (string) $this->input('title')),
+            // The editor sends HTML; it is kept as clean story lines (App\Support\StoryText).
+            'body' => StoryText::normalise($this->input('body')),
             'is_featured' => $this->boolean('is_featured'),
             'is_active' => $this->boolean('is_active'),
         ]);
@@ -41,9 +45,13 @@ class InsightRequest extends FormRequest
             'reading_minutes' => ['nullable', 'integer', 'min:1', 'max:120'],
             'excerpt' => ['nullable', 'string', 'max:600'],
             'body' => ['nullable', 'string', 'max:30000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $this->maxUploadKb],
-            // "Remove image" tick box. A new upload in the same save wins.
+            // Card image (lists): 1600 x 1000, ratio 8:5.
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $this->maxUploadKb, new ImageRatio(1600, 1000, 'card image', '8:5')],
+            // Banner (story page): 1600 x 800, ratio 2:1. Optional.
+            'banner_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:' . $this->maxUploadKb, new ImageRatio(1600, 800, 'banner image', '2:1')],
+            // "Remove image" tick boxes. A new upload in the same save wins.
             'remove_image' => ['nullable', 'boolean'],
+            'remove_banner_image' => ['nullable', 'boolean'],
             'published_on' => ['nullable', 'date'],
             'is_featured' => ['boolean'],
             'is_active' => ['boolean'],
@@ -53,6 +61,6 @@ class InsightRequest extends FormRequest
     /** @return array<string,string> */
     public function messages(): array
     {
-        return $this->uploadMessages(['image' => 'story image']);
+        return $this->uploadMessages(['image' => 'card image', 'banner_image' => 'banner image']);
     }
 }

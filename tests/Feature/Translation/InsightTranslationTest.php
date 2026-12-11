@@ -109,4 +109,29 @@ class InsightTranslationTest extends TranslationTestCase
         $this->assertNotSame([], $validator->problems($source, "ভূমিকা।\nছোট থেকে শুরু", 'lines', 'bn'));
         $this->assertNotSame([], $validator->problems($source, "## ভূমিকা।\n## ছোট থেকে শুরু", 'lines', 'bn'));
     }
+
+    public function test_rich_story_text_keeps_its_lists_quotes_and_formatting_when_translated(): void
+    {
+        $validator = app(TranslationValidator::class);
+        $source = "## Why\nSome <strong>bold</strong> words with a <a href=\"https://example.com/a\">link</a>.\n- First point\n1. Step one\n> A quote";
+
+        $this->assertSame([], $validator->problems(
+            $source,
+            "## কেন\nকিছু <strong>গুরুত্বপূর্ণ</strong> শব্দ এবং একটি <a href=\"https://example.com/a\">লিংক</a>।\n- প্রথম বিষয়\n1. প্রথম ধাপ\n> একটি উদ্ধৃতি",
+            'lines',
+            'bn'
+        ));
+
+        // A bullet turned into a paragraph, or a changed link, is caught.
+        $this->assertNotSame([], $validator->problems($source, "## কেন\nকিছু <strong>গুরুত্বপূর্ণ</strong> শব্দ এবং একটি <a href=\"https://example.com/a\">লিংক</a>।\nপ্রথম বিষয়\n1. প্রথম ধাপ\n> একটি উদ্ধৃতি", 'lines', 'bn'));
+        $this->assertNotSame([], $validator->problems($source, "## কেন\nকিছু <strong>গুরুত্বপূর্ণ</strong> শব্দ এবং একটি <a href=\"https://evil.example\">লিংক</a>।\n- প্রথম বিষয়\n1. প্রথম ধাপ\n> একটি উদ্ধৃতি", 'lines', 'bn'));
+
+        // The demo translator keeps every mark too, and the page shows the translated list.
+        $story = $this->story(['body' => "Intro.\n- First point\n> A quote"]);
+        Language::query()->where('code', 'bn')->update(['is_public' => true]);
+
+        $this->get('/bn/insights/' . $story->slug)->assertOk()
+            ->assertSee('<ul><li>[বাংলা ডেমো] First point</li></ul>', false)
+            ->assertSee('<blockquote><p>[বাংলা ডেমো] A quote</p></blockquote>', false);
+    }
 }

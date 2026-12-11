@@ -9,7 +9,7 @@ namespace Itqan\TranslationEngine;
 class TranslationValidator
 {
     /** Tags the site allows in headings and text. */
-    private const ALLOWED_TAGS = ['br', 'span', 'strong', 'b', 'em', 'i'];
+    private const ALLOWED_TAGS = ['br', 'span', 'strong', 'b', 'em', 'i', 'u', 'a'];
 
     /** @return list<string> */
     public function problems(string $source, string $value, string $format, string $locale): array
@@ -55,10 +55,13 @@ class TranslationValidator
                     }
                 }
             } else {
-                // Story text: a heading line starts with "## " and must stay a heading.
+                // Story text: a line may start with a mark ("## " or "### " heading, "- " bullet,
+                // "1. " numbered item, "> " quote). The translation keeps each line's mark.
                 foreach ($sourceLines as $i => $line) {
-                    if (str_starts_with(ltrim($line), '## ') !== str_starts_with(ltrim($valueLines[$i]), '## ')) {
-                        $problems[] = 'Line ' . ($i + 1) . ' must ' . (str_starts_with(ltrim($line), '## ') ? 'keep' : 'not have') . ' the "## " heading mark, like the English.';
+                    $mark = $this->lineMark($line);
+
+                    if ($mark !== $this->lineMark($valueLines[$i])) {
+                        $problems[] = 'Line ' . ($i + 1) . ($mark !== '' ? ' must keep the "' . $mark . '" mark at its start, like the English.' : ' must not start with a heading, list or quote mark, like the English.');
                         break;
                     }
                 }
@@ -70,7 +73,7 @@ class TranslationValidator
         }
 
         if ($this->hasUnsafeHtml($value)) {
-            $problems[] = 'It contains HTML that is not allowed. Only <br>, <em>, <strong>, <b>, <i> and <span> may be used.';
+            $problems[] = 'It contains HTML that is not allowed. Only <br>, <em>, <strong>, <b>, <i>, <u>, <a> and <span> may be used.';
         }
 
         foreach ($this->urls($source) as $url) {
@@ -90,6 +93,16 @@ class TranslationValidator
     private function lines(string $text): array
     {
         return array_values(array_filter(array_map('trim', explode("\n", $text)), fn ($l) => $l !== ''));
+    }
+
+    /** The mark a story line starts with: "## ", "### ", "- ", "1. " (any number) or "> "; "" for a paragraph. */
+    private function lineMark(string $line): string
+    {
+        if (! preg_match('/^\s*(#{2,3} |- |> |\d+\. )/', $line, $m)) {
+            return '';
+        }
+
+        return preg_match('/^\d+\. $/', $m[1]) ? '1. ' : $m[1];
     }
 
     /** @return list<string> opening tag names, sorted */
