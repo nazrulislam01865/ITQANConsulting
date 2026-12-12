@@ -30,6 +30,21 @@ return [
         'home' => '/admin',
     ],
 
+    // Standard site-wide animations (Admin > Event themes > Motion). Selectors are this website's own.
+    'motion' => [
+        'effects' => [
+            'header_shadow' => ['label' => 'Header shadow on scroll', 'group' => 'Header', 'kind' => 'scroll-shadow', 'targets' => '.header', 'help' => 'A soft shadow appears under the header once the page is scrolled.'],
+            'header_link_underline' => ['label' => 'Header link underline', 'group' => 'Header', 'kind' => 'underline', 'targets' => '.top-link > span', 'help' => 'A line draws under the top links (product, Insights) on hover.'],
+            'logo_grow' => ['label' => 'Logo grows on hover', 'group' => 'Header', 'kind' => 'grow', 'targets' => '.brand-with-pronunciation .brand'],
+            'reading_bar' => ['label' => 'Reading progress bar', 'group' => 'Page', 'kind' => 'progress', 'targets' => 'html', 'help' => 'A thin line at the very top fills as the page is scrolled.'],
+            'button_shine' => ['label' => 'Button sheen on hover', 'group' => 'Buttons', 'kind' => 'shine', 'targets' => '.button'],
+            'footer_reveal' => ['label' => 'Footer columns rise into view', 'group' => 'Footer', 'kind' => 'reveal', 'targets' => '.footer-columns > *'],
+            'footer_link_underline' => ['label' => 'Footer link underline', 'group' => 'Footer', 'kind' => 'underline', 'targets' => '.footer-column a, .footer-bottom a'],
+            'footer_link_slide' => ['label' => 'Footer links slide on hover', 'group' => 'Footer', 'kind' => 'slide', 'targets' => '.footer-column a', 'default' => false, 'help' => 'Use this instead of the underline if you prefer a slide.'],
+            'footer_social_grow' => ['label' => 'Social icons grow on hover', 'group' => 'Footer', 'kind' => 'grow', 'targets' => '.footer-socials .social-link'],
+        ],
+    ],
+
     'areas' => [
         /* Buttons -------------------------------------------------------- */
         'button' => [

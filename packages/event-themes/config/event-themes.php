@@ -98,6 +98,20 @@ return [
     */
     'presets' => [],
 
+    /*
+    | Motion: small standard animations that are not tied to an event. List the
+    | effects this website offers; the admin switches each on or off.
+    |   key => ['label' =>, 'group' =>, 'kind' => underline|slide|grow|shine|reveal|scroll-shadow|progress,
+    |            'targets' => 'css selectors', 'default' => true, 'help' => ...]
+    | Only transform and opacity move, and nothing moves for visitors who ask
+    | their device for less motion.
+    */
+    'motion' => [
+        'enabled' => true,
+        'speed' => 'normal',
+        'effects' => [],
+    ],
+
     'images' => [
         'disk' => 'public',
         'folder' => 'event-themes',

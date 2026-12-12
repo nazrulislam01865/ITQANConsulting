@@ -69,6 +69,9 @@ class EventThemesServiceProvider extends ServiceProvider
             return;
         }
 
+        // The site-wide motion stylesheet (before the event routes, so "motion" is not read as an event).
+        Route::get(trim((string) config('event-themes.css_prefix', 'event-themes'), '/') . '/motion.css', [Http\Controllers\MotionController::class, 'css'])->name('event-themes.motion-css');
+
         // The theme stylesheet: public, no session, cached by the browser (the address changes with every save).
         Route::get(trim((string) config('event-themes.css_prefix', 'event-themes'), '/') . '/{event}.css', Http\Controllers\ThemeCssController::class)
             ->whereNumber('event')

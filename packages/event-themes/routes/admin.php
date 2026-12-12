@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Itqan\EventThemes\Http\Controllers\EventController;
+use Itqan\EventThemes\Http\Controllers\MotionController;
 use Itqan\EventThemes\Http\Controllers\PresetController;
 use Itqan\EventThemes\Http\Controllers\SettingsController;
 
@@ -30,6 +31,9 @@ Route::post('/presets', [PresetController::class, 'store'])->name('presets.store
 Route::get('/presets/{preset}/edit', [PresetController::class, 'edit'])->name('presets.edit');
 Route::put('/presets/{preset}', [PresetController::class, 'update'])->name('presets.update');
 Route::delete('/presets/{preset}', [PresetController::class, 'destroy'])->name('presets.destroy');
+
+Route::get('/motion', [MotionController::class, 'show'])->name('motion');
+Route::put('/motion', [MotionController::class, 'update'])->name('motion.update');
 
 Route::get('/settings', [SettingsController::class, 'show'])->name('settings');
 Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');

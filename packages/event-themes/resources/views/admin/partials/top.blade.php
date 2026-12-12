@@ -5,6 +5,7 @@
   @foreach([
     ['event-themes.events.index', 'Events', request()->routeIs('event-themes.events.*')],
     ['event-themes.presets.index', 'Presets', request()->routeIs('event-themes.presets.*')],
+    ['event-themes.motion', 'Motion', request()->routeIs('event-themes.motion')],
     ['event-themes.settings', 'Settings', request()->routeIs('event-themes.settings')],
   ] as [$route, $label, $active])
     <a href="{{ route($route) }}" @class(['is-active' => $active]) @if($active) aria-current="page" @endif>{{ $label }}</a>

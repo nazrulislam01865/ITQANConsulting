@@ -75,13 +75,14 @@ class EventTheme
     /** For <head>, after the site's own stylesheets: the theme stylesheet, and the bar's "closed before" check. */
     public static function head(): HtmlString
     {
+        $html = self::motionLink();
         $event = self::current();
 
         if (! $event) {
-            return new HtmlString('');
+            return new HtmlString($html);
         }
 
-        $html = '<link rel="stylesheet" href="' . e(route('event-themes.css', ['event' => $event->id, 'v' => $event->version()])) . '">';
+        $html .= '<link rel="stylesheet" href="' . e(route('event-themes.css', ['event' => $event->id, 'v' => $event->version()])) . '">';
 
         if (self::hasBar() && $event->bar_dismissible) {
             // Before the first paint, so a closed bar never flashes and the page does not jump.
@@ -89,6 +90,14 @@ class EventTheme
         }
 
         return new HtmlString($html);
+    }
+
+    /** The site-wide motion stylesheet, when any effect is on (Admin > Event themes > Motion). */
+    private static function motionLink(): string
+    {
+        $sheet = app(Motion::class)->sheet();
+
+        return $sheet ? '<link rel="stylesheet" href="' . e(route('event-themes.motion-css', ['v' => $sheet['version']])) . '">' : '';
     }
 
     /** The greeting bar (and, for an admin previewing, the preview note). */

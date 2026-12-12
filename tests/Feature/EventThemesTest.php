@@ -158,7 +158,7 @@ class EventThemesTest extends TestCase
 
     public function test_the_home_page_shows_the_live_event_and_nothing_otherwise(): void
     {
-        $this->get('/')->assertOk()->assertDontSee('data-event-theme', false)->assertDontSee('event-themes/', false);
+        $this->get('/')->assertOk()->assertDontSee('data-event-theme', false)->assertDontSee('event-themes/1.css', false);
 
         $preset = ThemePreset::query()->create(['key' => 'ramadan', 'name' => 'Ramadan', 'values' => ['colors' => ['bar' => ['background' => '#3a2b1b']]]]);
         $event = $this->event('2027-02-08 18:00', '2027-03-10 06:00', ['preset_id' => $preset->id, 'link_url' => '/#contact', 'link_label' => 'Talk to us']);
@@ -288,6 +288,37 @@ class EventThemesTest extends TestCase
         $this->assertSame('Ramadan 2027', $copy->name);
         $this->assertFalse($copy->is_enabled);
         $this->assertSame('2027-02-18 18:00', $copy->localStart()->format('Y-m-d H:i'));
+    }
+
+    public function test_motion_is_on_by_default_and_the_admin_can_switch_effects_off(): void
+    {
+        $page = $this->get('/')->assertOk();
+        $page->assertSee('/event-themes/motion.css?v=', false);
+
+        $css = $this->get(route('event-themes.motion-css'));
+        $css->assertOk()->assertHeader('Content-Type', 'text/css; charset=UTF-8');
+        $sheet = $css->getContent();
+        // Inside the reduced-motion media query, with the scroll effects behind @supports.
+        $this->assertStringStartsWith('/* Motion', $sheet);
+        $this->assertStringContainsString('@media (prefers-reduced-motion: no-preference)', $sheet);
+        $this->assertStringContainsString('@supports (animation-timeline: view())', $sheet);
+        $this->assertStringContainsString('.footer-column a:hover, .footer-bottom a:hover', $sheet);
+        // Off by default in the config: the slide, so it is not in the sheet.
+        $this->assertStringNotContainsString('translate: 5px 0', $sheet);
+
+        $this->admin()->put(route('event-themes.motion.update'), ['effects' => ['footer_link_slide'], 'speed' => 'slow'])->assertRedirect();
+
+        $sheet = $this->get(route('event-themes.motion-css'))->getContent();
+        $this->assertStringContainsString('translate: 5px 0', $sheet);
+        $this->assertStringContainsString('--motion-speed: .55s', $sheet);
+        $this->assertStringNotContainsString('event-themes-reveal', $sheet);
+
+        // Everything off: no stylesheet and no link on the page.
+        $this->admin()->put(route('event-themes.motion.update'), ['speed' => 'normal'])->assertRedirect();
+        $this->get(route('event-themes.motion-css'))->assertNotFound();
+        $this->get('/')->assertDontSee('motion.css', false);
+
+        $this->admin()->get(route('event-themes.motion'))->assertOk()->assertSee('Footer columns rise into view');
     }
 
     public function test_the_module_works_with_another_websites_areas(): void
