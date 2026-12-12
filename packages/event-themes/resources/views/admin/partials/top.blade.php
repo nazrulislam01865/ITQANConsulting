@@ -16,7 +16,12 @@
   <div class="et-note et-note-ok" role="status">{{ session('event_status') }}</div>
 @endif
 @if(session('event_error'))
-  <div class="et-note et-note-bad" role="alert">{{ session('event_error') }}</div>
+  <div class="et-note et-note-bad" role="alert">
+    {{ session('event_error') }}
+    @if(session('event_link'))
+      <p style="margin: 10px 0 0"><a class="btn small" href="{{ session('event_link')['url'] }}">{{ session('event_link')['label'] }}</a></p>
+    @endif
+  </div>
 @endif
 @if($errors->any())
   <div class="et-note et-note-bad" role="alert">

@@ -37,6 +37,7 @@ class EventController extends Controller
             'paused' => ThemeSetting::paused(),
             'live' => $this->resolver->live(),
             'now' => CarbonImmutable::now(),
+            'waiting' => $this->waitingNote(),
         ]);
     }
 
@@ -96,7 +97,12 @@ class EventController extends Controller
     {
         if (! $event->is_enabled) {
             if ($clash = $this->clash($event, $event->starts_at, $event->ends_at)) {
-                return back()->with('event_error', "“{$event->name}” overlaps with “{$clash->name}”. Change the dates of one of them first.");
+                // It switches on by itself once the other one is turned off (see below).
+                $this->setWaiting(['event' => $event->getKey(), 'blocked_by' => $clash->getKey()]);
+
+                return back()
+                    ->with('event_error', "“{$event->name}” can’t switch on while “{$clash->name}” is on. Turn that one off, and “{$event->name}” will switch on by itself.")
+                    ->with('event_link', ['url' => route('event-themes.events.index') . '#event-' . $clash->getKey(), 'label' => 'Go to “' . $clash->name . '”']);
             }
 
             if ($this->contrast->problems($event) && ! $event->contrast_confirmed_at) {
@@ -106,9 +112,22 @@ class EventController extends Controller
 
         $event->is_enabled = ! $event->is_enabled;
         $event->save();
+
+        $next = null;
+
+        if (! $event->is_enabled) {
+            $next = $this->switchOnWaiting($event);
+        }
+
         $this->resolver->forget();
 
-        return back()->with('event_status', $event->is_enabled ? "“{$event->name}” is switched on." : "“{$event->name}” is switched off. The normal design shows again.");
+        $message = $event->is_enabled ? "“{$event->name}” is switched on." : "“{$event->name}” is switched off. The normal design shows again.";
+
+        if ($next) {
+            $message .= " “{$next->name}” was waiting for it, so it is now switched on.";
+        }
+
+        return back()->with('event_status', $message);
     }
 
     /** Moves the end by a day (moon sighting can move Eid by a day). */
@@ -263,6 +282,72 @@ class EventController extends Controller
     private function colorsOnly(Request $request): Request
     {
         return new Request(['colors' => (array) $request->input('colors', [])]);
+    }
+
+    /** The event waiting to switch on, and the one it waits for: ['event' => id, 'blocked_by' => id], or null. */
+    private function waiting(): ?array
+    {
+        $waiting = json_decode((string) ThemeSetting::value('waiting', ''), true);
+
+        return is_array($waiting) && isset($waiting['event'], $waiting['blocked_by']) ? $waiting : null;
+    }
+
+    private function setWaiting(?array $waiting): void
+    {
+        ThemeSetting::put('waiting', $waiting ? json_encode($waiting) : '');
+    }
+
+    /** For the events list: "X will switch on when Y is turned off", or null. */
+    private function waitingNote(): ?array
+    {
+        $waiting = $this->waiting();
+        $event = $waiting ? ThemeEvent::query()->find($waiting['event']) : null;
+        $blocker = $waiting ? ThemeEvent::query()->find($waiting['blocked_by']) : null;
+
+        if (! $event || ! $blocker || $event->is_enabled || ! $blocker->is_enabled) {
+            return null;
+        }
+
+        return ['event' => $event->name, 'blocked_by' => $blocker->name];
+    }
+
+    /**
+     * Called when an event is turned off: an event that was waiting for it
+     * switches on now, if nothing else is in its way.
+     */
+    private function switchOnWaiting(ThemeEvent $stopped): ?ThemeEvent
+    {
+        $waiting = $this->waiting();
+
+        if ($waiting && (int) $waiting['event'] === $stopped->getKey()) {
+            $this->setWaiting(null);
+        }
+
+        if (! $waiting || (int) $waiting['blocked_by'] !== $stopped->getKey()) {
+            return null;
+        }
+
+        $this->setWaiting(null);
+        $next = ThemeEvent::query()->find($waiting['event']);
+
+        if (! $next || $next->is_enabled) {
+            return null;
+        }
+
+        if ($clash = $this->clash($next, $next->starts_at, $next->ends_at)) {
+            $this->setWaiting(['event' => $next->getKey(), 'blocked_by' => $clash->getKey()]);
+
+            return null;
+        }
+
+        if ($this->contrast->problems($next) && ! $next->contrast_confirmed_at) {
+            return null;
+        }
+
+        $next->is_enabled = true;
+        $next->save();
+
+        return $next;
     }
 
     private function clash(ThemeEvent $event, CarbonImmutable $start, CarbonImmutable $end): ?ThemeEvent

@@ -263,6 +263,25 @@ class EventThemesTest extends TestCase
         }
     }
 
+    public function test_an_event_blocked_by_another_waits_and_switches_on_when_that_one_is_turned_off(): void
+    {
+        $blocking = $this->event('2027-02-08 18:00', '2027-03-10 06:00', ['name' => 'Ramadan 2027']);
+        $waiting = $this->event('2027-02-20 18:00', '2027-03-20 06:00', ['name' => 'Eid 2027', 'slug' => 'eid-2027', 'is_enabled' => false]);
+
+        // Blocked: a warning with a link to the event that is on.
+        $this->admin()->post(route('event-themes.events.toggle', $waiting))
+            ->assertSessionHas('event_error')
+            ->assertSessionHas('event_link', fn ($link) => str_contains($link['url'], '#event-' . $blocking->id));
+        $this->assertFalse($waiting->fresh()->is_enabled);
+
+        $this->admin()->get(route('event-themes.events.index'))->assertSee('will switch on by itself')->assertSee('id="event-' . $waiting->id . '"', false);
+
+        // Turning the blocking one off switches the waiting one on.
+        $this->admin()->post(route('event-themes.events.toggle', $blocking))->assertSessionHas('event_status');
+        $this->assertFalse($blocking->fresh()->is_enabled);
+        $this->assertTrue($waiting->fresh()->is_enabled);
+    }
+
     public function test_the_admin_screens_open(): void
     {
         app(PresetLoader::class)->load();

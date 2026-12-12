@@ -24,6 +24,10 @@
   <div class="et-note et-note-ok">Showing now: the normal design.</div>
 @endif
 
+@if($waiting)
+  <div class="et-note et-note-warn" role="status">“{{ $waiting['event'] }}” will switch on by itself when “{{ $waiting['blocked_by'] }}” is turned off.</div>
+@endif
+
 @if($events->isEmpty())
   <div class="et-empty">
     <p>No events yet.</p>
@@ -40,7 +44,7 @@
         $swatches = collect([$event->values['colors'] ?? [], $event->preset?->values['colors'] ?? []])
           ->flatMap(fn ($areas) => collect($areas)->flatten())->filter()->unique()->take(6)->values()->all();
       @endphp
-      <li class="et-row">
+      <li class="et-row" id="event-{{ $event->id }}">
         <div>
           <h3><span class="et-state et-state-{{ $status }}">{{ $label }}</span>{{ $event->name }}</h3>
           <p class="et-muted et-small">
