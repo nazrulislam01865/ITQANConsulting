@@ -16,7 +16,7 @@
     <h2>{{ $event->exists ? $event->name : 'New event theme' }}.</h2>
     <p>Start from a preset and change only what you need. An empty box uses the preset’s colour or image, and without one the website’s normal design.</p>
   </div>
-  <a class="btn" href="{{ route('event-themes.events.index') }}">Back to events</a>
+  <a class="btn" href="{{ route('event-themes.events.index') }}">← Back to events</a>
 </div>
 
 @include('event-themes::admin.partials.top')

@@ -10,7 +10,7 @@
     <p>The real website with this event, shown only in your browser for the next {{ (int) config('event-themes.preview.minutes', 120) }} minutes. Visitors still see {{ $event->status() === 'live' ? 'this event' : 'what is scheduled' }}. Check hover, keyboard focus and the reduced-motion setting too.</p>
   </div>
   <div class="button-row">
-    <a class="btn" href="{{ route('event-themes.events.edit', $event) }}">Back to the event</a>
+    <a class="btn" href="{{ route('event-themes.events.edit', $event) }}">← Back to the event</a>
     <form method="POST" action="{{ route('event-themes.preview.stop') }}" style="margin: 0">
       @csrf
       <button class="btn" type="submit">Leave preview</button>

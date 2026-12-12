@@ -72,17 +72,6 @@ class PresetController extends Controller
         return $this->save($request, $preset, $design);
     }
 
-    /** A copy to start a new design from. It shares the same images, which are only removed when no design uses them. */
-    public function copy(ThemePreset $preset): RedirectResponse
-    {
-        $copy = $preset->replicate();
-        $copy->name = Str::limit($preset->name . ' (copy)', 120, '');
-        $copy->key = $this->freeKey($preset->key . '-copy');
-        $copy->save();
-
-        return redirect()->route('event-themes.presets.edit', $copy)->with('event_status', 'Copied. Change the name and colours, then save.');
-    }
-
     public function destroy(ThemePreset $preset): RedirectResponse
     {
         if ($preset->events()->exists()) {
@@ -134,19 +123,5 @@ class PresetController extends Controller
         $note = $this->contrast->problems($preset) ? ' Some text may be hard to read: see the list below.' : '';
 
         return redirect()->route('event-themes.presets.edit', $preset)->with('event_status', 'Preset saved. Events made from it change too, where they have not set their own value.' . $note);
-    }
-
-    /** "ramadan-copy", or "ramadan-copy-2" and so on when that short name is taken. */
-    private function freeKey(string $base): string
-    {
-        $base = Str::limit($base, 50, '');
-        $key = $base;
-        $n = 2;
-
-        while (ThemePreset::query()->where('key', $key)->exists()) {
-            $key = $base . '-' . $n++;
-        }
-
-        return $key;
     }
 }

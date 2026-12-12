@@ -47,10 +47,6 @@
         <div class="button-row">
           <a class="btn small primary" href="{{ route('event-themes.events.create', ['preset' => $preset->id]) }}">Make an event</a>
           <a class="btn small" href="{{ route('event-themes.presets.edit', $preset) }}">Edit</a>
-          <form method="POST" action="{{ route('event-themes.presets.copy', $preset) }}" style="margin: 0">
-            @csrf
-            <button class="btn small" type="submit">Copy</button>
-          </form>
         </div>
       </li>
     @endforeach

@@ -371,26 +371,22 @@ class EventThemesTest extends TestCase
         $this->assertTrue($motion->festiveKindOn('bubbles'));
     }
 
-    public function test_a_preset_can_be_copied_and_the_copy_is_its_own_design(): void
+    public function test_a_preset_used_by_an_event_cannot_be_deleted_but_an_unused_one_can(): void
     {
         app(PresetLoader::class)->load();
-        $original = ThemePreset::query()->where('key', 'christmas')->firstOrFail();
+        $used = ThemePreset::query()->where('key', 'christmas')->firstOrFail();
+        $unused = ThemePreset::query()->where('key', 'eid-ul-fitr')->firstOrFail();
+        $this->event('2027-12-20 18:00', '2027-12-31 06:00', ['preset_id' => $used->id]);
 
-        $this->admin()->post(route('event-themes.presets.copy', $original))->assertRedirect();
-        $copy = ThemePreset::query()->where('key', 'christmas-copy')->firstOrFail();
+        // The delete button is only offered for a preset no event uses.
+        $this->admin()->get(route('event-themes.presets.edit', $used))->assertOk()->assertDontSee('Delete preset');
+        $this->admin()->get(route('event-themes.presets.edit', $unused))->assertOk()->assertSee('Delete preset');
 
-        $this->assertSame('Christmas (copy)', $copy->name);
-        $this->assertSame($original->values['colors'], $copy->values['colors']);
-        $this->assertSame('snow', $copy->values['ambient']);
+        $this->admin()->delete(route('event-themes.presets.destroy', $used))->assertSessionHas('event_error');
+        $this->assertTrue(ThemePreset::query()->whereKey($used->id)->exists());
 
-        // A second copy gets a free short name.
-        $this->admin()->post(route('event-themes.presets.copy', $original))->assertRedirect();
-        $this->assertTrue(ThemePreset::query()->where('key', 'christmas-copy-2')->exists());
-
-        // A preset an event uses cannot be deleted; an unused copy can.
-        $this->admin()->get(route('event-themes.presets.edit', $copy))->assertOk()->assertSee('Delete preset');
-        $this->admin()->delete(route('event-themes.presets.destroy', $copy))->assertRedirect();
-        $this->assertFalse(ThemePreset::query()->where('key', 'christmas-copy')->exists());
+        $this->admin()->delete(route('event-themes.presets.destroy', $unused))->assertRedirect();
+        $this->assertFalse(ThemePreset::query()->whereKey($unused->id)->exists());
     }
 
     public function test_the_module_works_with_another_websites_areas(): void

@@ -9,7 +9,7 @@
     <h2>{{ $preset->exists ? $preset->name . ' preset' : 'New preset' }}.</h2>
     <p>A preset is a starting design. Empty boxes keep the website’s normal design.</p>
   </div>
-  <a class="btn" href="{{ route('event-themes.presets.index') }}">Back to presets</a>
+  <a class="btn" href="{{ route('event-themes.presets.index') }}">← Back to presets</a>
 </div>
 
 @include('event-themes::admin.partials.top')
