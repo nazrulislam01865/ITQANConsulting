@@ -255,7 +255,7 @@ class EventThemesTest extends TestCase
     public function test_the_ready_made_presets_load_with_readable_colours(): void
     {
         $result = app(PresetLoader::class)->load();
-        $this->assertSame(3, $result['added']);
+        $this->assertSame(4, $result['added']);
         $this->assertSame(0, app(PresetLoader::class)->load()['added']);
 
         foreach (ThemePreset::all() as $preset) {
