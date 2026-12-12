@@ -328,6 +328,7 @@ return [
             'description' => 'Deep green and warm gold, with a crescent moon and lanterns.',
             'message' => 'Ramadan Mubarak',
             'icon' => 'moon',
+            'ambient' => 'stars',
             'colors' => [
                 'bar' => ['background' => '#3a2b1b', 'text' => '#f3cb83', 'icon' => '#f3cb83'],
                 'button' => ['fill' => '#f3cb83', 'text' => '#142521', 'hover' => '#ffe3ad'],
@@ -362,6 +363,7 @@ return [
             'description' => 'Bright teal and festive gold.',
             'message' => 'Eid Mubarak',
             'icon' => 'star',
+            'ambient' => 'sparkles',
             'colors' => [
                 'bar' => ['background' => '#0f4c45', 'text' => '#fff4d6', 'icon' => '#f6c453'],
                 'button' => ['fill' => '#f6c453', 'text' => '#08332f', 'hover' => '#ffd97a'],
@@ -386,6 +388,7 @@ return [
             'description' => 'Pine green, berry red and warm gold.',
             'message' => 'Merry Christmas and a happy new year',
             'icon' => 'tree',
+            'ambient' => 'snow',
             'colors' => [
                 'bar' => ['background' => '#7f1d1d', 'text' => '#fff7ed', 'icon' => '#fcd34d'],
                 'button' => ['fill' => '#b91c1c', 'text' => '#ffffff', 'hover' => '#991b1b'],

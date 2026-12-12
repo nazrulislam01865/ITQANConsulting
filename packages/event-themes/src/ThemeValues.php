@@ -81,6 +81,31 @@ class ThemeValues
         return is_string($focus) && preg_match('/^(\d{1,3})% (\d{1,3})%$/', $focus, $m) && $m[1] <= 100 && $m[2] <= 100 ? $focus : null;
     }
 
+    /**
+     * The festive effect's key ("snow", "stars"...), or null for none. An event
+     * value of "none" switches off the preset's effect; an empty value uses the preset's.
+     */
+    public function ambient(): ?string
+    {
+        $value = $this->source->values['ambient'] ?? null;
+
+        if ($value === 'none') {
+            return null;
+        }
+
+        if (is_string($value) && $value !== '') {
+            return $value;
+        }
+
+        if ($this->source instanceof ThemeEvent && $this->source->preset) {
+            $preset = $this->source->preset->values['ambient'] ?? null;
+
+            return is_string($preset) && $preset !== '' && $preset !== 'none' ? $preset : null;
+        }
+
+        return null;
+    }
+
     /** True when the value comes from the event itself, not from its preset. */
     public function isOwn(string $kind, string $area, string $name): bool
     {

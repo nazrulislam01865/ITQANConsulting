@@ -25,6 +25,7 @@ class PresetLoader
             $values = array_filter([
                 'colors' => $this->colors((array) ($preset['colors'] ?? [])),
                 'settings' => (array) ($preset['settings'] ?? []),
+                'ambient' => is_string($preset['ambient'] ?? null) ? $preset['ambient'] : null,
             ]);
 
             $attributes = [

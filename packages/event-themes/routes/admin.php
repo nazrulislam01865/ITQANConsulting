@@ -30,6 +30,7 @@ Route::get('/presets/create', [PresetController::class, 'create'])->name('preset
 Route::post('/presets', [PresetController::class, 'store'])->name('presets.store');
 Route::get('/presets/{preset}/edit', [PresetController::class, 'edit'])->name('presets.edit');
 Route::put('/presets/{preset}', [PresetController::class, 'update'])->name('presets.update');
+Route::post('/presets/{preset}/copy', [PresetController::class, 'copy'])->name('presets.copy');
 Route::delete('/presets/{preset}', [PresetController::class, 'destroy'])->name('presets.destroy');
 
 Route::get('/motion', [MotionController::class, 'show'])->name('motion');

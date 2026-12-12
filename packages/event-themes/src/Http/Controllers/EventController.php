@@ -182,6 +182,7 @@ class EventController extends Controller
             'presets' => ThemePreset::query()->orderBy('name')->get(),
             'groups' => $this->areas->groups(),
             'icons' => (array) config('event-themes.bar.icons', []),
+            'effects' => app(\Itqan\EventThemes\Motion::class)->festiveOptions(),
             'timezone' => ThemeEvent::timezone(),
             'problems' => $event->exists ? $this->contrast->problems($event) : [],
         ]);

@@ -40,6 +40,35 @@
   @endforeach
 
   <section class="et-step">
+    <h3>Festive effects</h3>
+    <p>Snow, stars, petals and sparkles drawn over the page during an event that picks one (set in the preset or the event). Nothing shows for visitors who ask their device for less motion.</p>
+    <label class="et-effect">
+      <input type="checkbox" name="festive_on" value="1" @checked($festive['on'])>
+      <span><strong>Show festive effects</strong><span class="et-muted et-small">Off here means no event shows one, whatever its settings.</span></span>
+    </label>
+    <div class="field" style="max-width: 260px; margin-top: 12px">
+      <label for="festive-density">How many</label>
+      <select id="festive-density" name="festive_density">
+        @foreach($densities as $value => [$label])
+          <option value="{{ $value }}" @selected($festive['density'] === $value)>{{ $label }}</option>
+        @endforeach
+      </select>
+    </div>
+    <p class="et-muted et-small" style="margin-top: 14px">Choose which effects an event can use:</p>
+    @forelse($festiveEffects as $key => $effect)
+      <label class="et-effect">
+        <input type="checkbox" name="festive_kinds[]" value="{{ $key }}" @checked($festive['kinds'][$key] ?? $effect['default'])>
+        <span>
+          <strong>{{ $effect['label'] }}</strong>
+          @if($effect['help'])<span class="et-muted et-small">{{ $effect['help'] }}</span>@endif
+        </span>
+      </label>
+    @empty
+      <p class="et-muted">No festive effects are listed in the config file (event-themes.festive.effects).</p>
+    @endforelse
+  </section>
+
+  <section class="et-step">
     <h3>Speed</h3>
     <p>How quickly the hover effects play. Scroll effects follow the visitor’s scrolling, so they are not affected.</p>
     <div class="field" style="max-width: 260px">

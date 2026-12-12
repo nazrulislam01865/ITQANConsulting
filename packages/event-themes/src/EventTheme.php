@@ -92,6 +92,27 @@ class EventTheme
         return new HtmlString($html);
     }
 
+    /**
+     * The festive effect for this page: a script and the element it reads its
+     * settings from. Empty when no event shows one, or the admin has it off.
+     */
+    public static function ambient(): HtmlString
+    {
+        $kind = self::values()?->ambient();
+        $settings = $kind ? app(Motion::class)->festiveFor($kind) : null;
+
+        if ($settings === null) {
+            return new HtmlString('');
+        }
+
+        $version = substr(md5_file(Motion::ambientScript()) ?: '', 0, 10);
+
+        return new HtmlString(
+            '<div data-event-ambient="' . e(json_encode($settings)) . '" hidden></div>'
+            . '<script src="' . e(route('event-themes.ambient-js', ['v' => $version])) . '" defer></script>'
+        );
+    }
+
     /** The site-wide motion stylesheet, when any effect is on (Admin > Event themes > Motion). */
     private static function motionLink(): string
     {

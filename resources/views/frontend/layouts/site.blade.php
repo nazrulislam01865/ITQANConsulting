@@ -74,5 +74,6 @@
 
   <script src="{{ asset('assets/js/site.js') }}?v={{ config('landing.asset_version') }}" defer></script>
   @stack('scripts')
+  @eventThemeAmbient
 </body>
 </html>

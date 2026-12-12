@@ -47,6 +47,16 @@
           @endforeach
         </select>
       </div>
+      <div class="field">
+        <label for="p-ambient">Falling effect</label>
+        <select id="p-ambient" name="ambient">
+          <option value="">No effect</option>
+          @foreach($effects as $value => $label)
+            <option value="{{ $value }}" @selected(old('ambient', $preset->values['ambient'] ?? '') === $value)>{{ $label }}</option>
+          @endforeach
+        </select>
+        <span class="et-muted et-small">Snow, stars, petals or sparkles drawn over the page during the event. Switched on or off in Motion.</span>
+      </div>
     </div>
   </section>
 
@@ -76,6 +86,18 @@
     <button class="btn primary" type="submit">Save preset</button>
   </div>
 </form>
+
+@if($preset->exists && ! $preset->events()->exists())
+  <section class="et-step">
+    <h3>Delete this preset</h3>
+    <p class="et-muted">Only a preset that no event uses can be deleted. Its images are removed too.</p>
+    <form method="POST" action="{{ route('event-themes.presets.destroy', $preset) }}" onsubmit="return confirm('Delete the {{ e(addslashes($preset->name)) }} preset? This cannot be undone.')">
+      @csrf
+      @method('DELETE')
+      <button class="btn danger" type="submit">Delete preset</button>
+    </form>
+  </section>
+@endif
 
 @include('event-themes::admin.partials.form-script')
 @endsection

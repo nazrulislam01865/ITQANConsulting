@@ -44,6 +44,17 @@
         </select>
       </div>
       <div class="field">
+        <label for="et-ambient">Falling effect</label>
+        <select id="et-ambient" name="ambient">
+          <option value="">Same as the preset</option>
+          <option value="none" @selected(old('ambient', $event->values['ambient'] ?? '') === 'none')>No effect</option>
+          @foreach($effects as $value => $label)
+            <option value="{{ $value }}" @selected(old('ambient', $event->values['ambient'] ?? '') === $value)>{{ $label }}</option>
+          @endforeach
+        </select>
+        <span class="et-muted et-small">Snow, stars, petals or sparkles over the page while the event shows. Switched on or off in Motion.</span>
+      </div>
+      <div class="field">
         <label for="et-start">Starts</label>
         <input id="et-start" type="datetime-local" name="starts_at" value="{{ old('starts_at', $event->starts_at?->setTimezone($timezone)->format($format)) }}" required>
       </div>

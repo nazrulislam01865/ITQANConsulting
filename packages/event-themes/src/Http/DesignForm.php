@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Itqan\EventThemes\Areas;
 use Itqan\EventThemes\Models\ThemeEvent;
+use Itqan\EventThemes\Motion;
 use Itqan\EventThemes\Models\ThemePreset;
 use Itqan\EventThemes\Rules\ImageShape;
 use Itqan\EventThemes\ThemeValues;
@@ -21,7 +22,7 @@ class DesignForm
     /** @var list<string> files no longer used by the record just saved */
     private array $released = [];
 
-    public function __construct(private readonly Areas $areas)
+    public function __construct(private readonly Areas $areas, private readonly Motion $motion)
     {
     }
 
@@ -31,6 +32,9 @@ class DesignForm
         $rules = [];
         $mimes = implode(',', (array) config('event-themes.images.mimes', ['jpg', 'jpeg', 'png', 'webp']));
         $maxKb = max(50, (int) config('event-themes.images.max_kb', 1024));
+
+        // The festive effect: "" (preset's or none), "none" (an event's way to switch the preset's off), or a configured effect.
+        $rules['ambient'] = ['nullable', 'string', 'in:none,' . implode(',', array_keys($this->motion->festiveEffects()))];
 
         foreach ($this->areas->all() as $key => $area) {
             foreach (array_keys($area['colors']) as $role) {
@@ -133,6 +137,12 @@ class DesignForm
             if ($area['art'] && in_array($request->input("settings.$key.art_side"), ThemeValues::SIDES, true)) {
                 $values['settings'][$key]['art_side'] = $request->input("settings.$key.art_side");
             }
+        }
+
+        $ambient = $request->input('ambient');
+
+        if (is_string($ambient) && $ambient !== '') {
+            $values['ambient'] = $ambient;
         }
 
         return array_filter($values);

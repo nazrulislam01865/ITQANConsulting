@@ -21,6 +21,9 @@ class MotionController extends Controller
             'speeds' => Motion::SPEEDS,
             'kinds' => EffectKinds::KINDS,
             'enabled' => (bool) config('event-themes.motion.enabled', true),
+            'festive' => $motion->festive(),
+            'festiveEffects' => $motion->festiveEffects(),
+            'densities' => Motion::DENSITIES,
         ]);
     }
 
@@ -30,9 +33,16 @@ class MotionController extends Controller
             'effects' => ['nullable', 'array'],
             'effects.*' => ['string'],
             'speed' => ['required', 'in:' . implode(',', array_keys(Motion::SPEEDS))],
+            'festive_density' => ['required', 'in:' . implode(',', array_keys(Motion::DENSITIES))],
+            'festive_kinds' => ['nullable', 'array'],
+            'festive_kinds.*' => ['string', 'in:' . implode(',', array_keys($motion->festiveEffects()))],
         ]);
 
-        $motion->save((array) ($data['effects'] ?? []), $data['speed']);
+        $motion->save((array) ($data['effects'] ?? []), $data['speed'], [
+            'on' => $request->boolean('festive_on'),
+            'density' => $data['festive_density'],
+            'kinds' => (array) ($data['festive_kinds'] ?? []),
+        ]);
 
         return back()->with('event_status', 'Motion saved. Open the website and refresh to see it.');
     }

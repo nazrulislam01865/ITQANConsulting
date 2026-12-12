@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Storage;
 use Itqan\EventThemes\Areas;
 use Itqan\EventThemes\Contrast;
 use Itqan\EventThemes\CssGenerator;
+use Itqan\EventThemes\Motion;
 use Itqan\EventThemes\Models\ThemeEvent;
 use Itqan\EventThemes\Models\ThemePreset;
 use Itqan\EventThemes\Models\ThemeSetting;
@@ -306,7 +307,7 @@ class EventThemesTest extends TestCase
         // Off by default in the config: the slide, so it is not in the sheet.
         $this->assertStringNotContainsString('translate: 5px 0', $sheet);
 
-        $this->admin()->put(route('event-themes.motion.update'), ['effects' => ['footer_link_slide'], 'speed' => 'slow'])->assertRedirect();
+        $this->admin()->put(route('event-themes.motion.update'), ['effects' => ['footer_link_slide'], 'speed' => 'slow', 'festive_density' => 'normal'])->assertRedirect();
 
         $sheet = $this->get(route('event-themes.motion-css'))->getContent();
         $this->assertStringContainsString('translate: 5px 0', $sheet);
@@ -314,11 +315,82 @@ class EventThemesTest extends TestCase
         $this->assertStringNotContainsString('event-themes-reveal', $sheet);
 
         // Everything off: no stylesheet and no link on the page.
-        $this->admin()->put(route('event-themes.motion.update'), ['speed' => 'normal'])->assertRedirect();
+        $this->admin()->put(route('event-themes.motion.update'), ['speed' => 'normal', 'festive_density' => 'normal'])->assertRedirect();
         $this->get(route('event-themes.motion-css'))->assertNotFound();
         $this->get('/')->assertDontSee('motion.css', false);
 
         $this->admin()->get(route('event-themes.motion'))->assertOk()->assertSee('Footer columns rise into view');
+    }
+
+    public function test_a_festive_effect_shows_during_its_event_and_the_admin_can_turn_it_off(): void
+    {
+        app(PresetLoader::class)->load();
+        $preset = ThemePreset::query()->where('key', 'eid-ul-fitr')->firstOrFail();
+        $this->assertSame('sparkles', $preset->values['ambient']);
+
+        $event = $this->event('2027-02-08 18:00', '2027-03-10 06:00', ['preset_id' => $preset->id]);
+        $this->travelTo(CarbonImmutable::parse('2027-02-20 12:00', 'Asia/Dhaka'));
+        app(ThemeResolver::class)->forget();
+
+        // The event takes the preset's effect; the page loads the script and gives it the settings.
+        $page = $this->get('/')->assertOk();
+        $page->assertSee('data-event-ambient="', false)->assertSee('event-themes/ambient.js', false);
+        $page->assertSee('&quot;shape&quot;:&quot;sparkle&quot;', false);
+        $this->get(route('event-themes.ambient-js', ['v' => 'x']))->assertOk()->assertHeader('Content-Type', 'application/javascript; charset=UTF-8');
+        $this->assertStringContainsString('prefers-reduced-motion', file_get_contents(Motion::ambientScript()), 'the script must respect reduced motion');
+
+        // The event can switch the preset's effect off with "none", and back to the preset's with "".
+        $event->values = ['ambient' => 'none'];
+        $event->save();
+        app(ThemeResolver::class)->forget();
+        $this->get('/')->assertDontSee('data-event-ambient', false);
+
+        $event->values = ['ambient' => ''];
+        $event->save();
+        app(ThemeResolver::class)->forget();
+        $this->get('/')->assertSee('data-event-ambient', false);
+
+        // The admin switches festive effects off for the whole site.
+        $this->admin()->put(route('event-themes.motion.update'), ['speed' => 'normal', 'festive_density' => 'normal'])->assertRedirect();
+        $this->get('/')->assertDontSee('data-event-ambient', false);
+        $this->admin()->get(route('event-themes.motion'))->assertOk()->assertSee('Show festive effects')->assertSee('Gold sparkles');
+    }
+
+    public function test_a_new_festive_effect_is_a_config_entry_and_the_admin_can_switch_one_effect_off(): void
+    {
+        config(['event-themes.festive.effects.bubbles' => ['label' => 'Rising bubbles', 'help' => 'Bubbles rise.', 'shape' => 'dot', 'count' => 10, 'colors' => ['#9fdcff'], 'size' => [2, 4], 'speed' => [0.2, 0.5]]]);
+
+        $this->admin()->get(route('event-themes.motion'))->assertOk()->assertSee('Rising bubbles');
+
+        $this->admin()->put(route('event-themes.motion.update'), ['speed' => 'normal', 'festive_on' => '1', 'festive_density' => 'normal', 'festive_kinds' => ['snow', 'stars', 'petals', 'bubbles']])->assertRedirect();
+
+        $motion = app(Motion::class);
+        $this->assertArrayNotHasKey('sparkles', $motion->festiveOptions());
+        $this->assertArrayHasKey('bubbles', $motion->festiveOptions());
+        $this->assertFalse($motion->festiveKindOn('sparkles'));
+        $this->assertTrue($motion->festiveKindOn('bubbles'));
+    }
+
+    public function test_a_preset_can_be_copied_and_the_copy_is_its_own_design(): void
+    {
+        app(PresetLoader::class)->load();
+        $original = ThemePreset::query()->where('key', 'christmas')->firstOrFail();
+
+        $this->admin()->post(route('event-themes.presets.copy', $original))->assertRedirect();
+        $copy = ThemePreset::query()->where('key', 'christmas-copy')->firstOrFail();
+
+        $this->assertSame('Christmas (copy)', $copy->name);
+        $this->assertSame($original->values['colors'], $copy->values['colors']);
+        $this->assertSame('snow', $copy->values['ambient']);
+
+        // A second copy gets a free short name.
+        $this->admin()->post(route('event-themes.presets.copy', $original))->assertRedirect();
+        $this->assertTrue(ThemePreset::query()->where('key', 'christmas-copy-2')->exists());
+
+        // A preset an event uses cannot be deleted; an unused copy can.
+        $this->admin()->get(route('event-themes.presets.edit', $copy))->assertOk()->assertSee('Delete preset');
+        $this->admin()->delete(route('event-themes.presets.destroy', $copy))->assertRedirect();
+        $this->assertFalse(ThemePreset::query()->where('key', 'christmas-copy')->exists());
     }
 
     public function test_the_module_works_with_another_websites_areas(): void

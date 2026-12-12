@@ -112,6 +112,27 @@ return [
         'effects' => [],
     ],
 
+    /*
+    | Festive effects: falling or twinkling decorations drawn over the page
+    | during an event (a preset or event picks one). Each effect is only
+    | settings: its shape, colours, how many, size and speed. A new effect is
+    | a new entry here; shapes: dot, flake, star, petal, sparkle.
+    |   'count' is for a 1280 px wide screen; visitors on phones see fewer.
+    |   'size' and 'speed' are [min, max]; speed 1 is about 40 px a second.
+    | Visitors who ask their device for less motion see no festive effect.
+    | The admin turns the whole set, or each effect, off in Motion.
+    */
+    'festive' => [
+        'enabled' => true,
+        'density' => 'normal',
+        'effects' => [
+            'snow' => ['label' => 'Snowfall', 'help' => 'Soft white flakes drift down. Winter and Christmas.', 'shape' => 'flake', 'count' => 70, 'colors' => ['#ffffff', '#eaf6ff'], 'size' => [2, 5], 'speed' => [0.4, 1.1], 'sway' => true],
+            'stars' => ['label' => 'Starry sky', 'help' => 'Small stars twinkle in place. Ramadan nights.', 'shape' => 'star', 'count' => 60, 'colors' => ['#fff6d5', '#cfe9ff', '#ffffff'], 'size' => [1.5, 3.5], 'speed' => [0, 0.05], 'twinkle' => true],
+            'petals' => ['label' => 'Falling petals', 'help' => 'Soft petals drift, sway and turn. Spring and celebrations.', 'shape' => 'petal', 'count' => 22, 'colors' => ['#f7b6c8', '#ffd6e0', '#f2a0b9'], 'size' => [6, 10], 'speed' => [0.5, 1.0], 'sway' => true, 'spin' => true],
+            'sparkles' => ['label' => 'Gold sparkles', 'help' => 'Gold glints drift and shimmer. Eid celebrations.', 'shape' => 'sparkle', 'count' => 26, 'colors' => ['#f5c95c', '#fff0b3'], 'size' => [4, 8], 'speed' => [0.05, 0.25], 'twinkle' => true],
+        ],
+    ],
+
     'images' => [
         'disk' => 'public',
         'folder' => 'event-themes',

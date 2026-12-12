@@ -44,6 +44,7 @@ class EventThemesServiceProvider extends ServiceProvider
         Blade::directive('eventThemeAttributes', fn () => '<?php echo \\' . EventTheme::class . '::attributes(); ?>');
         Blade::directive('eventThemeHead', fn () => '<?php echo \\' . EventTheme::class . '::head(); ?>');
         Blade::directive('eventThemeBar', fn () => '<?php echo \\' . EventTheme::class . '::bar(); ?>');
+        Blade::directive('eventThemeAmbient', fn () => '<?php echo \\' . EventTheme::class . '::ambient(); ?>');
 
         // A page shown with a preview is never kept by a browser or proxy cache.
         // Added through the HTTP kernel, which keeps the router's groups in step with its own.
@@ -71,6 +72,9 @@ class EventThemesServiceProvider extends ServiceProvider
 
         // The site-wide motion stylesheet (before the event routes, so "motion" is not read as an event).
         Route::get(trim((string) config('event-themes.css_prefix', 'event-themes'), '/') . '/motion.css', [Http\Controllers\MotionController::class, 'css'])->name('event-themes.motion-css');
+
+        // The festive effects script (served with a version in the address, so it can be kept for a year).
+        Route::get(trim((string) config('event-themes.css_prefix', 'event-themes'), '/') . '/ambient.js', [Http\Controllers\AmbientController::class, 'js'])->name('event-themes.ambient-js');
 
         // The theme stylesheet: public, no session, cached by the browser (the address changes with every save).
         Route::get(trim((string) config('event-themes.css_prefix', 'event-themes'), '/') . '/{event}.css', Http\Controllers\ThemeCssController::class)
