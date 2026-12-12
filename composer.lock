@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "032e780bcca9a07a858eea8b6e71eedd",
+    "content-hash": "06e73cde8a07f856df166ec15f45f715",
     "packages": [
         {
             "name": "barryvdh/laravel-dompdf",
@@ -1318,6 +1318,42 @@
                 "proprietary"
             ],
             "description": "One guarded way to call outside APIs from Laravel: time limits, retries with jitter, circuit breaker, monthly budget, call log and alerts (ITQAN API Integration Standard).",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
+            "name": "itqan/event-themes",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/event-themes",
+                "reference": "b483ddcc9163eb071d2189d573d7a865a50bee46"
+            },
+            "require": {
+                "laravel/framework": "^12.0|^13.0",
+                "php": "^8.3"
+            },
+            "suggest": {
+                "itqan/translation-engine": "Translates the greeting bar text into the website's other languages."
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Itqan\\EventThemes\\EventThemesServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Itqan\\EventThemes\\": "src/"
+                }
+            },
+            "license": [
+                "proprietary"
+            ],
+            "description": "Plug-in event themes for Laravel: scheduled seasonal designs (colours, images, greeting bar) built from presets, switched on and off by the clock, configured per project with no project code inside.",
             "transport-options": {
                 "relative": true
             }

@@ -4,7 +4,7 @@
   $pageLocale = \App\Support\SiteLocale::current();
   $isTranslated = \App\Support\SiteLocale::isTranslated();
 @endphp
-<html lang="{{ \App\Support\SiteLocale::htmlLang() }}" dir="{{ \App\Support\SiteLocale::direction() }}"{!! ($typo = $isTranslated ? \App\Support\SiteLocale::typography() : null) ? ' data-typo="' . e($typo['group']) . '"' : '' !!}>
+<html lang="{{ \App\Support\SiteLocale::htmlLang() }}" dir="{{ \App\Support\SiteLocale::direction() }}"{!! ($typo = $isTranslated ? \App\Support\SiteLocale::typography() : null) ? ' data-typo="' . e($typo['group']) . '"' : '' !!}@eventThemeAttributes>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,6 +44,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/site/languages.css') }}?v={{ config('landing.asset_version') }}">
   @endif
   @stack('styles')
+  {{-- Event theme (Admin > Event themes): its stylesheet comes last, and only while an event shows --}}
+  @eventThemeHead
 </head>
 <body id="top">
   <a class="skip" href="#main">@ui('general.skip_to_content')</a>

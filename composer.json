@@ -16,6 +16,10 @@
         {
             "type": "path",
             "url": "packages/translation-engine"
+        },
+        {
+            "type": "path",
+            "url": "packages/event-themes"
         }
     ],
     "require": {
@@ -24,6 +28,7 @@
         "laravel/tinker": "^3.0",
         "barryvdh/laravel-dompdf": "^3.1",
         "itqan/api-gateway": "^1.0",
+        "itqan/event-themes": "^1.0",
         "itqan/translation-engine": "^1.0"
     },
     "require-dev": {

@@ -1,5 +1,15 @@
 <section class="hero">
-  @if(!empty($section['settings']['video']))
+  @php($eventHero = \Itqan\EventThemes\EventTheme::image('hero', 'desktop'))
+  @if($eventHero)
+    {{-- An event theme's picture (Admin > Event themes) replaces the video until the event ends.
+         Phones get the mobile picture when there is one. --}}
+    <picture>
+      @if($eventHeroMobile = \Itqan\EventThemes\EventTheme::image('hero', 'mobile'))
+        <source media="(max-width: 760px)" srcset="{{ $eventHeroMobile }}" width="900" height="1200">
+      @endif
+      <img class="hero-photo hero-event-photo" src="{{ $eventHero }}" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
+    </picture>
+  @elseif(!empty($section['settings']['video']))
     {{-- Video only: no still picture first. It starts loading at once and fades in on its
          first frame (site.js); until then the hero's dark background shows. site.js pauses it
          when it is off screen or the visitor's system asks for less motion. --}}

@@ -21,6 +21,8 @@ return [
     'models' => [
         App\Models\NavigationMenuItem::class,
         App\Models\FooterMenuItem::class,
+        // The greeting bar of event themes (packages/event-themes)
+        Itqan\EventThemes\Models\ThemeEvent::class,
     ],
 
     // Home page sections and items, site settings and Insights stories.
@@ -43,7 +45,7 @@ return [
     ],
 
     'locale' => [
-        'reserved_slugs' => ['admin', 'api', 'login', 'logout', 'storage', 'assets', 'build', 'vendor', 'up', 'insights', 'about', 'services', 'works', 'catalog', 'contact', 'external-guest-map'],
+        'reserved_slugs' => ['admin', 'api', 'login', 'logout', 'storage', 'assets', 'build', 'vendor', 'up', 'insights', 'about', 'services', 'works', 'catalog', 'contact', 'external-guest-map', 'event-themes'],
         'home_route' => 'home.localized',
     ],
 

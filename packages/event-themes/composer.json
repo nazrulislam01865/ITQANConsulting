@@ -1,0 +1,27 @@
+{
+    "name": "itqan/event-themes",
+    "description": "Plug-in event themes for Laravel: scheduled seasonal designs (colours, images, greeting bar) built from presets, switched on and off by the clock, configured per project with no project code inside.",
+    "version": "1.0.0",
+    "type": "library",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^12.0|^13.0"
+    },
+    "suggest": {
+        "itqan/translation-engine": "Translates the greeting bar text into the website's other languages."
+    },
+    "autoload": {
+        "psr-4": {
+            "Itqan\\EventThemes\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Itqan\\EventThemes\\EventThemesServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable"
+}

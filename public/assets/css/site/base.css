@@ -31,7 +31,8 @@ html {
      section row shows, so anchors leave room for that row alone. */
   --header-top: 76px;
   --header-sub: 52px;
-  --header-height: calc(var(--header-top) + var(--header-sub));
+  /* --event-bar-height: the greeting bar of an event theme, when one shows (0 otherwise) */
+  --header-height: calc(var(--event-bar-height, 0px) + var(--header-top) + var(--header-sub));
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-sub) + 10px);
 }

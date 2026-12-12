@@ -15,7 +15,7 @@
   will-change: transform;
   transition: transform var(--speed) var(--ease-out);
 }
-.header.is-compact { transform: translateY(calc(-1 * var(--header-top))); }
+.header.is-compact { transform: translateY(calc(-1 * (var(--header-top) + var(--event-bar-height, 0px)))); }
 
 .nav-top {
   height: var(--header-top);
@@ -221,6 +221,8 @@
 }
 .brand small { display: block; margin-top: 6px; font: 600 .51rem/1 var(--body); letter-spacing: .24em; }
 .brand img { width: 156px; height: 46px; object-fit: contain; object-position: left center; filter: brightness(0) invert(1); }
+/* An event theme's approved logo keeps its own colours */
+.brand img.brand-event-logo { filter: none; }
 .mark {
   display: grid;
   place-items: center;
@@ -332,9 +334,9 @@
   .header-tools {
     display: none;
     position: absolute;
-    inset: var(--header-top) 0 auto;
+    inset: calc(var(--header-top) + var(--event-bar-height, 0px)) 0 auto;
     z-index: 3;
-    max-height: calc(100dvh - var(--header-top));
+    max-height: calc(100dvh - var(--header-top) - var(--event-bar-height, 0px));
     overflow-y: auto;
     flex-direction: column;
     align-items: stretch;

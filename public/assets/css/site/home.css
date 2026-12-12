@@ -23,6 +23,9 @@
 }
 video.hero-photo { object-position: center 48%; opacity: 0; transition: opacity .6s ease; }
 video.hero-photo.is-ready { opacity: 1; }
+/* An event theme's hero picture (hero.blade.php): its focus point is set in Admin > Event themes */
+.hero-event-photo { object-position: var(--ev-hero-desktop-focus, center 45%); }
+@media (max-width: 760px) { .hero-event-photo { object-position: var(--ev-hero-mobile-focus, var(--ev-hero-desktop-focus, center 45%)); } }
 .hero-shade {
   background:
     linear-gradient(90deg, #050713 0%, #050713f0 13%, #050713af 46%, #00102825 100%),

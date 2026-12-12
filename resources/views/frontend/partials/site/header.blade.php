@@ -22,6 +22,8 @@
   $currentLanguage = $languages->firstWhere('code', $pageLocale) ?? $languages->first();
 @endphp
 <header class="header" data-header>
+  {{-- Greeting bar of an event theme (Admin > Event themes); nothing when no event shows --}}
+  @eventThemeBar
   <div class="header-top">
     <div class="wrap nav-top">
       <div class="brand-with-pronunciation">

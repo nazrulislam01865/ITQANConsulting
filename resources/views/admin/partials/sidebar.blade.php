@@ -49,6 +49,8 @@
       @endif
     </a>
 
+    <a class="{{ request()->routeIs('event-themes.*') ? 'active' : '' }}" href="{{ route('event-themes.events.index') }}">Event themes</a>
+
     <p class="sidebar-label">Inbox</p>
     <a class="sidebar-link-count {{ request()->routeIs('admin.contact-submissions.*') ? 'active' : '' }}" href="{{ route('admin.contact-submissions.index') }}">
       <span>Contact messages</span>
