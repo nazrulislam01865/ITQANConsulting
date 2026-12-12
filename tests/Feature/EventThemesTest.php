@@ -279,17 +279,6 @@ class EventThemesTest extends TestCase
         $this->get(route('event-themes.events.index'))->assertRedirect();
     }
 
-    public function test_duplicate_moves_an_ended_event_one_year_on_and_switches_it_off(): void
-    {
-        $event = $this->event('2026-02-18 18:00', '2026-03-20 06:00', ['name' => 'Ramadan 2026']);
-
-        $this->admin()->post(route('event-themes.events.duplicate', $event))->assertRedirect();
-
-        $copy = ThemeEvent::query()->latest('id')->first();
-        $this->assertSame('Ramadan 2027', $copy->name);
-        $this->assertFalse($copy->is_enabled);
-        $this->assertSame('2027-02-18 18:00', $copy->localStart()->format('Y-m-d H:i'));
-    }
 
     public function test_motion_is_on_by_default_and_the_admin_can_switch_effects_off(): void
     {

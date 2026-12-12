@@ -17,7 +17,7 @@ use Itqan\EventThemes\Models\ThemePreset;
 use Itqan\EventThemes\Models\ThemeSetting;
 use Itqan\EventThemes\ThemeResolver;
 
-/** Admin: the scheduled events (list, form, duplicate, turn on or off, move the end, preview). */
+/** Admin: the scheduled events (list, form, turn on or off, move the end, preview). */
 class EventController extends Controller
 {
     public const INPUT_FORMAT = 'Y-m-d\TH:i';
@@ -89,25 +89,6 @@ class EventController extends Controller
         $this->resolver->forget();
 
         return redirect()->route('event-themes.events.index')->with('event_status', "“{$event->name}” was deleted.");
-    }
-
-    /** A copy to reuse next year: switched off, and moved one year on if it has ended. */
-    public function duplicate(ThemeEvent $event): RedirectResponse
-    {
-        $copy = $event->replicate(['contrast_confirmed_at']);
-        $copy->name = Str::limit('Copy of ' . $event->name, 120, '');
-        $copy->is_enabled = false;
-
-        if ($event->ends_at->isPast()) {
-            $copy->starts_at = $event->starts_at->addYear();
-            $copy->ends_at = $event->ends_at->addYear();
-            $copy->name = Str::limit(preg_replace_callback('/\b(20\d\d)\b/', fn ($m) => (string) ((int) $m[1] + 1), $event->name), 120, '');
-        }
-
-        $copy->slug = $this->slug($copy->name);
-        $copy->save();
-
-        return redirect()->route('event-themes.events.edit', $copy)->with('event_status', 'Copied. Check the dates, message and images, then switch it on.');
     }
 
     /** Turn on or off. Turning off brings the normal design back on the next page load. */

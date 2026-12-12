@@ -18,7 +18,6 @@ Route::post('/events', [EventController::class, 'store'])->name('events.store');
 Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
 Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
 Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('events.destroy');
-Route::post('/events/{event}/duplicate', [EventController::class, 'duplicate'])->name('events.duplicate');
 Route::post('/events/{event}/switch', [EventController::class, 'toggle'])->name('events.toggle');
 Route::post('/events/{event}/end', [EventController::class, 'moveEnd'])->name('events.end');
 Route::get('/events/{event}/preview', [EventController::class, 'preview'])->name('events.preview');

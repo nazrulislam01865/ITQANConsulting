@@ -82,10 +82,6 @@
             @csrf
             <button class="btn small {{ $event->is_enabled ? 'danger' : '' }}" type="submit">{{ $event->is_enabled ? 'Turn off' : 'Turn on' }}</button>
           </form>
-          <form method="POST" action="{{ route('event-themes.events.duplicate', $event) }}">
-            @csrf
-            <button class="btn small" type="submit">Duplicate</button>
-          </form>
           <form method="POST" action="{{ route('event-themes.events.destroy', $event) }}" onsubmit="return confirm('Delete “{{ e(addslashes($event->name)) }}”? Its images are deleted too, unless another event or preset uses them.')">
             @csrf
             @method('DELETE')
