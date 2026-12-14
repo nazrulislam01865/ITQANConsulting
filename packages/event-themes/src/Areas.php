@@ -62,6 +62,21 @@ class Areas
         $areas = [];
         $declared = (array) config('event-themes.areas', []);
 
+        if (config('event-themes.banner.enabled', true)) {
+            $desktop = (array) config('event-themes.banner.desktop', []);
+            $mobile = (array) config('event-themes.banner.mobile', []);
+
+            $declared = ['banner' => array_replace_recursive([
+                'label' => 'Event banner',
+                'group' => 'Event banner',
+                'help' => 'A picture across the page, under the header, for this event only. Leave it empty for no banner. It links to the event’s link when one is set.',
+                'images' => [
+                    'desktop' => ['label' => 'Desktop banner', 'width' => (int) ($desktop['width'] ?? 1920), 'height' => (int) ($desktop['height'] ?? 480)],
+                    'mobile' => ['label' => 'Mobile banner', 'width' => (int) ($mobile['width'] ?? 900), 'height' => (int) ($mobile['height'] ?? 600), 'help' => 'Optional. Without it, phones show the desktop banner.'],
+                ],
+            ], (array) ($declared['banner'] ?? []))] + $declared;
+        }
+
         if (config('event-themes.bar.enabled', true)) {
             $declared = ['bar' => array_replace_recursive([
                 'label' => 'Greeting bar',
@@ -99,7 +114,7 @@ class Areas
             $images = [];
 
             foreach ((array) ($area['images'] ?? []) as $slot => $image) {
-                $images[(string) $slot] = array_merge(['label' => ucfirst((string) $slot), 'width' => 1600, 'height' => 900, 'focus' => false, 'help' => null], (array) $image);
+                $images[(string) $slot] = array_merge(['label' => ucfirst((string) $slot), 'width' => 1600, 'height' => 900, 'focus' => false, 'help' => null, 'cover' => null], (array) $image);
             }
 
             $art = null;

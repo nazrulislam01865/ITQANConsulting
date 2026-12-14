@@ -1,0 +1,6 @@
+
+/* Event banner (event-themes::banner): one picture across the page, under the header */
+.event-banner { display: block; width: 100%; margin: 0; padding: 0; line-height: 0; }
+.event-banner a { display: block; }
+.event-banner a:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }
+.event-banner picture, .event-banner img { display: block; width: 100%; height: auto; }

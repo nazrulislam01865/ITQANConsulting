@@ -52,6 +52,9 @@
 
   @include('frontend.partials.site.header')
 
+  {{-- Banner of an event theme (Admin > Event themes); nothing when the event has none --}}
+  @eventThemeBanner
+
   <main id="main">
     @yield('content')
   </main>

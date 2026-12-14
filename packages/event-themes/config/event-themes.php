@@ -55,6 +55,18 @@ return [
     ],
 
     /*
+    | The event banner: one picture of the event's own, across the page under
+    | the header (a sale, a launch, a greeting). It shows only when the event
+    | has a picture, and links to the event's link when it has one. Sizes are
+    | the shapes the admin must upload, so the picture is not cropped or stretched.
+    */
+    'banner' => [
+        'enabled' => true,
+        'desktop' => ['width' => 1920, 'height' => 480],
+        'mobile' => ['width' => 900, 'height' => 600],
+    ],
+
+    /*
     | Page areas. Each key is a stable name (letters, numbers, underscores).
     |
     | 'label'  shown in the admin
@@ -71,6 +83,9 @@ return [
     |   ]
     | 'images' slot => ['label' => ..., 'width' => 1920, 'height' => 1080, 'focus' => true, 'help' => ...]
     |          The site shows these itself (EventTheme::image('hero', 'desktop')).
+    |          With 'cover' => '#services' the module itself fills that section's whole
+    |          background with the picture (cropped to fit, behind the content), and
+    |          the admin gets an "image strength" slider for it.
     | 'art'    one optional decoration drawn by the module behind the area's content:
     |          ['target' => '#services', 'label' => ..., 'width' => 800, 'height' => 800,
     |           'mode' => 'side' (one side, start or end) or 'pattern' (repeated), 'size' => 'min(40%, 520px)']

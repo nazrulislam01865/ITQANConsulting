@@ -48,6 +48,10 @@ class DesignForm
                 if (! empty($image['focus'])) {
                     $rules["settings.$key.{$slot}_focus"] = ['nullable', 'string', 'regex:/^(100|\d{1,2})% (100|\d{1,2})%$/'];
                 }
+
+                if (! empty($image['cover'])) {
+                    $rules["settings.$key.{$slot}_strength"] = ['nullable', 'integer', 'between:0,100'];
+                }
             }
 
             if ($area['strength']) {
@@ -76,6 +80,7 @@ class DesignForm
             foreach ($this->slots($area) as $slot => $image) {
                 $names["images.$key.$slot"] = $area['label'] . ' › ' . $image['label'];
                 $names["settings.$key.{$slot}_focus"] = $area['label'] . ' › ' . $image['label'] . ' focus point';
+                $names["settings.$key.{$slot}_strength"] = $area['label'] . ' › ' . $image['label'] . ' strength';
             }
 
             $names["settings.$key.strength"] = $area['label'] . ' › ' . ($area['strength']['label'] ?? 'strength');
@@ -123,6 +128,12 @@ class DesignForm
 
                 if (! empty($image['focus']) && is_string($focus) && $focus !== '') {
                     $values['settings'][$key][$slot . '_focus'] = $focus;
+                }
+
+                $strength = $request->input("settings.$key.{$slot}_strength");
+
+                if (! empty($image['cover']) && is_numeric($strength)) {
+                    $values['settings'][$key][$slot . '_strength'] = (int) $strength;
                 }
             }
 

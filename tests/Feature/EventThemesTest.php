@@ -233,6 +233,76 @@ class EventThemesTest extends TestCase
         $this->assertNull(ThemeValues::for($event->fresh())->imageUrl('hero', 'desktop'));
     }
 
+    public function test_an_event_can_have_its_own_banner_under_the_header(): void
+    {
+        Storage::fake('public');
+        $event = $this->event('2027-02-08 18:00', '2027-03-10 06:00', ['link_url' => '/#contact', 'link_label' => 'Book a call']);
+        $form = fn (array $extra) => array_merge([
+            'name' => 'Ramadan 2027',
+            'starts_at' => '2027-02-08T18:00',
+            'ends_at' => '2027-03-10T06:00',
+            'is_enabled' => '1',
+        ], $extra);
+
+        $this->travelTo(CarbonImmutable::parse('2027-02-09 12:00', 'Asia/Dhaka'));
+        $this->live();
+        $this->get('/')->assertDontSee('data-event-banner', false);
+
+        // Only the banner's shape is accepted: 1920 × 480 on desktop.
+        $this->admin()->put(route('event-themes.events.update', $event), $form([
+            'images' => ['banner' => ['desktop' => UploadedFile::fake()->image('square.jpg', 800, 800)]],
+        ]))->assertSessionHasErrors('images.banner.desktop');
+
+        $this->admin()->put(route('event-themes.events.update', $event), $form([
+            'images' => ['banner' => [
+                'desktop' => UploadedFile::fake()->image('wide.jpg', 1920, 480),
+                'mobile' => UploadedFile::fake()->image('phone.jpg', 900, 600),
+            ]],
+        ]))->assertSessionHasNoErrors();
+
+        $this->live();
+        $this->get('/')
+            ->assertSee('data-event-banner', false)
+            ->assertSee('<source media="(max-width: 700px)"', false)
+            ->assertSee('href="/#contact"', false);
+    }
+
+    public function test_a_section_background_image_fills_the_whole_section_and_has_its_own_strength(): void
+    {
+        Storage::fake('public');
+        $event = $this->event('2027-02-08 18:00', '2027-03-10 06:00', ['is_enabled' => false]);
+
+        $this->admin()->put(route('event-themes.events.update', $event), [
+            'name' => 'Ramadan 2027',
+            'starts_at' => '2027-02-08T18:00',
+            'ends_at' => '2027-03-10T06:00',
+            'images' => ['services' => ['background' => UploadedFile::fake()->image('services.jpg', 1920, 1080)]],
+            'settings' => ['services' => ['background_strength' => '60', 'background_focus' => '40% 60%']],
+        ])->assertSessionHasNoErrors();
+
+        $css = app(CssGenerator::class)->generate($event->refresh());
+
+        $this->assertStringContainsString('#services::after', $css);
+        $this->assertStringContainsString('40% 60% / cover no-repeat; opacity: 0.6;', $css);
+
+        // The three sections of the request each take a background image; nothing else does.
+        foreach (['services', 'work', 'about'] as $area) {
+            $this->assertNotEmpty(array_filter(app(Areas::class)->find($area)['images'], fn ($image) => ! empty($image['cover'])), $area);
+        }
+    }
+
+    public function test_the_header_logo_zoom_and_the_reading_progress_bar_are_gone(): void
+    {
+        $effects = array_keys(app(Motion::class)->effects());
+
+        $this->assertNotContains('logo_grow', $effects);
+        $this->assertNotContains('reading_bar', $effects);
+
+        $css = (string) (app(Motion::class)->sheet()['css'] ?? '');
+        $this->assertStringNotContainsString('event-themes-progress', $css);
+        $this->assertStringNotContainsString('.brand-with-pronunciation .brand', $css);
+    }
+
     public function test_unreadable_colours_need_a_confirmation_before_switching_on(): void
     {
         $data = [
@@ -413,6 +483,6 @@ class EventThemesTest extends TestCase
         $this->assertStringContainsString('--brand: #123456;', $css);
         $this->assertStringContainsString(':where(html[data-event-theme]) .top, :where(html[data-event-theme]) .top a:hover { background-color: #123456; }', $css);
         $this->assertStringNotContainsString('.header', $css);
-        $this->assertSame(['bar', 'masthead', 'promo'], array_keys(app(Areas::class)->all()));
+        $this->assertSame(['bar', 'banner', 'masthead', 'promo'], array_keys(app(Areas::class)->all()));
     }
 }

@@ -145,6 +145,34 @@ class EventTheme
         }
     }
 
+    /**
+     * The event's banner picture, across the page under the header. Empty when
+     * no event shows, or the event (and its preset) has no banner picture.
+     */
+    public static function banner(): HtmlString
+    {
+        $event = self::current();
+        $desktop = $event && config('event-themes.banner.enabled', true) ? self::image('banner', 'desktop') : null;
+
+        if (! $desktop) {
+            return new HtmlString('');
+        }
+
+        try {
+            return new HtmlString(view('event-themes::components.banner', [
+                'event' => self::translated($event),
+                'desktop' => $desktop,
+                'mobile' => self::image('banner', 'mobile'),
+                'size' => (array) config('event-themes.banner.desktop', []),
+                'mobileSize' => (array) config('event-themes.banner.mobile', []),
+            ])->render());
+        } catch (Throwable $e) {
+            report($e);
+
+            return new HtmlString('');
+        }
+    }
+
     public static function barKey(ThemeEvent $event): string
     {
         return 'event-theme-bar-' . $event->id;

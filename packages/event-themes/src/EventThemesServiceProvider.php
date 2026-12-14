@@ -18,6 +18,7 @@ use Itqan\EventThemes\Http\Middleware\NoStoreWhilePreviewing;
  *   <html ...@eventThemeAttributes>      the event's name and the bar flag on <html>
  *   @eventThemeHead                      in <head>, after the site's own stylesheets
  *   @eventThemeBar                       where the greeting bar goes
+ *   @eventThemeBanner                    where the event banner goes (under the header)
  */
 class EventThemesServiceProvider extends ServiceProvider
 {
@@ -44,6 +45,7 @@ class EventThemesServiceProvider extends ServiceProvider
         Blade::directive('eventThemeAttributes', fn () => '<?php echo \\' . EventTheme::class . '::attributes(); ?>');
         Blade::directive('eventThemeHead', fn () => '<?php echo \\' . EventTheme::class . '::head(); ?>');
         Blade::directive('eventThemeBar', fn () => '<?php echo \\' . EventTheme::class . '::bar(); ?>');
+        Blade::directive('eventThemeBanner', fn () => '<?php echo \\' . EventTheme::class . '::banner(); ?>');
         Blade::directive('eventThemeAmbient', fn () => '<?php echo \\' . EventTheme::class . '::ambient(); ?>');
 
         // A page shown with a preview is never kept by a browser or proxy cache.

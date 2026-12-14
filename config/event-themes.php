@@ -35,8 +35,6 @@ return [
         'effects' => [
             'header_shadow' => ['label' => 'Header shadow on scroll', 'group' => 'Header', 'kind' => 'scroll-shadow', 'targets' => '.header', 'help' => 'A soft shadow appears under the header once the page is scrolled.'],
             'header_link_underline' => ['label' => 'Header link underline', 'group' => 'Header', 'kind' => 'underline', 'targets' => '.top-link > span', 'help' => 'A line draws under the top links (product, Insights) on hover.'],
-            'logo_grow' => ['label' => 'Logo grows on hover', 'group' => 'Header', 'kind' => 'grow', 'targets' => '.brand-with-pronunciation .brand'],
-            'reading_bar' => ['label' => 'Reading progress bar', 'group' => 'Page', 'kind' => 'progress', 'targets' => 'html', 'help' => 'A thin line at the very top fills as the page is scrolled.'],
             'button_shine' => ['label' => 'Button sheen on hover', 'group' => 'Buttons', 'kind' => 'shine', 'targets' => '.button'],
             'footer_reveal' => ['label' => 'Footer columns rise into view', 'group' => 'Footer', 'kind' => 'reveal', 'targets' => '.footer-columns > *'],
             'footer_link_underline' => ['label' => 'Footer link underline', 'group' => 'Footer', 'kind' => 'underline', 'targets' => '.footer-column a, .footer-bottom a'],
@@ -169,6 +167,9 @@ return [
                 'icon_background' => ['label' => 'Icon background', 'default' => '#d7f2ff', 'rules' => ['.service-icon' => 'background']],
                 'icon' => ['label' => 'Icons', 'default' => '#004872', 'rules' => ['.service-icon' => 'color']],
             ],
+            'images' => [
+                'background' => ['label' => 'Background image', 'width' => 1920, 'height' => 1080, 'focus' => true, 'cover' => '#services', 'help' => 'Fills the whole section background, cropped to fit. Cards and text stay on top, so choose a calm picture.'],
+            ],
             'art' => ['target' => '#services', 'label' => 'Pattern beside the cards', 'width' => 800, 'height' => 1200],
         ],
         'products' => [
@@ -192,6 +193,9 @@ return [
                 'border' => ['label' => 'Card borders', 'default' => '#e2e5e5', 'rules' => ['#work .project' => 'border-color']],
                 'category' => ['label' => 'Categories', 'default' => '#005e8b', 'rules' => ['.project-category' => 'color']],
                 'controls' => ['label' => 'Arrow buttons', 'default' => '#08111f', 'rules' => ['#work .carousel-controls button' => 'color, border-color']],
+            ],
+            'images' => [
+                'background' => ['label' => 'Background image', 'width' => 1920, 'height' => 1080, 'focus' => true, 'cover' => '#work', 'help' => 'Fills the whole section background, cropped to fit. Project cards and text stay on top, so choose a calm picture.'],
             ],
             'art' => ['target' => '#work', 'label' => 'Motif around the cards', 'width' => 800, 'height' => 1200],
         ],
@@ -256,6 +260,9 @@ return [
                 'icon' => ['label' => 'Icons', 'default' => '#00658e', 'rules' => ['.about-purpose-icon' => 'color']],
                 'icon_background' => ['label' => 'Icon background', 'default' => '#e5f3fa', 'rules' => ['.about-purpose-icon' => 'background']],
                 'frame' => ['label' => 'Frame around the office photo', 'default' => null, 'rules' => ['.about-photo' => ['box-shadow' => '0 0 0 3px {value}']]],
+            ],
+            'images' => [
+                'background' => ['label' => 'Background image', 'width' => 1920, 'height' => 1080, 'focus' => true, 'cover' => '#about', 'help' => 'Fills the whole section background, cropped to fit. Cards and text stay on top, so choose a calm picture.'],
             ],
         ],
         'journey' => [

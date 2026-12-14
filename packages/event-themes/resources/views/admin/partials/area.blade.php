@@ -71,6 +71,11 @@
                 <span class="et-muted et-small">Across and down, e.g. 70% 40%: this part stays in view when the screen crops the picture.</span>
               </div>
             @endif
+            @if(! empty($image['cover']))
+              <div style="margin-top: 10px">
+                @include('event-themes::admin.partials.strength', ['name' => $slot . '_strength', 'label' => 'Image strength', 'default' => 100])
+              </div>
+            @endif
             @if($image['help'] ?? null)<p class="et-muted et-small" style="margin: 6px 0 0">{{ $image['help'] }}</p>@endif
           </div>
         @endforeach

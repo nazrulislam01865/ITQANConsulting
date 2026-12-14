@@ -52,9 +52,13 @@ class CssGenerator
                 }
             }
 
-            foreach (array_keys($area['images']) as $slot) {
+            foreach ($area['images'] as $slot => $image) {
                 if ($url = $values->imageUrl($key, $slot)) {
                     $variables[Areas::variable($key, $slot)] = self::url($url);
+
+                    if (! empty($image['cover'])) {
+                        array_push($rules, ...$this->cover($where, (string) $image['cover'], self::url($url), $values->focus($key, $slot), $values->strength($key, $slot . '_strength') ?? 100));
+                    }
                 }
 
                 if ($focus = $values->focus($key, $slot)) {
@@ -147,12 +151,29 @@ class CssGenerator
         ];
     }
 
+    /**
+     * A picture that fills the whole background of a section (cropped to fit,
+     * behind the content, which keeps its own backgrounds and colours).
+     *
+     * @return list<string>
+     */
+    private function cover(string $where, string $selector, string $url, ?string $focus, int $strength): array
+    {
+        $targets = array_map(fn ($part) => $where . ' ' . $part, self::split($selector));
+        $pseudo = implode(', ', array_map(fn ($t) => $t . '::after', $targets));
+
+        return [
+            implode(', ', $targets) . ' { position: relative; isolation: isolate; }',
+            $pseudo . ' { content: ""; position: absolute; inset: 0; z-index: -1; background: ' . $url . ' ' . ($focus ?? 'center') . ' / cover no-repeat; opacity: ' . round($strength / 100, 2) . '; pointer-events: none; }',
+        ];
+    }
+
     private function barCss(): string
     {
         $css = (string) file_get_contents(__DIR__ . '/../resources/css/bar.css');
         $height = max(24, min(80, (int) config('event-themes.bar.height', 38)));
 
-        return str_replace('38px', $height . 'px', $css);
+        return str_replace('38px', $height . 'px', $css) . (string) file_get_contents(__DIR__ . '/../resources/css/banner.css');
     }
 
     /** url("...") with the characters that could end it escaped. */
