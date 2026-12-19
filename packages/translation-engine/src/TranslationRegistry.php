@@ -52,6 +52,7 @@ class TranslationRegistry
         }
 
         $providers[] = $this->container->make(PageTextProvider::class);
+        $providers[] = $this->container->make(\Itqan\TranslationEngine\Sources\ScreenTextProvider::class);
 
         return $this->providers = $providers;
     }

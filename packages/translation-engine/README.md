@@ -69,6 +69,22 @@ Tabs and filters replace only the page content instead of reloading. The part th
 
 Only the source language and languages switched on for users can be chosen.
 
+## Whole-page translation (nothing to wrap)
+
+For apps with many screens, turn on `translation.auto` (`TRANSLATION_AUTO=true`). It works the way tools like Weglot work, plus a build-time scan like i18next-parser:
+
+1. **Find the text:** `php artisan translation:scan` reads every Blade template (text between tags, plus `placeholder`, `title`, `alt`, `aria-label` and button values) and every `__()`, `trans()`, `@lang()` and flash message (`->with('status', '…')`) in `app/` and `resources/views`. Each new text becomes a "Screen text" source and is queued for translation. Use `--dry-run` to only list what would be added, and `--prune` to switch off text that has gone. Run it after each deploy, or set `auto.scan_on_schedule`.
+2. **Translate on the server:** the `TranslatePage` middleware, added to the `web` group, replaces each text in the HTML with its published translation. The page arrives already translated, so there's no flash of English and it works without JavaScript. It changes only the text, never the markup, so Alpine (`@click`), Livewire (`wire:`) and components keep working.
+3. **Livewire and JavaScript:** Livewire update responses are translated the same way. A small script added before `</body>` translates text that JavaScript inserts later. It fetches a cached dictionary from `/translation/dictionary/{locale}` and watches the page with a `MutationObserver`.
+
+Numbers are kept apart: "Showing 1 to 25 of 340" and "Showing 26 to 50 of 340" are one text, "Showing {n_a} to {n_b} of {n_c}", translated once.
+
+**Keep something as it is:** add `translate="no"`, `class="notranslate"` or `data-no-translate` to names, codes and user data. Scripts, styles, `textarea`, `pre`, `code` and `svg` are always left alone, and so are the engine's own admin screens.
+
+**Text built at runtime:** with `auto.discover` set to `auth` or `always`, text first seen on a source-language page (and reported by the script after Livewire changes) is added too. The default, `scan`, only adds what the scan finds, so data shown on pages (names, addresses) is never sent to the translator.
+
+**Known limit:** each text node is one piece, so `Click <b>here</b> to start` is three pieces. Write such sentences as one text where wording matters, or use `@ui` for them.
+
 ## Page wording
 
 Fixed template wording lives in one config file (`config/ui_text.php`, set `translation.page_text.config` to `'ui_text'`):

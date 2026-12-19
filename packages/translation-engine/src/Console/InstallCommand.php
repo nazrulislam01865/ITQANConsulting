@@ -74,6 +74,7 @@ class InstallCommand extends Command
         $this->line("  5. Per-user language: set translation.locale.mode to 'user' and add the");
         $this->line("     'translation.user-locale' middleware to the web group.");
         $this->line('  6. Turn it on: TRANSLATION_ENABLED=true, then php artisan config:clear.');
+        $this->line('  7. Whole-page translation (no wrapping): TRANSLATION_AUTO=true, then php artisan translation:scan.');
 
         return self::SUCCESS;
     }

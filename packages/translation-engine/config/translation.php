@@ -89,6 +89,39 @@ return [
         'helper_directive' => 'uit',
     ],
 
+    /*
+    | Whole-page translation ("screen text"): nothing to wrap by hand.
+    | The fixed text of every screen is found by "php artisan translation:scan"
+    | (Blade templates, __() / trans() strings, flash messages), translated in
+    | the background like any field, and swapped into each page on the server
+    | (TranslatePage middleware, added to the web group). Livewire updates are
+    | translated too, and a small script handles text added by JavaScript.
+    | Mark anything that must stay as it is with translate="no", the class
+    | "notranslate" or data-no-translate (names, codes, user data).
+    */
+    'auto' => [
+        'enabled' => (bool) env('TRANSLATION_AUTO', false),
+        // Folders translation:scan reads.
+        'paths' => [resource_path('views'), app_path()],
+        // Also find text while pages are shown in the source language:
+        // 'scan' = never (only translation:scan adds text; safest, no user data),
+        // 'auth' = on pages seen by signed-in users, 'always' = every page.
+        // Text found this way may include data shown on the page (names...):
+        // mark such parts translate="no".
+        'discover' => env('TRANSLATION_AUTO_DISCOVER', 'scan'),
+        // New texts noted per page at most, and the longest text taken.
+        'discover_limit' => 100,
+        'max_length' => 500,
+        // Add the browser script (text added by JavaScript after the page loaded).
+        'script' => true,
+        // Run translation:scan with the five-minute schedule (picks up a deploy).
+        'scan_on_schedule' => false,
+        // Address patterns ($request->is) to leave alone, or to limit it to. The
+        // engine's own admin screens are always left alone.
+        'except' => [],
+        'only' => [],
+    ],
+
     // Field names that are never sent to a translator, even if marked by mistake
     // (personal data and secrets). Matched against the last part of the field name.
     'never_translate_fields' => ['email', 'phone', 'mobile', 'password', 'token', 'secret', 'api_key', 'ip', 'address_line'],

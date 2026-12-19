@@ -40,6 +40,8 @@ class TranslationEngineServiceProvider extends ServiceProvider
         $this->app->scoped(TranslationResolver::class);
         // One per request: the source text changed while saving, for the "what happened to the translations" note.
         $this->app->scoped(TranslationChangeLog::class);
+        // One per request: the screen-text dictionary and the text found on this page.
+        $this->app->scoped(ScreenText\Dictionary::class);
     }
 
     public function boot(): void
@@ -56,6 +58,7 @@ class TranslationEngineServiceProvider extends ServiceProvider
 
         $this->registerAdminRoutes();
         $this->registerUserLocale();
+        $this->registerScreenText();
         $this->registerPageTextDirective();
 
         if ($this->app->runningInConsole()) {
@@ -65,6 +68,7 @@ class TranslationEngineServiceProvider extends ServiceProvider
                 Console\ClearFakeCommand::class,
                 Console\EstimateCommand::class,
                 Console\InstallCommand::class,
+                Console\ScanCommand::class,
                 Console\RetryFailedCommand::class,
                 Console\SharedMemoryCommand::class,
                 Console\StatusCommand::class,
@@ -74,6 +78,10 @@ class TranslationEngineServiceProvider extends ServiceProvider
             // Safety net: queues work that is due but has no job (e.g. after a restart).
             $this->callAfterResolving(Schedule::class, static function (Schedule $schedule): void {
                 $schedule->job(new DispatchPendingTranslations())->everyFiveMinutes()->withoutOverlapping();
+
+                if (config('translation.auto.enabled') && config('translation.auto.scan_on_schedule')) {
+                    $schedule->command('translation:scan')->hourly()->withoutOverlapping();
+                }
             });
         }
 
@@ -103,6 +111,32 @@ class TranslationEngineServiceProvider extends ServiceProvider
             ->prefix(trim((string) config('translation.admin.prefix', 'admin/translations'), '/'))
             ->name('translation-engine.')
             ->group(__DIR__ . '/../routes/admin.php');
+    }
+
+    /**
+     * Whole-page translation (config translation.auto): the page filter in the
+     * web group, and the dictionary / discovery addresses for the browser script.
+     */
+    private function registerScreenText(): void
+    {
+        $router = $this->app['router'];
+        $router->aliasMiddleware('translation.page', Http\Middleware\TranslatePage::class);
+
+        if (config('translation.auto.enabled', false)) {
+            $router->pushMiddlewareToGroup('web', Http\Middleware\TranslatePage::class);
+        }
+
+        // Always there (they answer "not found" while it is off), so route:cache never misses them.
+        if ($this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware('web')->prefix('translation')->name('translation-engine.screen-text.')->group(function (): void {
+            Route::get('dictionary/{locale}', [Http\Controllers\ScreenTextController::class, 'dictionary'])
+                ->where('locale', '[A-Za-z0-9-]+')->middleware('throttle:60,1')->name('dictionary');
+            Route::post('discover', [Http\Controllers\ScreenTextController::class, 'discover'])
+                ->middleware('throttle:20,1')->name('discover');
+        });
     }
 
     /**
