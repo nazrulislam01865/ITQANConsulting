@@ -52,7 +52,17 @@ class TranslationController extends Controller
             'settings' => $this->settingsStatus(),
             'groups' => $this->groups(),
             'board' => $this->board(),
+            // The demo markers of this project's own languages, e.g. “[Français demo]”.
+            'demoMarkers' => $this->demoMarkers(),
         ]);
+    }
+
+    /** “[…]” or “[…]”: the demo markers of the languages turned on, the source excluded. */
+    private function demoMarkers(): string
+    {
+        $markers = array_values(array_diff(\Itqan\TranslationEngine\Providers\FakeTranslationProvider::markers(\Itqan\TranslationEngine\Languages::source()), ['']));
+
+        return $markers === [] ? '“[… demo]”' : implode(' or ', array_map(fn (string $m) => '“' . $m . '”', array_slice($markers, 0, 3)));
     }
 
     /** Data for the short notice board on the overview. */

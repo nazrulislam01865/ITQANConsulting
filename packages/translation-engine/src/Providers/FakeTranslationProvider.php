@@ -6,18 +6,21 @@ use Itqan\TranslationEngine\Contracts\TranslationProvider;
 
 /**
  * Free stand-in translator for trying the workflow. It does not translate:
- * it puts a marker such as "[বাংলা ডেমো]" in front of the English, so demo
+ * it puts a marker such as "[Français demo]" (built from the
+ * language) in front of the original text, so demo
  * text can never be mistaken for a real translation. Its results are saved
  * with provider "fake" and are never reused once a real translator is on.
  */
 class FakeTranslationProvider implements TranslationProvider
 {
-    /** The demo marker of every language of the project. */
-    public static function markers(): array
+    /** The demo marker of every language of the project (optionally leaving one out, e.g. the source). */
+    public static function markers(?string $except = null): array
     {
         $catalogue = app(\Itqan\TranslationEngine\LanguageCatalogue::class);
 
-        return \Itqan\TranslationEngine\Models\Language::query()->get(['code', 'native_name'])
+        return \Itqan\TranslationEngine\Models\Language::query()
+            ->when($except !== null, fn ($query) => $query->where('code', '!=', $except))
+            ->get(['code', 'native_name'])
             ->map(fn ($language) => $catalogue->demoMarker($language->code, $language->native_name))->unique()->values()->all();
     }
 

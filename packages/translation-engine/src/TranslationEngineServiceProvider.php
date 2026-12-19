@@ -50,9 +50,12 @@ class TranslationEngineServiceProvider extends ServiceProvider
         $this->publishes([__DIR__ . '/../config/translation.php' => config_path('translation.php')], 'translation-engine-config');
         $this->publishes([__DIR__ . '/../resources/catalogue/languages.php' => config_path('translation-languages.php')], 'translation-engine-catalogue');
         $this->publishes([__DIR__ . '/../resources/views' => resource_path('views/vendor/translation-engine')], 'translation-engine-views');
+        $this->publishes([__DIR__ . '/../stubs/ui_text.php' => config_path('ui_text.php')], 'translation-engine-ui-text');
+        $this->publishes([__DIR__ . '/../resources/views/layout.blade.php' => resource_path('views/vendor/translation-engine/layout.blade.php')], 'translation-engine-layout');
         $this->publishesMigrations([__DIR__ . '/../database/migrations' => database_path('migrations')], 'translation-engine-migrations');
 
         $this->registerAdminRoutes();
+        $this->registerUserLocale();
         $this->registerPageTextDirective();
 
         if ($this->app->runningInConsole()) {
@@ -61,6 +64,7 @@ class TranslationEngineServiceProvider extends ServiceProvider
                 Console\BackfillCommand::class,
                 Console\ClearFakeCommand::class,
                 Console\EstimateCommand::class,
+                Console\InstallCommand::class,
                 Console\RetryFailedCommand::class,
                 Console\SharedMemoryCommand::class,
                 Console\StatusCommand::class,
@@ -81,6 +85,14 @@ class TranslationEngineServiceProvider extends ServiceProvider
         $this->observeSources();
     }
 
+    /** The engine's neutral admin stylesheet (resources/css/admin.css), for partials/styles. */
+    public static function stylesheet(): string
+    {
+        static $css = null;
+
+        return $css ??= (string) @file_get_contents(__DIR__ . '/../resources/css/admin.css');
+    }
+
     private function registerAdminRoutes(): void
     {
         if (! config('translation.admin.enabled', true) || $this->app->routesAreCached()) {
@@ -93,13 +105,41 @@ class TranslationEngineServiceProvider extends ServiceProvider
             ->group(__DIR__ . '/../routes/admin.php');
     }
 
-    /** @ui('group.name'): fixed page wording in the page's language, escaped. */
+    /**
+     * "user" language mode: the middleware alias "translation.user-locale", and the
+     * route that saves a user's choice (translation-engine.locale.update).
+     */
+    private function registerUserLocale(): void
+    {
+        $this->app['router']->aliasMiddleware('translation.user-locale', Http\Middleware\SetUserLocale::class);
+
+        if (! UserLocale::enabled() || $this->app->routesAreCached()) {
+            return;
+        }
+
+        Route::middleware((array) config('translation.locale.user_middleware', ['web', 'auth']))
+            ->post('translation/locale', [Http\Controllers\UserLocaleController::class, 'update'])
+            ->middleware('throttle:30,1')
+            ->name('translation-engine.locale.update');
+    }
+
+    /**
+     * @ui('group.name'): fixed page wording in the page's language, escaped.
+     * @uit('group', 'Source text'): the same, with the key built from the text and
+     * the text itself shown when the key is missing (Support\Ui::t).
+     */
     private function registerPageTextDirective(): void
     {
         $directive = config('translation.page_text.directive');
 
         if (is_string($directive) && $directive !== '') {
             Blade::directive($directive, fn (string $key) => '<?php echo e(app(\\' . TranslationResolver::class . '::class)->pageText(' . $key . ')); ?>');
+        }
+
+        $helper = config('translation.page_text.helper_directive', 'uit');
+
+        if (is_string($helper) && $helper !== '') {
+            Blade::directive($helper, fn (string $args) => '<?php echo e(\\' . Support\Ui::class . '::t(' . $args . ')); ?>');
         }
     }
 

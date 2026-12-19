@@ -5,6 +5,8 @@
 @section('inline_errors', '1')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 <p><a href="{{ route('translation-engine.languages.index') }}">← Languages</a></p>
 <div class="page-head">
   <div>
@@ -26,4 +28,5 @@
   @include('translation-engine::admin.partials.language-fields', ['language' => $language, 'withCode' => false])
   <p style="margin-top:16px"><button class="btn primary" type="submit">Save</button></p>
 </form>
+</div>
 @endsection

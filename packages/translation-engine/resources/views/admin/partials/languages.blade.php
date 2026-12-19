@@ -1,4 +1,4 @@
-{{-- Bangla | Chinese switch. Each language is reviewed on its own. --}}
+{{-- Language switch (one tab per language). Each language is reviewed on its own. --}}
 @php $counts = $counts ?? []; @endphp
 <div class="tr-langs" role="tablist" aria-label="Language">
   @foreach($languages as $language)

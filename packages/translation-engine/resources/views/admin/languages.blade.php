@@ -5,11 +5,15 @@
 @section('inline_errors', '1')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 <div class="page-head">
   <div>
     <h2>Languages.</h2>
-    <p>Add a language, check what it would cost, translate everything in the background, preview it, then show it to visitors. Every detail comes from a list of languages; you only check it.</p>
+    @if(config('translation.admin.show_help', true))
+    <p>Add a language, check what it would cost, translate everything in the background, preview it, then show it to users. Every detail comes from a list of languages; you only check it.</p>
+    @endif
   </div>
 </div>
 
@@ -53,7 +57,7 @@
   </details>
   <div class="lg-actions">
     <button class="btn primary" type="submit">Add language</button>
-    <span class="help">Nothing is translated or shown to visitors when it is added.</span>
+    <span class="help">Nothing is translated or shown to users when it is added.</span>
   </div>
 </form>
 
@@ -62,7 +66,7 @@
     @php($estimate = $estimates[$language->code] ?? null)
     <li class="tr-row">
       <div>
-        <p class="tr-kicker">{{ $language->code === $source ? 'Original' : ($language->is_public ? 'Shown on the website' : 'Not shown to visitors yet') }}</p>
+        <p class="tr-kicker">{{ $language->code === $source ? 'Original' : ($language->is_public ? 'Shown on the site' : 'Not shown to users yet') }}</p>
         <h3>{{ $language->name }} · <span lang="{{ $language->htmlLang() }}" dir="{{ $language->direction }}">{{ $language->native_name }}</span></h3>
         <ul class="lg-figures tr-meta">
           <li>Code {{ $language->code }}</li>
@@ -87,7 +91,7 @@
               @csrf
               <button class="btn small primary" type="submit" @disabled(! $enabled)>Translate everything</button>
             </form>
-            @if(! $enabled)<span class="help">Translation is switched off in .env.</span>@endif
+            @if(! $enabled)<span class="help">Translation is switched off (Translations › Translator).</span>@endif
           @elseif(($open[$language->code] ?? 0) > 0)
             <span class="tr-state tr-state-outdated">{{ number_format($open[$language->code]) }} {{ $open[$language->code] === 1 ? 'text' : 'texts' }} still to translate</span>
             <form method="POST" action="{{ route('translation-engine.languages.translate-all', $language) }}">
@@ -128,4 +132,5 @@
   })();
 </script>
 @include('translation-engine::admin.partials.live')
+</div>
 @endsection

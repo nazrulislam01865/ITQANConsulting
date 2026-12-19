@@ -42,6 +42,11 @@ return [
         'middleware' => ['web', App\Http\Middleware\EnsureAdminAuthenticated::class, Itqan\TranslationEngine\Http\Middleware\ReportTranslationChanges::class],
         'layout' => 'admin.layouts.app',
         'home' => '/admin',
+        // ITQAN's admin.css styles the screens; tabs swap the layout's .content and
+        // refresh the waiting counts in the left menu.
+        'stylesheet' => false,
+        'content_selector' => '.content',
+        'menu_selector' => '.sidebar-nav',
     ],
 
     'locale' => [

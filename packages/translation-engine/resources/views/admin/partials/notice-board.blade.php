@@ -63,7 +63,7 @@
     @if($compact && $failedTotal > 3)
       <p class="help"><a href="{{ route('translation-engine.translator') }}#api-board-title">See all {{ $failedTotal }} on the Translator page →</a></p>
     @elseif(! $compact && method_exists($failed, 'links'))
-      {{ $failed->links('admin.partials.pagination') }}
+      {{ $failed->links('translation-engine::admin.partials.pagination') }}
     @endif
   @endif
 </section>

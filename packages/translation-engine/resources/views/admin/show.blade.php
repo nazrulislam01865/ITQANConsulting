@@ -3,6 +3,8 @@
 @section('title', 'Translation')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @php
   $language = $languages->firstWhere('code', $locale);
   $state = \Itqan\TranslationEngine\Http\Controllers\TranslationController::state($source, $translation, $suggestion, $lastRequest);
@@ -113,4 +115,5 @@
     <p class="tr-meta">No versions yet.</p>
   @endforelse
 </section>
+</div>
 @endsection

@@ -3,11 +3,16 @@
 @section('title', 'Review translations')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 <div class="page-head">
   <div>
     <h2>Review.</h2>
-    <p>New translations waiting for your choice. Each card shows the section it belongs to. The live translation stays until you choose. Deciding for one language does not change the other.</p>
+    
+    @if(config('translation.admin.show_help', true))
+    <p>New translations waiting for your choice. Each card shows the section it belongs to. The live translation stays until you choose. Deciding for one language does not change the others.</p>
+    @endif
   </div>
 </div>
 
@@ -28,6 +33,7 @@
 @endforelse
 
 @if($suggestions->hasPages())
-  {{ $suggestions->links('admin.partials.pagination') }}
+  {{ $suggestions->links('translation-engine::admin.partials.pagination') }}
 @endif
+</div>
 @endsection

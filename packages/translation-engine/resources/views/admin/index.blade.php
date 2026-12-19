@@ -3,11 +3,15 @@
 @section('title', 'Translations')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 <div class="page-head">
   <div>
     <h2>Translations.</h2>
-    <p>Bangla and Chinese copies of the website's English. English stays the original. Each language is checked and approved on its own, and nothing is shown to visitors until a language is switched on for the website.</p>
+    @if(config('translation.admin.show_help', true))
+    <p>Copies of the site's original text in other languages. The original stays as it is. Each language is checked and approved on its own, and nothing is shown to users until a language is switched on for the site.</p>
+    @endif
   </div>
 </div>
 
@@ -32,7 +36,7 @@
       <dt>Translator</dt>
       <dd>
         @if($settings['driver'] === 'fake')
-          <strong>Demo</strong> <span class="help">Free. It does not translate: it puts “[বাংলা ডেমো]” or “[中文演示]” in front of the English so you can try the workflow.</span>
+          <strong>Demo</strong> <span class="help">Free. It does not translate: it puts a marker such as {{ $demoMarkers ?? '“[… demo]”' }} in front of the original text so you can try the workflow.</span>
         @else
           <strong>{{ ucfirst($settings['driver']) }}</strong>@if($settings['model']) · {{ $settings['model'] }}@endif
         @endif
@@ -96,8 +100,8 @@
           <label class="check-row">
             <input type="hidden" name="is_public" value="0">
             <input type="checkbox" name="is_public" value="1" @checked($language->is_public)
-              onchange="if (this.checked && ! confirm('Show {{ $language->name }} to every visitor? Fields without a published translation stay in English.')) { this.checked = false; return; } this.form.requestSubmit()">
-            <span>Show {{ $language->name }} on the website</span>
+              onchange="if (this.checked && ! confirm('Show {{ $language->name }} to every user? Fields without a published translation stay in English.')) { this.checked = false; return; } this.form.requestSubmit()">
+            <span>Show {{ $language->name }} on the site</span>
           </label>
           <noscript><button class="btn small" type="submit">Save</button></noscript>
         </form>
@@ -119,4 +123,5 @@
 </section>
 </div>
 @include('translation-engine::admin.partials.live')
+</div>
 @endsection

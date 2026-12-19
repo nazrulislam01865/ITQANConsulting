@@ -8,6 +8,12 @@
   window.trSwapReady = true;
 
   const SELECTOR = '.tr-tabs a, .tr-langs a, .tr-filters a';
+  // The part of the page that is swapped: config translation.admin.content_selector,
+  // else the engine's own wrapper (.tr-content), else a layout's .content.
+  const CONTENT = [@json((string) config('translation.admin.content_selector', '.tr-content')), '.tr-content', '.content'].filter(Boolean);
+  // Menu whose counts are refreshed after a swap (config translation.admin.menu_selector); null = none.
+  const MENU = @json(config('translation.admin.menu_selector'));
+  const find = (root) => { for (const s of CONTENT) { const el = root.querySelector(s); if (el) return [el, s]; } return [null, null]; };
   let busy = null;
 
   // Scripts inside the new content (e.g. the glossary check) must run again.
@@ -21,7 +27,7 @@
   };
 
   const swap = async (url, link, push) => {
-    const content = document.querySelector('.content');
+    const [content, contentSelector] = find(document);
     if (!content) { window.location.href = url; return; }
 
     busy?.abort();
@@ -36,14 +42,14 @@
       const response = await fetch(url, { credentials: 'same-origin', signal: busy.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
       if (!response.ok || response.redirected) throw new Error('reload');
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const next = page.querySelector('.content');
+      const next = page.querySelector(contentSelector);
       if (!next) throw new Error('reload');
 
       content.innerHTML = next.innerHTML;
       document.title = page.title;
       // Waiting counts in the left menu stay up to date.
-      const menu = document.querySelector('.sidebar-nav');
-      const nextMenu = page.querySelector('.sidebar-nav');
+      const menu = MENU ? document.querySelector(MENU) : null;
+      const nextMenu = MENU ? page.querySelector(MENU) : null;
       if (menu && nextMenu) {
         const scroll = document.getElementById('admin-sidebar')?.scrollTop;
         menu.querySelectorAll('a[href]').forEach((a, i) => {

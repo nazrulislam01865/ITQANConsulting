@@ -1,5 +1,10 @@
 {{-- Plain page for the engine's admin screens, for projects that do not set
-     config('translation.admin.layout') to their own admin layout. --}}
+     config('translation.admin.layout') to their own admin layout.
+
+     Layout contract (for a project's own layout): it must @yield('title') and
+     @yield('content'), and print @stack('styles') in the head and
+     @stack('scripts') before </body>. The screens bring their own styles
+     (config translation.admin.stylesheet) and wrap themselves in .tr-content. --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,21 +13,16 @@
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>@yield('title', 'Translations') | {{ config('app.name') }}</title>
   <style>
-    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1b2430; background: #f4f6f9; }
-    main { max-width: 1180px; margin: 0 auto; padding: 24px; }
-    a { color: #0b6fb8; }
-    .btn { display: inline-block; padding: 8px 14px; border: 1px solid #c9d3df; border-radius: 8px; background: #fff; color: inherit; text-decoration: none; cursor: pointer; font: inherit; }
-    .btn.primary { background: #0b6fb8; border-color: #0b6fb8; color: #fff; }
-    .btn.small { padding: 4px 10px; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e7ee; text-align: start; vertical-align: top; }
-    input, select, textarea { font: inherit; padding: 6px 8px; border: 1px solid #c9d3df; border-radius: 6px; }
+    body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; color: #1f2937; background: #f3f4f6; }
+    main { max-width: 1180px; margin: 0 auto; padding: 24px 16px; }
   </style>
   @stack('styles')
 </head>
 <body>
   <main>
-    <p><a href="{{ url((string) config('translation.admin.home', '/')) }}">← Back to admin</a></p>
+    @if(filled(config('translation.admin.home')))
+      <p><a href="{{ url((string) config('translation.admin.home')) }}">← Back to admin</a></p>
+    @endif
     @yield('content')
   </main>
   @stack('scripts')

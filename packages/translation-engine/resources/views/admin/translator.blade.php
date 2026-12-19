@@ -3,6 +3,8 @@
 @section('title', 'Translator')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 @php
   $stateClass = match ($state) {
@@ -18,7 +20,9 @@
 <div class="page-head">
   <div>
     <h2>Translator.</h2>
-    <p>The service that writes the Bangla and Chinese translations. Check its health and costs, test the connection, switch it off, and see every problem in one place.</p>
+    @if(config('translation.admin.show_help', true))
+    <p>The service that writes the translations. Check its health and costs, test the connection, switch it off, and see every problem in one place.</p>
+    @endif
   </div>
 </div>
 
@@ -66,7 +70,7 @@
     </div>
     <div>
       <dt>API key</dt>
-      <dd>{{ $env['key_hint'] ? 'Saved on the server (ends ' . $env['key_hint'] . ')' : 'Not set' }}<span class="help">{{ $env['key_source'] === 'admin' ? 'Set in this page. Stored encrypted, never shown.' : ($env['key_source'] === '.env' ? 'From .env on the server. Never shown here.' : 'Add it in the form below.') }}</span></dd>
+      <dd>{{ $env['key_hint'] ? 'Saved on the server (ends ' . $env['key_hint'] . ')' : 'Not set' }}<span class="help">{{ $env['key_source'] === 'admin' ? 'Set in this page. Stored encrypted, never shown.' : ($env['key_source'] === '.env' ? 'From the server settings. Never shown here.' : 'Add it in the form below.') }}</span></dd>
     </div>
     <div>
       <dt>Last success / failure</dt>
@@ -119,7 +123,7 @@
   @csrf
   @method('PUT')
   <h3 id="api-connection-title">Service, model and key</h3>
-  <p class="help">What you save here is used instead of the server's .env file. Leave the key empty to keep the current one.</p>
+  <p class="help">What you save here is used instead of the server's settings. Leave the key empty to keep the current one.</p>
   <div class="form-grid">
     <div class="field">
       <label for="making">Making translations</label>
@@ -141,7 +145,7 @@
       <label for="api_url">Service address</label>
       <input id="api_url" name="api_url" type="url" maxlength="300" value="{{ old('api_url', $env['service'] === 'compatible' ? $env['url'] : '') }}" placeholder="https://api.example.com/v1/chat/completions">
       @error('api_url')<span class="help error">{{ $message }}</span>@enderror
-      <span class="help">Must be https:// and a real website name. The key is sent only to this website.</span>
+      <span class="help">Must be https:// and a real host name. The key is sent only to this host.</span>
     </div>
     <div class="field">
       <label for="model">Model</label>
@@ -236,4 +240,5 @@
     <p class="tr-meta">No changes yet.</p>
   @endforelse
 </section>
+</div>
 @endsection

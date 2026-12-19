@@ -21,9 +21,16 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Start with the words that were in config/translation.php.
+        // Start with the project's words from config('translation.glossary'), if any.
         $now = now();
-        $terms = ['ITQAN', 'ITQAN Consulting', 'PMP®', 'BRAC', 'ERP', 'PMwaypoint', 'pmwaypoint.com', 'WhatsApp', 'LinkedIn', 'Facebook'];
+        $terms = array_values(array_unique(array_filter(array_map(
+            fn ($term) => mb_substr(trim((string) $term), 0, 100),
+            (array) config('translation.glossary', [])
+        ), fn (string $term) => $term !== '')));
+
+        if ($terms === []) {
+            return;
+        }
 
         DB::table('translation_glossary_terms')->insert(array_map(fn (string $term) => [
             'term' => $term,

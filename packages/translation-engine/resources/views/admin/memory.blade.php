@@ -3,17 +3,21 @@
 @section('title', 'Translation memory')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 <div class="page-head">
   <div>
     <h2>Memory.</h2>
+    @if(config('translation.admin.show_help', true))
     <p>Every machine translation is saved here for good, so the same English is never paid for twice, even after a restart or a cleared cache. Switch off an entry that should not be reused; it is kept for the record.</p>
+    @endif
     @php($sharedMemory = app(\Itqan\TranslationEngine\SharedMemory::class))
     <p class="tr-meta">
       @if($sharedMemory->enabled())
         Shared with other projects of the same client (scope “{{ $sharedMemory->scope() }}”): their translations are reused here, and this project's are offered to them. Entries you switch off here are not offered any more.
       @else
-        Kept for this project only. Projects of the same client can share one memory (TRANSLATION_SHARED_MEMORY in .env).
+        Kept for this project only. Projects of the same client can share one memory (translation.memory.shared in the config).
       @endif
     </p>
   </div>
@@ -68,6 +72,7 @@
 @endif
 
 @if($entries->hasPages())
-  {{ $entries->links('admin.partials.pagination') }}
+  {{ $entries->links('translation-engine::admin.partials.pagination') }}
 @endif
+</div>
 @endsection

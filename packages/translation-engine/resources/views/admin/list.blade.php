@@ -3,11 +3,15 @@
 @section('title', 'All translations')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 <div class="page-head">
   <div>
     <h2>All translations.</h2>
-    <p>Every English field of the website with its translation. Open one to edit it, see its history or review a suggestion.</p>
+    @if(config('translation.admin.show_help', true))
+    <p>Every original field of the site with its translations. Open one to edit it, see its history or review a suggestion.</p>
+    @endif
   </div>
 </div>
 
@@ -76,8 +80,9 @@
 @endif
 
 @if($sources->hasPages())
-  {{ $sources->links('admin.partials.pagination') }}
+  {{ $sources->links('translation-engine::admin.partials.pagination') }}
 @endif
 </div>
 @include('translation-engine::admin.partials.live')
+</div>
 @endsection

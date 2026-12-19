@@ -6,11 +6,15 @@
 @section('inline_errors', '1')
 
 @section('content')
+<div class="tr-root tr-content">
+@include('translation-engine::admin.partials.styles')
 @include('translation-engine::admin.partials.back')
 <div class="page-head">
   <div>
     <h2>Glossary.</h2>
+    @if(config('translation.admin.show_help', true))
     <p>Words that are never translated: brand, product and people's names. The translator copies them exactly as written here, and a machine translation that changes one is turned down and tried again. Translations you write by hand are not checked, so you can still choose otherwise.</p>
+    @endif
   </div>
 </div>
 
@@ -114,4 +118,5 @@
   check();
 })();
 </script>
+</div>
 @endsection

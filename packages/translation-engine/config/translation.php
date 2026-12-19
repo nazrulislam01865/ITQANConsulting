@@ -84,6 +84,9 @@ return [
     'page_text' => [
         'config' => null,
         'directive' => 'ui',
+        // @uit('group', 'Text as written'): key built from the text; the text itself
+        // is shown when the key is not in the config. Null = not registered.
+        'helper_directive' => 'uit',
     ],
 
     // Field names that are never sent to a translator, even if marked by mistake
@@ -102,13 +105,36 @@ return [
         'middleware' => ['web', 'auth'],
         // The page layout the screens extend. It must yield 'title' and 'content'.
         'layout' => 'translation-engine::layout',
-        // Where "Back to admin" points (a URL path).
+        // Where "Back to admin" points (a URL path). Null or '' = no back link.
         'home' => '/admin',
+        // Explanatory paragraphs at the top of each screen. False = hidden.
+        'show_help' => true,
+        // The engine's own neutral stylesheet (resources/css/admin.css). It takes its
+        // colours from CSS variables (--brand, --text, --border, --background...) and
+        // inherits the host's font. False = the project styles the screens itself.
+        'stylesheet' => true,
+        // Tabs and filters swap only this part of the page instead of reloading it.
+        // The screens always wrap their output in .tr-content, so the default works
+        // with any layout; a layout's own '.content' also works.
+        'content_selector' => '.tr-content',
+        // Menu whose links (and waiting counts) are refreshed after a swap, e.g.
+        // '.sidebar-nav'. Null = not refreshed.
+        'menu_selector' => null,
     ],
 
     // Public pages in other languages. Language slugs are the first part of the
     // address (/fr, /zh-cn). A slug may not be one of these words.
     'locale' => [
+        // Where the language of a request comes from:
+        // - 'url':  the first part of the address (/fr, /zh-cn). For public sites.
+        // - 'user': the signed-in user's own choice, saved on the user (column below).
+        //   Add the SetUserLocale middleware (alias "translation.user-locale") to the
+        //   web group and post the choice to route('translation-engine.locale.update').
+        'mode' => env('TRANSLATION_LOCALE_MODE', 'url'),
+        // 'user' mode: the users-table column that holds the language code.
+        'user_column' => 'locale',
+        // 'user' mode: middleware of the route that saves the choice.
+        'user_middleware' => ['web', 'auth'],
         'reserved_slugs' => ['admin', 'api', 'login', 'logout', 'storage', 'assets', 'build', 'vendor', 'up'],
         // Route name of a language's home page ({locale} = slug), for "View on site" links. Null = none.
         'home_route' => null,

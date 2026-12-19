@@ -164,7 +164,9 @@ return new class extends Migration
         // The source language, so the admin works right after migrating. Other
         // languages are added in the admin (Translations > Languages).
         $source = (string) config('translation.source_locale', 'en');
-        $entry = (require __DIR__ . '/../../resources/catalogue/languages.php')[$source] ?? ['name' => $source, 'native' => $source];
+        // Name from the catalogue only when the source language is in it; else the code itself.
+        $catalogue = require __DIR__ . '/../../resources/catalogue/languages.php';
+        $entry = array_key_exists($source, $catalogue) ? $catalogue[$source] : ['name' => $source, 'native' => $source];
         \Illuminate\Support\Facades\DB::table('languages')->insert([
             'code' => $source,
             'name' => $entry['name'],

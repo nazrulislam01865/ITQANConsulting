@@ -107,7 +107,7 @@ class TranslatorSettingsTest extends TranslationTestCase
         \Illuminate\Support\Facades\Schema::drop('translator_settings');
 
         $this->actingAs($this->admin)->withSession(['admin_last_activity_at' => now()->timestamp])
-            ->get(route('translation-engine.translator'))->assertOk()->assertSee('From .env on the server');
+            ->get(route('translation-engine.translator'))->assertOk()->assertSee('From the server settings');
 
         $this->save(['api_key' => 'sk-secret-abcd'])->assertSessionHasErrors('translator');
     }
